@@ -1,0 +1,61 @@
+#!/usr/bin/python3
+"""Per-user installation, also usable from a file manager."""
+import os
+import shutil
+import sys
+from pathlib import Path
+from fjader import core, browsers
+
+SOURCE = Path(__file__).resolve().parent
+DEST = core.BASE / "program"
+ID = "se.fjader.Manager"
+MENU = core.MENU / (ID + ".desktop")
+ICON = core.DATA / "icons/hicolor/scalable/apps" / (ID + ".svg")
+
+
+def install():
+    from fjader import ui
+    import PIL, cairo
+    ui.gi.require_version("Rsvg", "2.0")
+    if not any(browsers.installed(b) for b in browsers.options()):
+        raise RuntimeError("Installera Firefox eller LibreWolf först.")
+    DEST.mkdir(parents=True, exist_ok=True)
+    for path in [SOURCE/"fjader-app", SOURCE/"Installera", SOURCE/"README.md",
+                 *SOURCE.glob("fjader/*.py"), SOURCE/"fjader/window.css"]:
+        target = DEST / path.relative_to(SOURCE)
+        if path != target:
+            target.parent.mkdir(exist_ok=True)
+            shutil.copy2(path, target)
+            if path.name in ("fjader-app", "Installera"):
+                target.chmod(0o700)
+    if SOURCE != DEST:
+        core.write(ICON, (SOURCE / (ID + ".svg")).read_bytes())
+        entry = (SOURCE / (ID + ".desktop")).read_text()
+        core.write(MENU, entry.replace("/usr/lib/fjader/fjader-app", core.quote(DEST/"fjader-app")))
+    core.LAUNCHER = DEST / "fjader-app"
+    core.sync_entries(force=True)
+
+
+def remove():
+    core.sync_entries(force=True, remove=True)
+    MENU.unlink(missing_ok=True)
+    ICON.unlink(missing_ok=True)
+    if DEST.exists():
+        shutil.rmtree(DEST)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    if sys.argv[1:] == ["--remove"]:
+        remove()
+    else:
+        try:
+            install()
+        except Exception as exc:
+            print(exc, file=sys.stderr)
+            if not sys.argv[1:]:
+                from fjader import ui
+                ui.run(message=str(exc))
+            sys.exit(1)
+        if not sys.argv[1:]:
+            os.execv(DEST/"fjader-app", ["fjader-app"])

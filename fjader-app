@@ -1,0 +1,54 @@
+#!/usr/bin/python3
+import argparse
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fjader import core, wolf
+
+PORTABLE = core.WINDOWS or (core.LAUNCHER.parent / "portable-mode").exists()
+
+
+def interface():
+    if PORTABLE:
+        from fjader import portable as ui
+    else:
+        from fjader import ui
+    return ui
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description="Fjäder – webbappar med Firefox eller LibreWolf")
+    modes = parser.add_mutually_exclusive_group()
+    for flag in ("run", "addons", "browser"):
+        modes.add_argument("--" + flag, metavar="ID")
+    modes.add_argument("--link", action="store_true")
+    modes.add_argument("--sync", action="store_true", help="Återskapa apparnas menyval")
+    modes.add_argument("--remove-shortcuts", action="store_true", help="Ta bort apparnas menyval")
+    args = parser.parse_args()
+    try:
+        if args.sync or args.remove_shortcuts:
+            core.sync_entries(force=True, remove=args.remove_shortcuts)
+            return 0
+        if args.run or args.addons:
+            wolf.launch(args.run or args.addons, bool(args.addons))
+            return 0
+        ui = interface()
+        if args.browser:
+            ui.external(core.load(args.browser).address)
+            return 0
+        if not args.link:
+            core.sync_entries()
+        return ui.run(link=args.link)
+    except (OSError, ValueError, TypeError) as exc:
+        if sys.stderr:
+            print(exc, file=sys.stderr)
+        if args.sync or args.remove_shortcuts:
+            return 1
+        return interface().run(message=str(exc))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

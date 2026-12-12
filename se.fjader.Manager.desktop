@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fjäder
+GenericName=Webbappshanterare
+Comment=Hantera webbappar med Firefox eller LibreWolf
+Exec=/usr/lib/fjader/fjader-app
+Icon=se.fjader.Manager
+Terminal=false
+Categories=Network;GTK;
+Keywords=Firefox;LibreWolf;Webbappar;PWA;
