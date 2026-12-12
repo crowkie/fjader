@@ -12,7 +12,7 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
-| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | Experimental. Needs Windows testing |
+| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | No extensive testing but should work fine  |
 
 Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the editor to get separate data. Fjäder never copies your everyday browser profile. Firefox and LibreWolf 162 were used for Linux testing. Older releases, ESR and future versions may differ in shortcut and title bar behavior.
 
