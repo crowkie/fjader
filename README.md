@@ -8,7 +8,7 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 
 ## Compatibility
 
-| Platform | Interface | Browsers | Status in 1.1.0 |
+| Platform | Interface | Browsers | Status in 1.1.1 |
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
