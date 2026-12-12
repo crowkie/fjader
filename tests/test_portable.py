@@ -1,4 +1,6 @@
 import importlib.util
+from io import BytesIO
+from PIL import Image
 import os
 import tempfile
 import unittest
@@ -21,7 +23,24 @@ class PortableTests(unittest.TestCase):
                 editor.name.setText("Example")
                 editor.address.setText("https://example.org/")
                 editor.engine.setCurrentIndex(editor.engine.findData("firefox"))
+                self.assertFalse(editor.require.isChecked())
+                from PySide6.QtCore import QEventLoop, QTimer
+                data = BytesIO()
+                Image.new("RGB", (32, 32), "purple").save(data, "PNG")
+                editor.show()
+                loop = QEventLoop()
+                editor.fetched.connect(loop.quit)
+                with patch("fjader.icons.fetch", return_value=data.getvalue()):
+                    editor.fetch.click()
+                    QTimer.singleShot(3000, loop.quit)
+                    loop.exec()
+                self.assertEqual(editor.image, data.getvalue())
+                self.assertFalse(editor.preview.pixmap().isNull())
                 editor.save()
+                saved = core.apps()[0]
+                self.assertTrue(saved.icon.is_file())
+                if core.WINDOWS:
+                    self.assertTrue(saved.icon.with_suffix(".ico").is_file())
                 window.refresh()
                 self.assertEqual(window.rows.count(), 1)
                 self.assertEqual(core.apps()[0].browser, "firefox")

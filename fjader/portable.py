@@ -53,6 +53,7 @@ class Editor(QDialog):
         iconbar = QHBoxLayout()
         self.preview = QLabel()
         self.preview.setFixedSize(32, 32)
+        self.preview.setStyleSheet("background: #758398; border-radius: 6px;")
         if app and app.icon.is_file():
             self.preview.setPixmap(QIcon(str(app.icon)).pixmap(32, 32))
         self.fetch = button("Fetch", self.download)
@@ -81,7 +82,7 @@ class Editor(QDialog):
         self.header.setChecked(app.modern_header if app else True)
         self.keep = QCheckBox("Keep cookies and site data between launches")
         self.require = QCheckBox("Require active uBlock Origin before opening the site")
-        self.require.setChecked(app.require_ubo if app else True)
+        self.require.setChecked(app.require_ubo if app else False)
         for check in (self.header, self.keep, self.require):
             layout.addWidget(check)
         note = QLabel("Shared profiles use the same extensions and logins. Close one app before opening another with the same profile.")
@@ -120,7 +121,9 @@ class Editor(QDialog):
     def show_icon(self, data):
         pix = QPixmap()
         if data:
-            pix.loadFromData(data)
+            if not pix.loadFromData(data):
+                report(self, "Could not display the icon. Select a local PNG or SVG.")
+                return
         self.preview.setPixmap(QIcon(pix).pixmap(32, 32))
         self.image = data
 
@@ -135,6 +138,7 @@ class Editor(QDialog):
 
     def download(self):
         address = self.address.text().strip()
+        self.fetch.setText("Fetching…")
         self.fetch.setEnabled(False)
         self.commit.setEnabled(False)
 
@@ -150,6 +154,7 @@ class Editor(QDialog):
         threading.Thread(target=worker, daemon=True).start()
 
     def finish_download(self, data, error, address):
+        self.fetch.setText("Fetch")
         self.fetch.setEnabled(True)
         self.commit.setEnabled(True)
         if address == self.address.text().strip() and self.isVisible():
@@ -160,7 +165,7 @@ class Editor(QDialog):
 
     def save(self):
         try:
-            app = core.App(self.uid, self.name.text().strip(), self.address.text().strip(),
+            app = core.App(self.uid, self.name.text().strip(), core.site_address(self.address.text()),
                            self.profile.currentData(), self.width_box.value(), self.height_box.value(),
                            self.keep.isChecked(), self.require.isChecked(), self.header.isChecked(),
                            self.engine.currentData())
@@ -209,7 +214,10 @@ class Manager(QWidget):
         self.rows.clear()
         for a in self.items:
             status = {"Aktivt": "active", "Inaktiverat": "disabled"}.get(wolf.ublock(a), "unconfirmed")
-            row = QListWidgetItem(f"{a.name}\n{browsers.LABELS[a.browser]}   ·   {core.urlsplit(a.address).netloc}   ·   uBlock Origin {status}")
+            details = f"{browsers.LABELS[a.browser]}   ·   {core.urlsplit(a.address).netloc}"
+            if a.require_ubo:
+                details += f"   ·   uBlock Origin {status}"
+            row = QListWidgetItem(f"{a.name}\n{details}")
             if a.icon.exists():
                 row.setIcon(QIcon(str(a.icon)))
             self.rows.addItem(row)

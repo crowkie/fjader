@@ -9,7 +9,7 @@ from fjader import core, wolf
 class Launch(unittest.TestCase):
     def test_require_ubo(self):
         with tempfile.TemporaryDirectory() as tmp:
-            a = core.App(core.new_id(), 'Demo', 'https://example.org', core.new_id())
+            a = core.App(core.new_id(), 'Demo', 'https://example.org', core.new_id(), require_ubo=True)
             with patch.multiple(core, BASE=Path(tmp), APPS=Path(tmp)/'apps',
                                 MENU=Path(tmp)/'menu', PROFILES=Path(tmp)/'profiles'), \
                     patch("fjader.wolf.subprocess.Popen") as popen:

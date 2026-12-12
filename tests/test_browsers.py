@@ -50,7 +50,7 @@ class BrowserTests(unittest.TestCase):
 
     @unittest.skipIf(core.WINDOWS, "Linux launcher")
     def test_firefox_first_launch(self):
-        a = replace(self.a, browser="firefox")
+        a = replace(self.a, browser="firefox", require_ubo=True)
         core.save(a)
         with patch("fjader.wolf.subprocess.Popen") as popen:
             popen.return_value.pid = os.getpid()

@@ -102,7 +102,7 @@ class Editor(Adw.Dialog):
                                   subtitle="Spara cookies och lokala data mellan starter.")
         self.require_ubo = Adw.SwitchRow(title="Kräv uBlock Origin",
                                          subtitle="Öppna tillägg istället för sidan om aktiv status saknas.",
-                                         active=app.require_ubo if app else True)
+                                         active=app.require_ubo if app else False)
         self.info = Adw.ActionRow(title="uBlock Origin", use_markup=False)
         self.combo.connect("notify::selected", self.change_profile)
         self.browser.connect("notify::selected", self.change_browser)
@@ -193,7 +193,7 @@ class Editor(Adw.Dialog):
         try:
             if not browsers.installed(self.engine):
                 raise ValueError(f"Installera {browsers.LABELS[self.engine]} eller välj en annan webbläsare.")
-            app = core.App(self.uid, self.name.get_text().strip(), self.address.get_text().strip(),
+            app = core.App(self.uid, self.name.get_text().strip(), core.site_address(self.address.get_text()),
                            self.profiles[self.combo.get_selected()], int(self.width_row.get_value()),
                            int(self.height_row.get_value()), self.keep.get_active(),
                            self.require_ubo.get_active(), modern_header=self.header_switch.get_active(),
