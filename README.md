@@ -12,7 +12,7 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
-| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | No extensive testing but should work fine  |
+| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | Experimental. Needs Windows testing |
 
 Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the editor to get separate data. Fjäder never copies your everyday browser profile. Firefox and LibreWolf 162 were used for Linux testing. Older releases, ESR and future versions may differ in shortcut and title bar behavior.
 
@@ -32,7 +32,7 @@ Download **Code → Download ZIP** from the GitHub repository and extract the wh
 
 3. Open **Fjäder** in the application menu or run `fjader`. When upgrading, close existing app windows first. If menu entries need updating, run `fjader --sync`.
 
-The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.1.0-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
+The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.1.1-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
 
 **Alternative per-user GTK installation** for systems with Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg already installed. Run `python3 Installera` or double-click the executable Installera file. This copies Fjäder into your user data directory. Do not mix it with the pacman or Qt installation.
 
@@ -68,11 +68,11 @@ The Windows installer is a readable command script. There is no signed Windows e
 
 ## First launch
 
-1. Choose **New app** or **+**. Enter a name and a full HTTPS URL. Pick a browser and an icon. Fetch requests the site root and same-origin images without browser cookies. Use a local PNG or SVG to avoid this network request.
+1. Choose **New app** or **+**. Enter a name and a full HTTPS URL. Pick a browser and an icon. Fetch requests the site root and icons without browser cookies. It accepts redirects within the site, including its www alias and upgrades to HTTPS. Use a local PNG or SVG to avoid this network request.
 2. Pick a separate profile or share one with an app using the same browser installation. Shared profiles share extensions, permissions and sign-ins. Only one app at a time can own a given profile. The same profile ID in a different browser has separate storage.
 3. Enable **Keep cookies and site data** if you want to stay signed in. By default, the profile requests cookie and site-storage cleanup at normal exit. Websites can still expire sessions. Fjäder opens the configured start page each time.
-4. Save and open the app. **Require uBlock Origin** is enabled by default. In a new Firefox profile the first launch opens [Mozilla's listing for uBlock Origin by Raymond Hill](https://addons.mozilla.org/firefox/addon/ublock-origin/). Select **Add to Firefox** and confirm the installation. LibreWolf usually provisions it via browser policy. If necessary use the Extensions button to install or enable it.
-5. Close every window for that app profile, then open the app again. Fjäder checks the last saved active flag for `uBlock0@raymondhill.net` in extensions.json. This is a startup check, not proof that every request is filtered. If the extension is disabled, opening the app takes you to the add-ons manager.
+4. Save and open the app. **Require uBlock Origin** is optional and off for new apps. Existing settings are preserved. To launch immediately, leave it off. The remaining setup steps apply only if you enable it. In a new Firefox profile the first launch opens [Mozilla's listing for uBlock Origin by Raymond Hill](https://addons.mozilla.org/firefox/addon/ublock-origin/). Select **Add to Firefox** and confirm the installation. LibreWolf usually provisions it via browser policy. If necessary use the Extensions button to install or enable it.
+5. If you enabled the requirement, close every window for that app profile, then open the app again. Fjäder checks the last saved active flag for `uBlock0@raymondhill.net` in extensions.json. This is a startup check, not proof that every request is filtered. If the extension is disabled, opening the app takes you to the add-ons manager.
 
 ## Everyday use
 

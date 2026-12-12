@@ -1,0 +1,104 @@
+# Fjäder · webbappar för Firefox och LibreWolf
+
+Den här guiden gäller GTK-versionen. Se [den engelska guiden](README.md) för Bazzite, Windows och publicering. Välj Firefox eller LibreWolf i redigeraren. Varje webbläsare har separata profiler. uBlock Origin är valfritt.
+
+Fjäder skapar lokala webbappar med egna menyval och separata webbläsarprofiler på CachyOS och Arch Linux. Hanteraren använder Python 3, GTK 4 och libadwaita. När du startar en webbapp från menyn startar en kortlivad Python-process den valda webbläsaren och avslutas. Du kan stänga hanteraren medan apparna körs.
+
+## Installation
+
+Använd **ett** av följande alternativ. Installera Firefox eller LibreWolf som systempaket eller Flatpak. Flatpak-stödet är experimentellt.
+
+### Utan terminal
+
+Packa upp källarkivet i filhanteraren. Dubbelklicka på **Installera** och välj **Kör**. Om filen öppnas som text, tillåt körning under Egenskaper → Behörigheter. Installationen kopierar programmet till din användarkatalog och öppnar Fjäder. Därefter hittar du Fjäder i programmenyn. Installationsprogrammet laddar inte ned några paket och behöver ingen administratörsbehörighet.
+
+Beroenden är python, python-gobject, gtk4, libadwaita 1.5 eller senare, python-pillow, python-cairo, librsvg och en av webbläsarna. Installera saknade paket med systemets pakethanterare. Alla dessa beroenden fanns i den kontrollerade CachyOS-miljön.
+
+### Med pacman
+
+Kör i katalogen med det färdigbyggda lokala paketet.
+
+```sh
+sudo pacman -U ./fjader-1.1.1-1-any.pkg.tar.zst
+```
+
+Paketet är osignerat. För att istället bygga från den uppackade källkoden behöver du base-devel. Kör följande i mappen med PKGBUILD som vanlig användare. Alla källfiler ska ligga kvar bredvid PKGBUILD.
+
+```sh
+makepkg -si
+```
+
+Öppna Fjäder via programmenyn eller kör `fjader`. Om du flyttar mellan installationstyper, avinstallera den gamla först och kör `fjader --sync` efter pacman-installationen för att återskapa befintliga genvägar.
+
+## Skapa och starta en app
+
+1. Välj **+**. Skriv ett namn och en fullständig webbadress som börjar med https:// eller http://. Föredra HTTPS.
+2. Klicka på nedladdningspilen för att söka efter en webbplatsikon. Mappknappen väljer en lokal PNG eller SVG. Utan val används en webbläsarikon.
+3. Välj önskad bredd och höjd. Låt **Egen profil** vara valt om du vill ha egna tillägg, kunna köra flera appar samtidigt eller hålla konton åtskilda.
+4. Aktivera **Behåll webbplatsdata** om inloggningar ska kunna överleva en omstart. Välj **Skapa**.
+5. Klicka på appens rad. Om du har valt att kräva uBlock Origin, aktivera tillägget och starta om webbappen.
+6. Sök efter appens namn i skrivbordets programmeny. Högerklicka på menyvalet och välj skrivbordets alternativ för att fästa det i panelen eller bland favoriterna.
+
+Pennan öppnar redigering och borttagning. Ändringar av fönster eller profil börjar gälla vid nästa start. Om du byter profil ligger den tidigare profilen kvar på disken. Data kopieras inte till den nya profilen. Vid borttagning kan du uttryckligen välja att radera en odelad profil. Stäng den först. Det går inte att ångra raderingen.
+
+## Tillägg och integritet
+
+LibreWolf har en installationspolicy för den riktiga WebExtension-versionen av uBlock Origin. Den första installationen kan kräva nätåtkomst. Saknas tillägget, använd pusselknappen och installera [uBlock Origin från Mozilla](https://addons.mozilla.org/firefox/addon/ublock-origin/). Kontrollera under Tillägg att det är aktivt. Ändra filterlistor och övriga tillägg i samma profil. Stäng det vanliga appfönstret innan du använder pusselknappen.
+
+**Kräv uBlock Origin** är avstängt för nya appar. Tidigare val sparas. När funktionen är påslagen kontrollerar Fjäder den senast sparade aktiva statusen för uBlock0@raymondhill.net i profilens extensions.json. Om tillägget saknas öppnar Firefox Mozillas sida för uBlock Origin och LibreWolf öppnar tilläggshanteraren. Fjäder skickar inte appens adress vid den kontrollen. Kontrollera tillägget och starta om appen. Statusen är ingen garanti för filtrering på varje sida. Undantag, filter och ändringar under körning styrs av tillägget. Du kan stänga av startkontrollen i redigeraren.
+
+Fjäder använder aldrig din vanliga webbläsarprofil. Delning sker mellan Fjäder-appar. Samma profil innebär samma tillägg, behörigheter, cookies och lagringsval. Endast en app åt gången kan äga profilen. För att ändra datalagring i en delad profil, flytta först övriga appar till egna profiler.
+
+Normalt rensas cookies och webbplatslagring när webbläsaren avslutas normalt. Med **Behåll webbplatsdata** stängs rensningen vid avslut av och webbläsaren tillåts spara mer sessionsinformation. Det innebär lägre lokal integritet. Webbplatser kan fortfarande avsluta sessioner och kräva ny inloggning. Appen öppnar den valda startadressen varje gång. Gamla flikar återställs inte automatiskt.
+
+Hanteraren har ingen telemetri, synkronisering eller bakgrundstjänst. När du ber om en ikon gör den en direkt förfrågan till webbplatsens rot utan sökväg, parametrar eller webbläsarcookies. Den följer omdirigeringar inom webbplatsen, inklusive www-varianten och byte till HTTPS, och provar vanliga ikonsökvägar. Begäran går utanför webbläsaren och dess tillägg. Välj en lokal fil om du vill undvika den. Webbläsaren och installerade tillägg har egen nätverkstrafik.
+
+## Fönster och länkar
+
+**Kompakt namnlist** visar appens ikon och namn i en dragbar list. Den följer webbläsarens ljusa eller mörka färgschema. Appnamnet är fast och visar inte vilken domän som är öppen. Kontrollera adressen med Ctrl+L. För att använda systemets namnlist, välj pennan → Fönster → Kompakt namnlist och stäng av reglaget. Spara och starta om webbappen. Om systemet saknar stöd för en egen namnlist används systemets vanliga fönsterram.
+
+- **Ctrl+L** fokuserar adressfältet för att kontrollera aktuell adress. Klicka i sidan för att dölja det igen. Använd **Alt+vänster** för att gå tillbaka och **Ctrl+R** för att ladda om. **Ctrl+W** stänger aktuell flik eller sista fönstret.
+- **Externa länkar** öppnas manuellt. Högerklicka på länken, kopiera adressen och välj **Öppna kopierad länk…** i appgenvägens snabbmeny eller länksymbolen i Fjäder. Kontrollera adressen innan du väljer Öppna. Urklippet läses endast på begäran. Vanliga klick stannar i webbappen. Ingen automatisk domänkontroll görs och dolda verktygsfält innebär ingen säkerhetsgräns.
+- Notiser, ljud, video, filväljare och webbplatsbehörigheter hanteras av webbläsaren. Behörigheter kan ändras via pusselknappen och webbläsarens inställningar. DRM, automatisk uppspelning och notiser kan begränsas av profilen. Efter avslut körs ingen särskild aviseringsprocess.
+- LibreWolf har inget stabilt motsvarande appfönsterläge i den testade versionen. Fjäder använder profilens userChrome.css och user.js. En uppdatering kan ändra Firefox-gränssnittet och kräva ny CSS. I Fjäders profiler stängs Ctrl+T, Ctrl+Alt+T, Ctrl+Shift+T, Ctrl+N, Ctrl+Shift+N och Ctrl+Shift+P av via customKeys.json i LibreWolf 162. Det gäller även profilens tilläggsfönster. Övriga egna tangentbindningar bevaras. Starta om webbappen efter uppgradering. Andra sätt att öppna flikar kan fortfarande fungera. Använd Ctrl+Tab för att växla mellan dem.
+- Varje app får eget desktop-id, StartupWMClass, --class, --name och separata processnamn för Gecko-integrationen. Wayland och X11 använder LibreWolfs val av grafiksystem. Skrivbordet kan ändå gruppera fönster under LibreWolf eller ignorera storleksönskemål. Fjäder stänger inte av fingeravtrycksskyddet för att tvinga fram exakta mått.
+
+## Lagring och avinstallation
+
+Standardkatalogen är `~/.local/share/fjader/`. Om XDG_DATA_HOME är satt ersätter den `~/.local/share`. Under apps finns JSON och ikoner. Under profiles finns känsliga profildata. Anpassa inte user.js eller chrome/userChrome.css där, eftersom Fjäder skriver dem vid start. Genvägarna finns i `~/.local/share/applications/fjader-*.desktop`. Konfigurationer lagras i klartext. Undvik hemliga engångslänkar som startadress.
+
+Stäng Fjäder och webbapparna. För installation per användare kör du följande i den uppackade projektmappen.
+
+```sh
+./Installera --remove
+```
+
+För pacman-installationen kör du följande.
+
+```sh
+fjader --remove-shortcuts
+sudo pacman -R fjader
+```
+
+Båda alternativen bevarar konfiguration och profiler. Om du vill radera allt permanent, granska katalogen fjader i din datakatalog och ta bort den via filhanteraren efter avinstallationen.
+
+## Testning
+
+```sh
+python -B -m unittest discover -s tests -v
+desktop-file-validate se.fjader.Manager.desktop
+```
+
+Det grafiska testet kräver en tillgänglig skärm. Verifiera även fönstergruppering, Ctrl+L, inloggning efter omstart, tillägg, behörigheter och notiser i din egen skrivbordssession. Testa både Wayland och X11 om du använder båda.
+
+Teknisk bakgrund finns i [LibreWolfs funktioner](https://librewolf.net/docs/features/), [LibreWolfs tillägg](https://librewolf.net/docs/addons/) och [Linux Mints webapp-manager](https://github.com/linuxmint/webapp-manager).
+
+## Om en genväg saknas i KDE Plasma
+
+Öppna Fjäder på nytt så kontrolleras menyfilerna. Om en annan lokal genväg har samma namn får Fjäders menyval suffixet **(Fjäder)**. Appens namn i Fjäder, profil och id ändras inte. Leta under **Internet** eller sök på appnamnet. Kör vid behov `fjader --sync` för att återskapa genvägar och bygga om KDE:s menycache. Åtgärden rör inga andra genvägar.
+
+## Caelestia och Quickshell
+
+Stäng webbappens fönster innan du testar ett ändrat kortkommando. Den vanliga LibreWolf-profilen påverkas inte.
+
+Om sökningen saknar en app, kör `fjader --sync` i en terminal som vanlig användare. Genvägarna tas tillfälligt ur menyn och läggs tillbaka med samma id så att Quickshell kan läsa dem igen. Vänta ett par sekunder och sök igen. Om sökningen fortfarande visar gamla resultat, spara pågående arbete och kör `systemctl --user restart caelestia-shell.service` om du använder Caelestia KDE med den tjänsten. Det startar om hela skalet, inklusive paneler.

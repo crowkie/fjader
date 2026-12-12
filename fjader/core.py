@@ -34,6 +34,13 @@ def identifier(value):
     return value
 
 
+def site_address(value):
+    value = value.strip()
+    if "://" not in value and "." in value.split("/")[0]:
+        value = "https://" + value
+    return url(value)
+
+
 def url(value):
     if any(c.isspace() or ord(c) < 32 or c in "\\\x7f" for c in value):
         raise ValueError("Adressen innehåller otillåtna tecken.")
@@ -81,7 +88,7 @@ class App:
     width: int = 1200
     height: int = 820
     keep: bool = False
-    require_ubo: bool = True
+    require_ubo: bool = False
     modern_header: bool = True
     browser: str = "librewolf"
 
