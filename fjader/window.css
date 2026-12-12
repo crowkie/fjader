@@ -1,0 +1,69 @@
+/* The OS draws the title bar when client-side decorations are unavailable.
+   Keep the real window buttons and permission indicators in the toolbar. */
+:root:not([customizing]) :is(#PersonalToolbar, #sidebar-main, #sidebar-box,
+  #sidebar-splitter, #toolbar-menubar:not([autohide="false"])),
+:root:not([customizing]):not([customtitlebar]) #TabsToolbar,
+:root:not([customizing]) #TabsToolbar > .titlebar-spacer,
+:root:not([customizing]) #TabsToolbar > .toolbar-items > * {
+  visibility: collapse !important;
+}
+
+:root[customtitlebar]:not([customizing], [inFullscreen]) #TabsToolbar {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 40px !important;
+  padding: 0 6px !important;
+  color: CanvasText !important;
+  background: color-mix(in srgb, Canvas 96%, AccentColor) !important;
+  box-shadow: inset 0 -1px color-mix(in srgb, currentColor 13%, transparent);
+  -moz-window-dragging: drag !important;
+}
+
+#TabsToolbar > .titlebar-buttonbox-container {
+  -moz-window-dragging: no-drag !important;
+  flex-shrink: 0 !important;
+}
+:root[customtitlebar]:not([customizing]) #TabsToolbar > .titlebar-buttonbox-container {
+  visibility: visible !important;
+}
+
+:root[customtitlebar]:not([customizing]) #TabsToolbar > .toolbar-items {
+  display: flex !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  align-items: center !important;
+  padding-inline: 8px 14px !important;
+  gap: 10px;
+  pointer-events: none;
+  -moz-window-dragging: drag !important;
+}
+
+:root[customtitlebar]:not([customizing]) #TabsToolbar > .toolbar-items::before {
+  content: "";
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--fjader-tile) var(--fjader-icon) center / var(--fjader-size) no-repeat;
+}
+
+:root[customtitlebar]:not([customizing]) #TabsToolbar > .toolbar-items::after {
+  content: var(--fjader-name);
+  font: 600 13px/1.35 system-ui, sans-serif;
+  letter-spacing: .01em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+}
+
+/* Ctrl+L reveals the actual origin. Never collapse the notification area. */
+:root:not([customizing]) #nav-bar:not(:focus-within):not([open]):not(:has([open="true"])) {
+  min-height: 0 !important;
+  height: 0 !important;
+  overflow: clip !important;
+  padding-block: 0 !important;
+  border: none !important;
+  opacity: 0 !important;
+}
+#navigator-toolbox { border-bottom: none !important; }

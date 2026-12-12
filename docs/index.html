@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fjäder — Desktop web apps with Firefox and LibreWolf</title>
+<meta name="description" content="Give websites their own desktop windows, profiles and extensions. Install Fjäder on Arch Linux, Bazzite or Windows.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="icon.svg" width="38" height="38" alt="">Fjäder</a>
+  <nav><a href="#install">Install</a><a href="#guide" data-path="/#first-launch">Guide</a><a class="repo" href="#source" data-path="">GitHub ↗</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.1.0</p>
+      <h1>Your sites.<br><em>As apps.</em></h1>
+      <p class="intro">Turn a site into a desktop app with Firefox or LibreWolf. Give it a name, an icon and a profile of its own.</p>
+      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="#source" data-path="/archive/refs/heads/main.zip">Source ZIP ↗</a></div>
+    </div>
+    <div class="art" role="img" aria-label="Illustration of a web app with its own compact window header, icon and no tab strip">
+      <div class="window">
+        <div class="bar"><span class="symbol">◒</span> Atlas <span class="controls">−　□　×</span></div>
+        <div class="lake">
+          <svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#87d4c8"/><stop offset=".7" stop-color="#fff0cd"/></linearGradient>
+              <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#94d5ca"/><stop offset="1" stop-color="#33808b"/></linearGradient>
+            </defs>
+            <path fill="url(#sky)" d="M0 0h500v300H0z"/>
+            <circle cx="335" cy="99" r="44" fill="#fff9db"/>
+            <path fill="#8bbec1" d="M0 90l64 36 62-34 74 40 56-23 96 40 98-59 50 14v125H0z"/>
+            <path fill="#5799a3" d="M0 72l94 50 43 2 76 41 59-18 25 8 44 14 95-58 64-12v101H0z"/>
+            <path fill="#26647a" d="M0 80l69 45 93 47 35 12 50 9H0zm500 23-63 25-42 33-95 34h200z"/>
+            <path fill="url(#sea)" d="M0 191h500v109H0z"/>
+            <path stroke="#eff9da" stroke-width="2" opacity=".8" d="M312 197h45m-26 7h30m-50 9h43m-24 13h39m-70 11h49m-22 14h25"/>
+            <path fill="#163e53" d="M0 137l108 54 17 10 54 17-92 6 94 27 35 49H0zm500 21-84 31-21 11 67 5 38 14z"/>
+            <path fill="#0d2b3c" d="M0 179l35 49 69 22 46 50H0zm500 32-27-4-24 21-104 34-32 38h187z"/>
+            <path fill="none" stroke="#1b6171" stroke-width="2" stroke-linecap="round" d="M217 72q6-2 11 4 2-6 10-7m-39 16q5-1 8 3 2-5 7-5"/>
+          </svg>
+        </div>
+      </div>
+      <div class="dock"><img src="icon.svg" alt="" width="34" height="34"><span class="symbol">◒</span><span class="notes">≡</span></div>
+    </div>
+  </section>
+  <section class="features" id="guide" aria-label="Features">
+    <article><b>01</b><h2>One launch away</h2><p>Open each app from your desktop menu, with browser tabs and toolbars tucked away.</p></article>
+    <article><b>02</b><h2>Separate sign-ins</h2><p>Keep work and personal accounts apart, or share a profile across apps you use one at a time.</p></article>
+    <article><b>03</b><h2>Real extensions</h2><p>Use the full uBlock Origin extension. Fjäder checks its saved status before starting your app.</p></article>
+  </section>
+  <section id="install">
+    <p class="eyebrow">Quick start</p><h2>Choose your desktop</h2>
+    <p id="source"><a href="#local" data-path="/archive/refs/heads/main.zip">Download the source ZIP</a> and extract it. Run the steps below from that folder.</p>
+    <p id="local">Local preview · GitHub links activate on your published github.io project site.</p>
+    <details open><summary>Arch Linux &amp; CachyOS</summary>
+      <p>Install Firefox or LibreWolf first. Build the package as your regular user.</p>
+      <pre><code>sudo pacman -S --needed base-devel
+makepkg -si</code></pre>
+      <p>Open Fjäder in the app menu. This version uses GTK and Swedish labels.</p>
+    </details>
+    <details><summary>Bazzite <small>Experimental</small></summary>
+      <p>In Desktop Mode, install Firefox or LibreWolf from Bazaar. Use Python 3.11+ with venv or install uv, then run the per-user installer.</p>
+      <pre><code>sh install-bazzite.sh</code></pre>
+      <p>Open Fjäder and select the Flatpak edition of your browser.</p>
+    </details>
+    <details><summary>Windows 11 <small>Experimental</small></summary>
+      <p>Install the desktop edition of Firefox or LibreWolf and 64-bit Python 3.13 with the Python launcher. Double-click <strong>Install-Windows.cmd</strong>, then find Fjäder in Start.</p>
+    </details>
+    <p class="after">First launch may open the extension setup. Enable uBlock Origin by Raymond Hill, close the profile windows and reopen the app.</p>
+    <a href="#guide" data-path="/#installation">Full installation guide and troubleshooting ↗</a>
+  </section>
+</main>
+<footer><span>Fjäder · MIT license</span><a href="#source" data-path="/issues">Report an issue ↗</a></footer>
+<script>
+const project = location.pathname.split('/').filter(Boolean)[0]
+if (location.hostname.endsWith('.github.io') && project && project !== "index.html") {
+  const account = location.hostname.split('.')[0]
+  const repo = 'https://github.com/' + account + '/' + encodeURIComponent(decodeURIComponent(project))
+  for (const link of document.querySelectorAll('[data-path]')) link.href = repo + link.dataset.path
+  document.querySelector('#local').hidden = true
+}
+</script>
+</body>
+</html>
