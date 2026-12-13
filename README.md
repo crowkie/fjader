@@ -1,3 +1,4 @@
+[![Checks](https://github.com/crowkie/fjader/actions/workflows/checks.yml/badge.svg)](https://github.com/crowkie/fjader/actions/workflows/checks.yml)
 # Fjäder
 
 Turn a website into a desktop app using Firefox or LibreWolf. Give it a name, an icon, a window size and its own browser profile. Launch it from your application menu and use the real uBlock Origin extension.
