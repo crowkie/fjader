@@ -76,7 +76,9 @@ makepkg --printsrcinfo > .SRCINFO
 
 The generated recipe pins the commit and SHA-256 and builds from the extracted source.
 Review both generated files before submission. Update the version in
-`fjader/__init__.py` before building. Update download links only after publishing the assets.
+`fjader/__init__.py` before building. Use `python -B packaging/release.py --links` to refresh the release pages and
+`python -B packaging/release.py --zip dist` from the clean release commit to build the ZIP.
+Publish the assets before merging the links to main.
 
 ## Release checklist
 

@@ -6,7 +6,7 @@ Turn a website into a desktop app using Firefox or LibreWolf. Give it a name, an
 ## Quick start
 
 1. Install Firefox or LibreWolf.
-2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.3.1/fjader-1.3.1-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip)
+2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.3.2/fjader-1.3.2-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2.zip)
 3. Open **Fjäder**, click **+**, enter a name and a website address, then choose **Save**.
 
 ![Fjäder’s Qt manager in English with three example web apps and their extension and edit buttons](docs/manager-en.png)
@@ -31,15 +31,15 @@ Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the
 
 ## Installation
 
-Use one installation method. The executables are unsigned. [Release notes and checksums](https://github.com/crowkie/fjader/releases/tag/v1.3.1).
+Use one installation method. The executables are unsigned. [Release notes and checksums](https://github.com/crowkie/fjader/releases/tag/v1.3.2).
 
 ### CachyOS and Arch Linux
 
-On CachyOS KDE x86-64, download the [native installer](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-CachyOS-x86_64). In Dolphin, select **Properties → Permissions → Allow executing**, then double-click it and confirm in Konsole. Requires Qt 6, Qt SVG, Konsole, sudo and pacman.
+On CachyOS KDE x86-64, download the [native installer](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-CachyOS-x86_64). In Dolphin, select **Properties → Permissions → Allow executing**, then double-click it and confirm in Konsole. Requires Qt 6, Qt SVG, Konsole, sudo and pacman.
 
-Alternatively, download the [pacman package](https://github.com/crowkie/fjader/releases/download/v1.3.1/fjader-1.3.1-1-any.pkg.tar.zst) and run `sudo pacman -U ./fjader-1.3.1-1-any.pkg.tar.zst` from the download folder.
+Alternatively, download the [pacman package](https://github.com/crowkie/fjader/releases/download/v1.3.2/fjader-1.3.2-1-any.pkg.tar.zst) and run `sudo pacman -U ./fjader-1.3.2-1-any.pkg.tar.zst` from the download folder.
 
-To build from the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip), extract it and open a terminal in the project folder.
+To build from the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2.zip), extract it and open a terminal in the project folder.
 
 1. Install a browser. Use an existing LibreWolf installation or run `sudo pacman -S --needed firefox`.
 2. Install build tools and build the local package. Run makepkg as your regular user.
@@ -51,13 +51,13 @@ To build from the [source ZIP](https://github.com/crowkie/fjader/releases/downlo
 
 3. Open **Fjäder** in the application menu or run `fjader`. When upgrading, close existing app windows first. If menu entries need updating, run `fjader --sync`.
 
-The PKGBUILD builds from files in this checkout. Keep it alongside the source. See [publishing instructions](PUBLISHING.md#standalone-arch-recipe) for the standalone recipe with a pinned source archive and SHA-256. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.3.1-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
+The PKGBUILD builds from files in this checkout. Keep it alongside the source. See [publishing instructions](PUBLISHING.md#standalone-arch-recipe) for the standalone recipe with a pinned source archive and SHA-256. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.3.2-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
 
 **Alternative per-user GTK installation** for systems with Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg already installed. Run `python3 Installera` or double-click the executable Installera file. This copies Fjäder into your user data directory. Do not mix it with the pacman or Qt installation.
 
 ### Bazzite
 
-**Unstable preview.** Early testing revealed reliability problems. Use only for testing. Extract the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip) first. The CachyOS installer does not work on Bazzite.
+**Unstable preview.** Early testing revealed reliability problems. Use only for testing. Extract the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2.zip) first. The CachyOS installer does not work on Bazzite.
 
 1. Switch to Desktop Mode. Install **Firefox** or **LibreWolf** using Bazaar. Alternatively, if Flathub is configured, run one of these commands.
 
@@ -80,7 +80,7 @@ For Gaming Mode, add the app's generated desktop entry to Steam as a non-Steam s
 
 ### Windows 11
 
-Run the [Windows x64 installer](https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-Setup-x64.exe) as your normal user. Python and Qt are included. Open Fjäder from Start. To switch from a script installation, close all apps and run the old Uninstall-Windows.cmd first.
+Run the [Windows x64 installer](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-Setup-x64.exe) as your normal user. Python and Qt are included. Open Fjäder from Start. To switch from a script installation, close all apps and run the old Uninstall-Windows.cmd first.
 
 #### Alternative ZIP installation
 
