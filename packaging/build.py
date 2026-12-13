@@ -7,6 +7,10 @@ import sys
 import urllib.request
 import zipfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fjader import __version__
+
+Path("version.nsh").write_text(f'!define VERSION "{__version__}"\n')
 out = Path("runtime")
 out.mkdir()
 archive = Path("python.zip")
@@ -17,8 +21,7 @@ with zipfile.ZipFile(archive) as z:
     z.extractall(out)
 
 subprocess.run([sys.executable, "-m", "pip", "install", "--no-compile", "--only-binary=:all:",
-                "--target", str(out), "PySide6-Essentials==6.12.1", "shiboken6==6.12.1",
-                "Pillow==13.0.0", "pywin32==312", "psutil==7.2.2"], check=True)
+                "--target", str(out), "--require-hashes", "-r", "requirements-portable.txt"], check=True)
 (out / "python313._pth").write_text("python313.zip\n.\nwin32\nwin32/lib\npythonwin\npywin32_system32\n")
 for dll in (out / "pywin32_system32").glob("*.dll"):
     shutil.copy(dll, out)

@@ -58,6 +58,26 @@ sha256sum fjader-1.2.5-1-any.pkg.tar.zst > SHA256SUMS
 
 Attach the package and SHA256SUMS to the release, state whether it is signed, then publish. Avoid redistributing third-party Qt or browser binaries without checking their separate license terms. The source installers fetch their own dependencies.
 
+### Standalone Arch recipe
+
+The root PKGBUILD builds the working tree for local development. For distribution,
+use a reviewed commit that has been pushed to GitHub. From a clean checkout run
+
+```sh
+commit=$(git rev-parse HEAD)
+mkdir -p dist/aur
+curl -fL "https://github.com/crowkie/fjader/archive/$commit.tar.gz" -o "dist/aur/fjader-$commit.tar.gz"
+python packaging/cachyos/aur.py "dist/aur/fjader-$commit.tar.gz" > dist/aur/PKGBUILD
+cd dist/aur
+makepkg --verifysource
+makepkg -s
+makepkg --printsrcinfo > .SRCINFO
+```
+
+The generated recipe pins the commit and SHA-256 and builds from the extracted source.
+Review both generated files before submission. Update the version in
+`fjader/__init__.py` before building. Update download links only after publishing the assets.
+
 ## Release checklist
 
 - [ ] The public repository contains only project files and its license. Review all new commits for private information.

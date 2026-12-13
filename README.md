@@ -21,7 +21,7 @@ Choose **System default**, **Svenska** or **English** at the top of the manager.
 
 ## Compatibility
 
-| Platform | Interface | Browsers | Status in 1.3.1 |
+| Platform | Interface | Browsers | Published release status |
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish / English | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, Swedish / English | Firefox and LibreWolf Flatpaks or native packages | Unstable in early testing. Not recommended for daily use |
@@ -51,7 +51,7 @@ To build from the [source ZIP](https://github.com/crowkie/fjader/releases/downlo
 
 3. Open **Fjäder** in the application menu or run `fjader`. When upgrading, close existing app windows first. If menu entries need updating, run `fjader --sync`.
 
-The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.3.1-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
+The PKGBUILD builds from files in this checkout. Keep it alongside the source. See [publishing instructions](PUBLISHING.md#standalone-arch-recipe) for the standalone recipe with a pinned source archive and SHA-256. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.3.1-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
 
 **Alternative per-user GTK installation** for systems with Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg already installed. Run `python3 Installera` or double-click the executable Installera file. This copies Fjäder into your user data directory. Do not mix it with the pacman or Qt installation.
 

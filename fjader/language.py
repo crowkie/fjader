@@ -55,6 +55,14 @@ def labels():
 
 
 SV = {
+    'Cannot lock Fjäder settings. Close other Fjäder operations and retry.': 'Kan inte låsa Fjäders inställningar. Avsluta andra Fjäder-åtgärder och försök igen.',
+    'Invalid app settings.': 'Ogiltiga appinställningar.',
+    'Cannot verify profile sharing. Repair invalid app files first.': 'Kan inte kontrollera profildelning. Reparera ogiltiga appfiler först.',
+    'Install Firefox or LibreWolf first.': 'Installera Firefox eller LibreWolf först.',
+    'Fjäder – web apps with Firefox or LibreWolf': 'Fjäder – webbappar med Firefox eller LibreWolf',
+    'Rebuild app shortcuts': 'Återskapa apparnas menyval',
+    'Remove app shortcuts': 'Ta bort apparnas menyval',
+
     'Block launch without confirmed protection': 'Blockera start utan bekräftat skydd',
     'Optional check. This does not turn uBlock Origin on or off.': 'Valfri kontroll. Reglaget ändrar inte om uBlock Origin är aktivt.',
     'Automatic when available. Use Extensions after saving.': 'Används automatiskt när det är aktivt. Välj Tillägg efter att du sparat.',

@@ -24,6 +24,11 @@ setup.run = lambda *args: None if 'pip' in args else run(*args)
 setup.install()
 """
             subprocess.run([sys.executable, "-c", bootstrap], env=env, check=True, stdout=subprocess.PIPE)
+            package = base / "fjader/portable/fjader"
+            old = package / "obsolete.py"
+            old.touch()
+            subprocess.run([sys.executable, "-c", bootstrap], env=env, check=True, stdout=subprocess.PIPE)
+            self.assertFalse(old.exists())
             manager = base / "applications/se.fjader.Manager.desktop"
             launcher = base / "fjader/portable/fjader-app"
             self.assertIn(str(launcher), manager.read_text())

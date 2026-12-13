@@ -13,8 +13,8 @@ int main(int argc, char **argv) {
     const bool sv=QLocale::system().language()==QLocale::Swedish;
     auto t=[sv](const char *s,const char *e){return QString::fromUtf8(sv?s:e);};
     QTemporaryDir tmp("/tmp/fjader-XXXXXXXX");
-    const auto path=tmp.filePath("fjader-1.3.1-1-any.pkg.tar.zst");
-    const QString target="fjader 1.3.1-1";
+    const auto path=tmp.filePath("fjader-" FJADER_VERSION "-1-any.pkg.tar.zst");
+    const QString target="fjader " FJADER_VERSION "-1";
     const bool valid=tmp.isValid() && QFile::copy(":/package",path) && query({"-Qp",path})==target;
     const auto current=query({"-Q","fjader"});
     const QString launch="/usr/bin/fjader";
@@ -51,8 +51,8 @@ int main(int argc, char **argv) {
     info->setWordWrap(true);
     info->setMinimumWidth(360);
     info->setText(installed ?
-        t("Fjäder 1.3.1 är redan installerat.","Fjäder 1.3.1 is already installed.") :
-        t("Installera Fjäder 1.3.1 och nödvändiga paket med pacman. Bekräfta i Konsole. Firefox eller LibreWolf behövs för att öppna webbappar.","Install Fjäder 1.3.1 and its dependencies with pacman. Confirm in Konsole. You need Firefox or LibreWolf to open web apps."));
+        t("Fjäder " FJADER_VERSION " är redan installerat.","Fjäder " FJADER_VERSION " is already installed.") :
+        t("Installera Fjäder " FJADER_VERSION " och nödvändiga paket med pacman. Bekräfta i Konsole. Firefox eller LibreWolf behövs för att öppna webbappar.","Install Fjäder " FJADER_VERSION " and its dependencies with pacman. Confirm in Konsole. You need Firefox or LibreWolf to open web apps."));
     box->addWidget(info);
     auto buttons=new QDialogButtonBox;
     auto cancel=buttons->addButton(t("Avbryt","Cancel"),QDialogButtonBox::RejectRole);

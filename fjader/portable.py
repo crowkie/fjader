@@ -1,5 +1,5 @@
 """Qt manager for per-user installations on Bazzite and Windows."""
-from . import language
+from . import __version__, language
 from .language import tr
 import threading
 import webbrowser
@@ -180,8 +180,8 @@ class Editor(QDialog):
         self.keep.setEnabled(not any(a.id != self.uid for a in members))
         self.keep.setChecked(members[0].keep if members else True)
         state = wolf.ublock(members[0]) if members else ""
-        message = {"Aktivt": tr("On automatically in this profile"), "Inaktiverat": tr("Disabled in browser"),
-                   "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Automatic when available. Use Extensions after saving."))
+        message = {wolf.ExtensionState.ACTIVE: tr("On automatically in this profile"), wolf.ExtensionState.DISABLED: tr("Disabled in browser"),
+                   wolf.ExtensionState.UNKNOWN: tr("Not confirmed")}.get(state, tr("Automatic when available. Use Extensions after saving."))
         self.status.setText("uBlock Origin  ·  " + message)
 
     def show_icon(self, data):
@@ -286,7 +286,7 @@ class AppList(QListWidget):
 class Manager(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Fjäder 1.3.1")
+        self.setWindowTitle(f"Fjäder {__version__}")
         self.setWindowIcon(QApplication.windowIcon() if not QApplication.windowIcon().isNull()
                            else QIcon(str(core.ROOT.parent / "se.fjader.Manager.svg")))
         self.setObjectName("surface")
@@ -390,7 +390,7 @@ class Manager(QWidget):
                 captions.addWidget(caption)
             content.addLayout(captions, 1)
             line.addWidget(launch, 1)
-            active = wolf.ublock(a) == "Aktivt"
+            active = wolf.ublock(a) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             line.addWidget(tool("extensions", tip, lambda app=a: self.extensions(app),
                                 "#80cbb2" if active else self.fg))
