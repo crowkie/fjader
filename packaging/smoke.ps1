@@ -1,0 +1,29 @@
+$ErrorActionPreference = 'Stop'
+$root = "$env:LOCALAPPDATA\fjader\desktop-x64"
+$exe = "$root\Fjader.exe"
+if (Test-Path $root) { throw 'Use a clean Windows runner' }
+$install = Start-Process .\Fjader-1.3.0-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
+if ($install.ExitCode -ne 0) { throw "Setup failed $($install.ExitCode)" }
+$link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Fjäder\Fjäder.lnk"
+if (!(Test-Path $link)) { throw 'No Start menu entry' }
+$shell = New-Object -ComObject WScript.Shell
+if ($shell.CreateShortcut($link).TargetPath -ne $exe) { throw 'Invalid shortcut target' }
+& "$root\python.exe" -B -c "from fjader import portable; import PIL, psutil, win32gui, win32com.client; from win32com.propsys import propsys"
+if ($LASTEXITCODE) { throw 'Runtime import failed' }
+$app = Start-Process $exe -PassThru
+try {
+    for ($i=0; $i -lt 60; $i++) {
+        Start-Sleep -Milliseconds 500
+        $app.Refresh()
+        if ($app.HasExited) { throw "Exited early $($app.ExitCode)" }
+        if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'Fjäder 1.3.0') { break }
+    }
+    if ($app.MainWindowTitle -ne 'Fjäder 1.3.0') { throw "Window missing: $($app.MainWindowTitle)" }
+    Write-Output 'Manager window verified'
+    $null = $app.CloseMainWindow()
+    if (!$app.WaitForExit(10000)) { throw 'Window did not close' }
+} finally {
+    if (!$app.HasExited) { $app.Kill() }
+}
+$uninstall = Start-Process "$root\Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
+if ($uninstall.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $link)) { throw 'Uninstall failed' }

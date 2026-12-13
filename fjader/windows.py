@@ -32,12 +32,20 @@ def shortcut_identity(path, identity):
             print(f"Could not set taskbar identity: {exc}", file=sys.stderr)
 
 
+def launch_args(args):
+    exe = core.ROOT.parent / "Fjader.exe"
+    if exe.is_file():
+        return [str(exe), *args]
+    return [str(Path(sys.executable).with_name("pythonw.exe")), str(core.LAUNCHER), *args]
+
+
 def shortcut(path, args, icon=None):
     from win32com.client import Dispatch
     path.parent.mkdir(parents=True, exist_ok=True)
     link = Dispatch("WScript.Shell").CreateShortcut(str(path))
-    link.TargetPath = str(Path(sys.executable).with_name("pythonw.exe"))
-    link.Arguments = subprocess.list2cmdline([str(core.LAUNCHER), *args])
+    exe, *params = launch_args(args)
+    link.TargetPath = exe
+    link.Arguments = subprocess.list2cmdline(params)
     link.WorkingDirectory = str(core.LAUNCHER.parent)
     if icon:
         link.IconLocation = str(icon) + ",0"
@@ -63,7 +71,10 @@ def owns(path, app):
     from pywintypes import com_error
     try:
         link = Dispatch("WScript.Shell").CreateShortcut(str(path))
-        return link.Arguments == subprocess.list2cmdline([str(core.LAUNCHER), "--run", app.id])
+        if Path(link.TargetPath) == core.ROOT.parent / "Fjader.exe":
+            return link.Arguments == subprocess.list2cmdline(["--run", app.id])
+        return any(link.Arguments == subprocess.list2cmdline([str(script), "--run", app.id])
+                   for script in (core.LAUNCHER, core.BASE / "portable" / "fjader-app"))
     except (com_error, OSError):
         return False
 
@@ -226,8 +237,7 @@ def _apply_window(app, hwnd, icons):
     ico = app.icon.with_suffix(".ico")
     if not ico.is_file():
         ico = MANAGER_ICON
-    command = subprocess.list2cmdline([str(Path(sys.executable).with_name("pythonw.exe")),
-                                       str(core.LAUNCHER), "--run", app.id])
+    command = subprocess.list2cmdline(launch_args(["--run", app.id]))
     store = propsys.SHGetPropertyStoreForWindow(hwnd, propsys.IID_IPropertyStore)
     for key, value in (
         (pscon.PKEY_AppUserModel_RelaunchCommand, command),
