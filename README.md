@@ -2,9 +2,17 @@
 
 Turn a website into a desktop app using Firefox or LibreWolf. Give it a name, an icon, a window size and its own browser profile. Launch it from your application menu and use the real uBlock Origin extension.
 
+## Quick start
+
+1. Install Firefox or LibreWolf, then [download Fjäder 1.3.0](https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip) and extract the ZIP.
+2. In the extracted folder, run **Install-Windows.cmd** on Windows 11, `makepkg -si` on [Arch or CachyOS](#cachyos-and-arch-linux), or `sh install-bazzite.sh` on [Bazzite](#bazzite) (experimental).
+3. Open **Fjäder**, click **+**, enter a name and a website address, then choose **Save**.
+
+![Fjäder’s Qt manager in English with three example web apps and their extension and edit buttons](docs/manager-en.png)
+
 Fjäder stores settings locally. The manager can close while apps run. There is no Fjäder background service, browser fork or telemetry collector.
 
-[Installation](#installation) · [First launch](#first-launch) · [Troubleshooting](#troubleshooting) · [Publish on GitHub](PUBLISHING.md) · [Svenska](README.sv.md)
+[Installation](#installation) · [First launch](#first-launch) · [Troubleshooting](#troubleshooting) · [Svenska](README.sv.md)
 
 ## Language
 

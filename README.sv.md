@@ -1,5 +1,13 @@
 # Fjäder · webbappar för Firefox och LibreWolf
 
+## Kom igång
+
+1. Installera Firefox eller LibreWolf, [ladda ner Fjäder 1.3.0](https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip) och packa upp ZIP-filen.
+2. I den uppackade mappen kör du **Install-Windows.cmd** på Windows 11, `makepkg -si` på [Arch eller CachyOS](README.md#cachyos-and-arch-linux) eller `sh install-bazzite.sh` på [Bazzite](README.md#bazzite) (experimentellt).
+3. Öppna **Fjäder**, klicka på **+**, ange namn och webbadress och välj **Spara**.
+
+![Fjäders Qt-gränssnitt på svenska med tre exempelappar och knappar för tillägg och redigering](docs/manager-sv.png)
+
 ## Språk
 
 Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Valet sparas lokalt i `language.txt`. Systemstandard följer svenska eller engelska och väljer engelska för andra språk. Systemets filväljare och menyer kan ha systemets eget språk. Valet påverkar inte webbläsaren eller webbplatserna.
