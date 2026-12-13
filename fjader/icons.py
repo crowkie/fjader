@@ -1,4 +1,17 @@
-"""Bounded icon import. No browser cookies or third-party favicon service."""
+"""Bounded icon import. No browser cookies. External lookup requires a separate click."""
+import base64
+import json
+import gzip
+from urllib.error import HTTPError, URLError
+import socket
+import ssl
+import ipaddress
+import re
+import sqlite3
+import sys
+import xml.etree.ElementTree as ET
+from contextlib import closing
+from urllib.parse import unquote_to_bytes
 from html.parser import HTMLParser
 from http.client import HTTPException
 from time import monotonic
@@ -15,16 +28,38 @@ LIMIT = 2 * 1024 * 1024
 def convert(data, svg=False):
     if len(data) > LIMIT:
         raise ValueError("Ikonen får vara högst 2 MiB.")
-    if svg:
+    if svg or data.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
+        text = data.decode("utf-8-sig")
+        if re.search(r"<!ENTITY|<\?xml-stylesheet|@import|xml:base", text, re.I):
+            raise ValueError("Unsupported SVG reference")
         try:
+            root = ET.fromstring(text)
+        except ET.ParseError as exc:
+            raise ValueError("Invalid SVG") from exc
+        if root.tag not in ("svg", "{http://www.w3.org/2000/svg}svg"):
+            raise ValueError("Expected SVG")
+        for node in root.iter():
+            if node.tag.split("}")[-1].lower() in {"script","image","foreignobject","feimage","animate","set"}:
+                raise ValueError("Use a static SVG")
+            for key, value in node.attrib.items():
+                if key.split("}")[-1].lower() == "href" and not value.startswith("#"):
+                    raise ValueError("External resources unsupported")
+            for value in [node.text or "", *node.attrib.values()]:
+                if re.search(r"url\((?!#)", value, re.I):
+                    raise ValueError("External resource")
+
+        try:
+            if "PySide6.QtWidgets" in sys.modules or sys.platform == "win32":
+                raise ImportError
             import cairo
         except ImportError:
-            from PySide6.QtCore import QBuffer, QIODevice
+            from PySide6.QtCore import QBuffer, QIODevice, QByteArray, Qt
             from PySide6.QtGui import QImage, QPainter
             from PySide6.QtSvg import QSvgRenderer
-            renderer = QSvgRenderer(data)
+            renderer = QSvgRenderer(QByteArray(data))
             if not renderer.isValid():
                 raise ValueError("Invalid SVG")
+            renderer.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
             bitmap = QImage(256, 256, QImage.Format.Format_ARGB32)
             bitmap.fill(0)
             painter = QPainter(bitmap)
@@ -36,8 +71,11 @@ def convert(data, svg=False):
             return bytes(buf.data())
         import gi
         gi.require_version("Rsvg", "2.0")
-        from gi.repository import Rsvg
-        handle = Rsvg.Handle.new_from_data(data)
+        from gi.repository import Rsvg, GLib
+        try:
+            handle = Rsvg.Handle.new_from_data(data)
+        except GLib.Error as exc:
+            raise ValueError("Invalid SVG") from exc
         surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 256, 256)
         rect = Rsvg.Rectangle()
         rect.x = rect.y = 0
@@ -59,11 +97,16 @@ class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.icons = []
+        self.manifest = self.base = None
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
         rel = (values.get("rel") or "").lower().split()
-        if tag == "link" and values.get("href") and {"icon", "apple-touch-icon"} & set(rel):
+        if tag == "base" and not self.base:
+            self.base = values.get("href")
+        if tag == "link" and "manifest" in rel and not self.manifest:
+            self.manifest = values.get("href")
+        if tag == "link" and values.get("href") and {"icon", "apple-touch-icon", "mask-icon", "apple-touch-icon-precomposed"} & set(rel):
             self.icons.append(values["href"])
 
 
@@ -91,7 +134,73 @@ class SiteRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch(address):
+def cached_icon(address, directory):
+    database = directory / "favicons.sqlite"
+    if not database.is_file():
+        return None
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=.25)) as db:
+        parts = urlsplit(address)
+        bare = parts.hostname.removeprefix("www.")
+        for host in dict.fromkeys((parts.netloc, bare, "www." + bare)):
+            root = parts.scheme + "://" + host + "/"
+            if not allowed(address, root):
+                continue
+            rows = db.execute("""
+                SELECT p.page_url, i.data FROM moz_pages_w_icons p
+                JOIN moz_icons_to_pages m ON p.id=m.page_id
+                JOIN moz_icons i ON i.id=m.icon_id
+                WHERE p.page_url LIKE ? AND length(i.data) BETWEEN 1 AND ?
+                UNION ALL SELECT ?,data FROM moz_icons WHERE icon_url=? AND length(data) BETWEEN 1 AND ?
+                LIMIT 8""", (root+"%", LIMIT, root, root+"favicon.ico", LIMIT))
+            for page, data in rows:
+                try:
+                    if allowed(address, page):
+                        return convert(data)
+                except (ValueError, OSError, Image.DecompressionBombError):
+                    continue
+
+
+def public_host(address):
+    host = urlsplit(site_address(address)).hostname.encode("idna").decode().lower()
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        if (re.fullmatch(r"(?:[a-z0-9-]+[.])+[a-z]{2,63}", host)
+                and host.split(".")[-1] not in {"localhost", "local", "lan", "home", "corp", "internal", "test", "arpa", "invalid"}):
+            return host
+    raise ValueError("External icon lookup unavailable for this address.")
+
+
+def external_icon(address):
+    host = public_host(address)
+    target = "https://icons.duckduckgo.com/ip3/" + host + ".ico"
+    with build_opener(SiteRedirect()).open(Request(target), timeout=6) as response:
+        return convert(response.read(LIMIT + 1))
+
+
+def network_error(exc):
+    cause = getattr(exc, "reason", exc)
+    if isinstance(cause, socket.gaierror):
+        return "DNS could not find this host. Check the spelling and your network."
+    if isinstance(cause, ssl.SSLCertVerificationError):
+        return "The site certificate could not be verified."
+    if isinstance(cause, ssl.SSLError):
+        return "A secure connection could not be established."
+    if isinstance(cause, TimeoutError):
+        return "The site timed out."
+    if isinstance(cause, ConnectionRefusedError):
+        return "The server refused the connection."
+    return f"Site request failed ({type(cause).__name__}, code {getattr(cause, 'errno', '?')})."
+
+
+def fetch(address, directory=None):
+    if directory:
+        try:
+            cached = cached_icon(site_address(address), directory)
+            if cached:
+                return cached
+        except sqlite3.Error:
+            pass
     parts = urlsplit(site_address(address))
     origin = f"{parts.scheme}://{parts.netloc}/"
     opener = build_opener(SiteRedirect())
@@ -104,30 +213,73 @@ def fetch(address):
         request = Request(target, headers={"User-Agent": "Mozilla/5.0 (compatible; Fjader/1.1)"})
         with opener.open(request, timeout=min(remaining, 5)) as response:
             final = response.geturl() if hasattr(response, "geturl") else target
+            if getattr(response, "headers", {}).get("Content-Encoding", "").lower() == "gzip":
+                with gzip.GzipFile(fileobj=BytesIO(response.read(LIMIT + 1))) as stream:
+                    return stream.read(limit), final
             return response.read(limit), final
 
     parser = Links()
     page = origin
-    errors = (OSError, ValueError, HTTPException, Image.DecompressionBombError)
+    errors = (OSError, EOFError, ValueError, HTTPException, Image.DecompressionBombError)
+    # Google's mail root often redirects to a separate sign-in domain.
+    # Only use a fixed Google asset, never forward the user's path or query.
+    if origin.lower() == "https://mail.google.com/":
+        try:
+            data, _ = read("https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico", LIMIT + 1)
+            return convert(data)
+        except errors:
+            pass
+    reason = "No readable icon in the site response."
     try:
         html, page = read(origin, 384 * 1024)
         parser.feed(html.decode("utf8", "ignore"))
-    except errors:
-        pass
+        if parser.base:
+            base = urljoin(page, parser.base)
+            if allowed(page, base):
+                page = base
+    except HTTPError as exc:
+        reason = ("The site redirects to another host or a sign-in page."
+                  if 300 <= exc.code < 400 else f"Site returned HTTP {exc.code}.")
+    except (URLError, TimeoutError) as exc:
+        # Repeating the same DNS or TLS failure for every candidate wastes time.
+        raise ValueError(network_error(exc)) from exc
+    except errors as exc:
+        reason = f"Site request failed ({type(exc).__name__})."
+
+    def candidates():
+        yield from parser.icons[:24]
+        if parser.manifest:
+            try:
+                target = urljoin(page, parser.manifest)
+                if allowed(page, target):
+                    raw, location = read(target, 256 * 1024)
+                    manifest = json.loads(raw.decode("utf-8-sig"))
+                    entries = manifest.get("icons") if isinstance(manifest, dict) else None
+                    if isinstance(entries, list):
+                        for entry in entries[:12]:
+                            src = entry.get("src") if isinstance(entry, dict) else None
+                            if isinstance(src, str) and src:
+                                yield urljoin(location, src)
+            except (*errors, RecursionError):
+                pass
+        yield from ("/favicon.ico", "/favicon.svg", "/apple-touch-icon.png",
+                    "/favicon-32x32.png", "/favicon.png", "/icon.svg", "/icon.png")
+
     seen = set()
-    fallbacks = ["/favicon.ico", "/apple-touch-icon.png", "/favicon-32x32.png", "/favicon.png"]
-    for href in parser.icons[:24] + fallbacks:
-        if monotonic() >= deadline:
+    for href in candidates():
+        if monotonic() >= deadline or len(seen) >= 14:
             break
         try:
+            if href.lower().startswith("data:image/"):
+                header, _, payload = href.partition(",")
+                raw = unquote_to_bytes(payload)
+                return convert(base64.b64decode(raw, validate=True) if header.lower().endswith(";base64") else raw)
             target = urljoin(page, quote(href.strip(), safe=":/?&=+%~@!$,;()-._"))
             if target in seen or not allowed(page, target):
-                continue
-            if len(seen) >= 6 and href not in fallbacks:
                 continue
             seen.add(target)
             data, _ = read(target, LIMIT + 1)
             return convert(data)
         except errors:
             continue
-    raise ValueError("No readable site icon found. Try the full site address or select a local PNG or SVG.")
+    raise ValueError(reason)

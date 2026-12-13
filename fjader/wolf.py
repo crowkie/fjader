@@ -113,6 +113,59 @@ def window_styles(app):
     return variables + (core.ROOT / "window.css").read_text(encoding="utf-8")
 
 
+# AniList has its own theme switch, independent of prefers-color-scheme.
+ANILIST = """/* Fjäder: AniList */
+@-moz-document domain("anilist.co") {
+  :root:not(.site-theme-dark):not(.site-theme-contrast),
+  body:not(.site-theme-dark):not(.site-theme-contrast),
+  #app:not(.site-theme-dark):not(.site-theme-contrast) {
+    color-scheme: dark !important;
+    --color-background: 11,22,34 !important;
+    --color-foreground: 21,31,46 !important;
+    --color-foreground-grey: 15,22,31 !important;
+    --color-foreground-grey-dark: 10,16,23 !important;
+    --color-foreground-blue: 15,22,31 !important;
+    --color-text: 190,204,226 !important;
+    --color-text-light: 156,173,196 !important;
+    --color-text-lighter: 139,160,184 !important;
+    --color-shadow: 0,5,15 !important;
+  }
+}
+/* End Fjäder: AniList */
+"""
+
+
+def content_style(directory, address):
+    path = directory / "chrome/userContent.css"
+    original = path.read_bytes() if path.exists() else b""
+    block = ("\n" + ANILIST).encode()
+    existing = original.removesuffix(block)
+    host = core.urlsplit(address).hostname
+    if host == "anilist.co" or host.endswith(".anilist.co"):
+        existing += block
+    if original != existing:
+        core.write(path, existing)
+
+
+def update_chrome(app):
+    """Reuse the generated style only if the inputs and output still match."""
+    from hashlib import sha256
+    path = app.directory / "chrome/userChrome.css"
+    icon = app.icon.read_bytes() if app.icon.is_file() else b""
+    prefix = sha256(b"v1" + json.dumps(app.name).encode() + b"\0" +
+                    (core.ROOT / "window.css").read_bytes() + b"\0" + icon)
+    def tagged(css):
+        digest = prefix.copy()
+        digest.update(css)
+        return b"/* " + digest.hexdigest().encode() + b" */\n" + css
+
+    if path.is_file():
+        previous = path.read_bytes()
+        if previous == tagged(previous.partition(b"\n")[2]):
+            return
+    core.write(path, tagged(window_styles(app).encode()))
+
+
 def prepare(app, addons=False):
     directory = app.directory
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -124,6 +177,15 @@ def prepare(app, addons=False):
         "sidebar.verticalTabs": False,
         "browser.shell.checkDefaultBrowser": False,
         "browser.aboutwelcome.enabled": False,
+        "browser.translations.automaticallyPopup": False,
+        "privacy.resistFingerprinting": False,
+        "privacy.resistFingerprinting.pbmode": False,
+        "privacy.spoof_english": 1,
+        "browser.startup.couldRestoreSession.count": -1,
+        "ui.systemUsesDarkTheme": 1,
+        "layout.css.prefers-color-scheme.content-override": 0,
+        "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": False,
+        "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": False,
         "datareporting.healthreport.uploadEnabled": False,
         "app.shield.optoutstudies.enabled": False,
         "browser.newtabpage.activity-stream.feeds.telemetry": False,
@@ -135,11 +197,18 @@ def prepare(app, addons=False):
         "browser.link.open_newwindow.restriction": 0,
         "privacy.sanitize.sanitizeOnShutdown": not app.keep,
         "privacy.clearOnShutdown_v2.cookiesAndStorage": not app.keep,
+        "places.history.enabled": app.keep,
+        "privacy.clearOnShutdown_v2.browsingHistoryAndDownloads": not app.keep,
+        "privacy.clearOnShutdown.history": not app.keep,
+        "privacy.clearOnShutdown.cookies": not app.keep,
         "browser.sessionstore.privacy_level": 0 if app.keep else 2,
     }
     content = "".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in prefs.items())
-    core.write(directory / "user.js", content)
-    core.write(directory / "chrome/userChrome.css", window_styles(app))
+    prefs_path = directory / "user.js"
+    if not prefs_path.is_file() or prefs_path.read_bytes() != content.encode():
+        core.write(prefs_path, content)
+    update_chrome(app)
+    content_style(directory, app.address)
 
 
 def command(app, addons=False, install_ubo=False):
@@ -150,7 +219,7 @@ def command(app, addons=False, install_ubo=False):
     return args + ["--width", str(app.width), "--height", str(app.height), "--new-window", target]
 
 
-def launch(uid, addons=False):
+def launch(uid, addons=False, measure=None, *, diagnostic_blank=False):
     with core.locked():
         app = core.load(uid)
         status = ublock(app) if app.require_ubo and not addons else "Aktivt"
@@ -162,7 +231,17 @@ def launch(uid, addons=False):
         env = dict(os.environ)
         if not core.WINDOWS:
             env.update(MOZ_APP_REMOTINGNAME=app.key, MOZ_DBUS_APP_NAME=app.key)
-        child = subprocess.Popen(command(app, addons, install), env=env,
+        args = command(app, addons, install)
+        if diagnostic_blank and not addons:
+            args[-1] = "about:blank"
+        if measure:
+            measure("Profil klar, startar webbläsaren")
+        child = subprocess.Popen(args, env=env,
                                  start_new_session=not core.WINDOWS)
+        if measure:
+            measure("Webbläsarprocess skapad")
         core.write(app.directory / "fjader.pid", str(child.pid))
+        if core.WINDOWS and not addons:
+            from . import windows
+            windows.attach_taskbar(app, child.pid, measure)
         return child, addons

@@ -7,6 +7,30 @@ from pathlib import Path
 from . import core
 
 
+APP_ID = "se.fjader.Manager"
+MANAGER_ICON = core.ROOT.parent / "se.fjader.Manager.ico"
+
+
+def identify_manager():
+    import ctypes
+    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ctypes.c_wchar_p(APP_ID))
+
+
+def shortcut_identity(path, identity):
+    from win32com.propsys import propsys, pscon
+    import pythoncom
+    try:
+        store = propsys.SHGetPropertyStoreFromParsingName(
+            str(path), None, 2, propsys.IID_IPropertyStore)  # GPS_READWRITE
+        store.SetValue(pscon.PKEY_AppUserModel_ID,
+                       propsys.PROPVARIANTType(identity, pythoncom.VT_LPWSTR))
+        store.Commit()
+    except (pythoncom.com_error, AttributeError, TypeError) as exc:
+        # Keep the working icon shortcut even if Explorer locks its properties.
+        if sys.stderr:
+            print(f"Could not set taskbar identity: {exc}", file=sys.stderr)
+
+
 def shortcut(path, args, icon=None):
     from win32com.client import Dispatch
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -20,14 +44,32 @@ def shortcut(path, args, icon=None):
 
 
 def app_link(app):
-    # The UUID suffix identifies owned links even after a rename.
+
     name = re.sub(r'[<>:"/\\|?*%]', "_", app.name)[:48].strip(" .") or "App"
-    return core.MENU / f"{name} [{app.id[:12]}].lnk"
+    if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", name.split(".")[0], re.I):
+        name = "_" + name
+    number = 1
+    while True:
+        label = name if number == 1 else f"{name} ({number})"
+        path = core.MENU / f"{label}.lnk"
+        if label.casefold() != "fjäder" and (not path.exists() or owns(path, app)):
+            return path
+        number += 1
+
+
+def owns(path, app):
+    from win32com.client import Dispatch
+    from pywintypes import com_error
+    try:
+        link = Dispatch("WScript.Shell").CreateShortcut(str(path))
+        return link.Arguments == subprocess.list2cmdline([str(core.LAUNCHER), "--run", app.id])
+    except (com_error, OSError):
+        return False
 
 
 def remove_links(app, keep=None):
     for path in core.MENU.glob("*.lnk"):
-        if path.stem.endswith(f" [{app.id[:12]}]") and path != keep:
+        if path != keep and owns(path, app):
             path.unlink()
     if keep is None:
         app.icon.with_suffix(".ico").unlink(missing_ok=True)
@@ -42,21 +84,56 @@ def publish(app):
             image.convert("RGBA").resize((256, 256)).save(ico, format="ICO")
     else:
         ico.unlink(missing_ok=True)
-    shortcut(path, ["--run", app.id], ico if ico.exists() else Path(sys.executable))
+    shortcut(path, ["--run", app.id], ico if ico.exists() else MANAGER_ICON)
+    shortcut_identity(path, app_id(app))
     remove_links(app, path)
 
 
-def sync(remove):
+def adopt_cached_icon(app, *, locked=False):
+    """Only fill an empty slot after an explicit Fetch request."""
+    from contextlib import nullcontext
+    import sqlite3
+    from .icons import cached_icon
+    if not app.auto_icon or app.icon.exists():
+        return False
+    try:
+        data = cached_icon(app.address, app.directory)
+        if not data:
+            return False
+        with nullcontext() if locked else core.locked():
+            if core.load(app.id) != app or app.icon.exists():
+                return False
+            core.write(app.icon, data)
+            if not locked:
+                publish(app)
+        return True
+    except (OSError, sqlite3.Error, ValueError):
+        return False
+
+
+def current_link(app):
+    path = app_link(app)
+    if not path.is_file():
+        return False
+    ico = app.icon.with_suffix(".ico")
+    if not app.icon.is_file():
+        return not ico.exists()
+    return ico.is_file() and path.stat().st_mtime_ns >= ico.stat().st_mtime_ns >= app.icon.stat().st_mtime_ns
+
+
+def sync(remove, force=False):
     manager = core.MENU / "Fjäder.lnk"
     if remove:
         manager.unlink(missing_ok=True)
-    else:
-        shortcut(manager, [])
+    elif force or not manager.is_file():
+        shortcut(manager, [], MANAGER_ICON)
+        shortcut_identity(manager, APP_ID)
     for app in core.apps():
         if remove:
             remove_links(app)
         else:
-            publish(app)
+            if adopt_cached_icon(app, locked=True) or force or not current_link(app):
+                publish(app)
 
 
 def check_lock(directory):
@@ -73,3 +150,96 @@ def check_lock(directory):
         import time
         if time.time() - marker.stat().st_mtime < 5:
             raise ValueError("This profile is starting. Please wait a moment.")
+
+
+def app_id(app):
+    return "se.fjader.WebApp." + app.id
+
+
+def matches_profile(args, directory):
+    return any(flag.lower() in ("-profile", "--profile") and Path(value) == directory
+               for flag, value in zip(args, args[1:]))
+
+
+def attach_taskbar(app, launcher_pid, measure=None):
+    # A shortcut launch can outlive the Python entry point. Finish this bounded
+    # startup task before exiting, without blocking the Qt event loop.
+    from threading import Thread
+    Thread(target=_watch_startup, args=(app, launcher_pid, measure), daemon=False).start()
+
+
+def _watch_startup(app, launcher_pid, measure=None):
+    import time
+    import pythoncom
+    import psutil
+    import win32gui
+    import win32process
+    import pywintypes
+
+    def collect(hwnd, result):
+        try:
+            if win32gui.IsWindowVisible(hwnd) and win32gui.GetClassName(hwnd) == "MozillaWindowClass":
+                pid = win32process.GetWindowThreadProcessId(hwnd)[1]
+                process = psutil.Process(pid)
+                # Firefox's Windows launcher may have handed off to a child.
+                if (pid == launcher_pid or process.ppid() == launcher_pid) and matches_profile(
+                        process.cmdline(), app.directory):
+                    result.append(hwnd)
+        except (psutil.Error, pywintypes.error, OSError):
+            pass
+        return True
+
+    pythoncom.CoInitialize()
+    try:
+        icons = {}
+        until = time.monotonic() + 18
+        pending = app.auto_icon and not app.icon.exists()
+        while time.monotonic() < until:
+            handles = []
+            win32gui.EnumWindows(collect, handles)
+            if measure and handles:
+                measure("Första synliga webbläsarfönster upptäckt")
+                measure = None
+            if pending and handles and (app.icon.exists() or adopt_cached_icon(app)):
+                pending = False
+                icons.clear()
+            for hwnd in handles:
+                try:
+                    _apply_window(app, hwnd, icons)
+                except (pythoncom.com_error, pywintypes.error, OSError, TypeError, AttributeError) as exc:
+                    if sys.stderr:
+                        print("Taskbar:", exc, file=sys.stderr)
+            if handles and not pending:
+                # Reapply after Gecko has initialized its own taskbar settings.
+                until = min(until, time.monotonic() + 2.5)
+            time.sleep(.8 if handles else (.05 if measure else .25))
+    finally:
+        pythoncom.CoUninitialize()
+
+
+def _apply_window(app, hwnd, icons):
+    import pythoncom
+    import win32con
+    import win32gui
+    from win32com.propsys import propsys, pscon
+    ico = app.icon.with_suffix(".ico")
+    if not ico.is_file():
+        ico = MANAGER_ICON
+    command = subprocess.list2cmdline([str(Path(sys.executable).with_name("pythonw.exe")),
+                                       str(core.LAUNCHER), "--run", app.id])
+    store = propsys.SHGetPropertyStoreForWindow(hwnd, propsys.IID_IPropertyStore)
+    for key, value in (
+        (pscon.PKEY_AppUserModel_RelaunchCommand, command),
+        (pscon.PKEY_AppUserModel_RelaunchDisplayNameResource, app.name),
+        (pscon.PKEY_AppUserModel_RelaunchIconResource, str(ico) + ",0"),
+        (pscon.PKEY_AppUserModel_ID, app_id(app)),
+    ):
+        store.SetValue(key, propsys.PROPVARIANTType(value, pythoncom.VT_LPWSTR))
+
+    for kind, size in ((0, 16), (1, 32)):
+        if size not in icons:
+            icons[size] = win32gui.LoadImage(0, str(ico), win32con.IMAGE_ICON, size, size,
+                                             win32con.LR_LOADFROMFILE)
+        handle = icons[size]
+        win32gui.SendMessageTimeout(hwnd, win32con.WM_SETICON, kind, handle,
+                                    win32con.SMTO_ABORTIFHUNG, 300)
