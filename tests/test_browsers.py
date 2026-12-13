@@ -54,13 +54,16 @@ class BrowserTests(unittest.TestCase):
         core.save(a)
         with patch("fjader.wolf.subprocess.Popen") as popen:
             popen.return_value.pid = os.getpid()
-            for status, expected in (("Ej bekräftat", browsers.UBO), ("Inaktiverat", "about:addons"),
+            for status, expected in (("Ej bekräftat", "about:addons"), ("Inaktiverat", "about:addons"),
                                      ("Aktivt", a.address)):
                 with patch("fjader.wolf.ublock", return_value=status):
                     wolf.launch(a.id)
                 args = popen.call_args.args[0]
                 self.assertEqual(args[0], "firefox")
                 self.assertEqual(args[-1], expected)
+            wolf.launch(a.id, True, install_ubo=True)
+            self.assertEqual(popen.call_args.args[0][-1], browsers.UBO)
+            self.assertIn(str(a.directory), popen.call_args.args[0])
             wolf.launch(a.id, True)
             self.assertEqual(popen.call_args.args[0][-1], "about:addons")
 
@@ -151,3 +154,18 @@ class BrowserTests(unittest.TestCase):
             (core.MENU/"App.lnk").unlink()
             windows.sync(False)
             publish.assert_called_once_with(self.a)
+
+    def test_profile_extension_status(self):
+        import json
+        for browser in browsers.LABELS:
+            a = replace(self.a, browser=browser)
+            a.directory.mkdir(parents=True, exist_ok=True)
+            data = a.directory / "extensions.json"
+            data.write_text('{"addons":[]}')
+            self.assertEqual(wolf.extension_info(a)[1], browser.startswith("firefox"))
+            addon = {"id": "uBlock0@raymondhill.net", "active": True}
+            for disabled in (True, False):
+                addon["userDisabled"] = disabled
+                data.write_text(json.dumps({"addons": [{}, addon]}))
+                self.assertEqual(wolf.ublock(a), "Inaktiverat" if disabled else "Aktivt")
+                self.assertFalse(wolf.extension_info(a)[1])

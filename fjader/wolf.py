@@ -57,11 +57,25 @@ def ublock(app):
     try:
         data = json.loads((app.directory / "extensions.json").read_text(encoding="utf-8"))
         for addon in data["addons"]:
-            if addon["id"] == "uBlock0@raymondhill.net":
-                return "Aktivt" if addon.get("active") else "Inaktiverat"
+            if isinstance(addon, dict) and addon.get("id") == "uBlock0@raymondhill.net":
+                if addon.get("active") is True and not any(
+                        addon.get(flag) for flag in ("userDisabled", "appDisabled", "softDisabled")):
+                    return "Aktivt"
+                return "Inaktiverat"
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return "Ej bekräftat"
+
+
+def extension_info(app):
+    state = ublock(app)
+    if state == "Aktivt":
+        return tr("On automatically in this profile"), False
+    if state == "Inaktiverat":
+        return tr("Disabled in this profile. Enable it in Manage extensions."), False
+    if app.browser.startswith("firefox"):
+        return tr("Not confirmed in this Firefox profile. Installation is optional."), True
+    return tr("LibreWolf normally includes uBlock Origin. Check this profile after first launch."), False
 
 
 # LibreWolf 162 browser.xhtml command IDs. These apply only to managed profiles.
@@ -220,12 +234,13 @@ def command(app, addons=False, install_ubo=False):
     return args + ["--width", str(app.width), "--height", str(app.height), "--new-window", target]
 
 
-def launch(uid, addons=False, measure=None, *, diagnostic_blank=False):
+def launch(uid, addons=False, measure=None, *, diagnostic_blank=False, install_ubo=False):
     with core.locked():
         app = core.load(uid)
         status = ublock(app) if app.require_ubo and not addons else "Aktivt"
-        install = status == "Ej bekräftat" and app.browser.startswith("firefox")
-        addons = addons or status != "Aktivt"
+        # Only a deliberate click in the extension dialog may open Mozilla Add-ons.
+        install = install_ubo and app.browser.startswith("firefox") and ublock(app) == "Ej bekräftat"
+        addons = addons or install_ubo or status != "Aktivt"
         if app.browser in browsers.FLATPAKS and not browsers.installed(app.browser):
             raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
         prepare(app, addons)

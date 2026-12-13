@@ -55,6 +55,14 @@ def labels():
 
 
 SV = {
+    'Block launch without confirmed protection': 'Blockera start utan bekräftat skydd',
+    'Optional check. This does not turn uBlock Origin on or off.': 'Valfri kontroll. Reglaget ändrar inte om uBlock Origin är aktivt.',
+    'Automatic when available. Use Extensions after saving.': 'Används automatiskt när det är aktivt. Välj Tillägg efter att du sparat.',
+    'On automatically in this profile': 'På automatiskt i den här profilen',
+    'Disabled in this profile. Enable it in Manage extensions.': 'Avstängt i profilen. Aktivera det under Hantera tillägg.',
+    'Not confirmed in this Firefox profile. Installation is optional.': 'Ej bekräftat i den här Firefox-profilen. Installation är frivillig.',
+    'LibreWolf normally includes uBlock Origin. Check this profile after first launch.': 'LibreWolf innehåller normalt uBlock Origin. Kontrollera profilen efter första starten.',
+    'Install uBlock Origin': 'Installera uBlock Origin',
     'System default': 'Systemstandard',
     'Language': 'Språk',
     'Something went wrong': 'Det gick inte',

@@ -102,8 +102,8 @@ class Editor(Adw.Dialog):
         self.combo = Adw.ComboRow(title=tr("Profile"), use_markup=False)
         self.keep = Adw.SwitchRow(title=tr("Keep cookies and history"),
                                   subtitle=tr("Also keep local site data between launches."))
-        self.require_ubo = Adw.SwitchRow(title=tr("Require uBlock Origin"),
-                                         subtitle=tr("The active extension always runs. Enable this to block startup if it is missing."),
+        self.require_ubo = Adw.SwitchRow(title=tr("Block launch without confirmed protection"),
+                                         subtitle=tr("Optional check. This does not turn uBlock Origin on or off."),
                                          active=app.require_ubo if app else False)
         self.info = Adw.ActionRow(title="uBlock Origin", use_markup=False)
         self.combo.connect("notify::selected", self.change_profile)
@@ -141,8 +141,8 @@ class Editor(Adw.Dialog):
         self.keep.set_sensitive(not others)
         self.keep.set_active(members[0].keep if members else True)
         state = wolf.ublock(members[0]) if members else ""
-        status = {"Aktivt": tr("Active"), "Inaktiverat": tr("Disabled in browser"),
-                  "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Checked after first launch"))
+        status = {"Aktivt": tr("On automatically in this profile"), "Inaktiverat": tr("Disabled in browser"),
+                  "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Automatic when available. Use Extensions after saving."))
         if others:
             status += tr(" · Shared with ") + ", ".join(others)
         self.info.set_subtitle(status)
@@ -300,13 +300,31 @@ class Manager(Adw.ApplicationWindow):
                 icon.set_from_file(str(app.icon))
             row.add_prefix(icon)
             row.connect("activated", lambda _, a=app: self.start(a))
-            row.add_suffix(button(tr("Manage extensions"), lambda a=app: self.start(a, True), "application-x-addon-symbolic"))
+            active = wolf.ublock(app) == "Aktivt"
+            tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
+            row.add_suffix(button(tip, lambda a=app: self.extensions(a),
+                                  "security-high-symbolic" if active else "application-x-addon-symbolic"))
             row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "document-edit-symbolic"))
             self.section.add(row)
 
-    def start(self, app, addons=False):
+    def extensions(self, app):
+        message, offer = wolf.extension_info(app)
+        dialog = Adw.AlertDialog(heading="uBlock Origin", body=message)
+        dialog.add_response("close", tr("Close"))
+        dialog.add_response("manage", tr("Manage extensions"))
+        if offer:
+            dialog.add_response("install", tr("Install uBlock Origin"))
+            dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_close_response("close")
+        def respond(_, answer):
+            if answer in ("manage", "install"):
+                self.start(app, True, install_ubo=answer == "install")
+        dialog.connect("response", respond)
+        dialog.present(self)
+
+    def start(self, app, addons=False, *, install_ubo=False):
         try:
-            _, settings = wolf.launch(app.id, addons)
+            _, settings = wolf.launch(app.id, addons, install_ubo=install_ubo)
             if settings and not addons:
                 info = Adw.AlertDialog(heading=tr("Check uBlock Origin"),
                     body=tr("Install or enable uBlock Origin by Raymond Hill. Close all windows for this profile, then open the app again."))
