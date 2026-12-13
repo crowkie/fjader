@@ -98,10 +98,10 @@ class Editor(Adw.Dialog):
             model=Gtk.StringList.new([browsers.LABELS[b] for b in self.browser_ids]),
             selected=self.browser_ids.index(app.browser if app else browsers.default()))
         self.combo = Adw.ComboRow(title="Profil", use_markup=False)
-        self.keep = Adw.SwitchRow(title="Behåll webbplatsdata",
-                                  subtitle="Spara cookies och lokala data mellan starter.")
+        self.keep = Adw.SwitchRow(title="Behåll cookies och historik",
+                                  subtitle="Spara även lokal webbplatsdata mellan starter.")
         self.require_ubo = Adw.SwitchRow(title="Kräv uBlock Origin",
-                                         subtitle="Öppna tillägg istället för sidan om aktiv status saknas.",
+                                         subtitle="Aktivt tillägg används alltid. Slå på för att blockera start om det saknas.",
                                          active=app.require_ubo if app else False)
         self.info = Adw.ActionRow(title="uBlock Origin", use_markup=False)
         self.combo.connect("notify::selected", self.change_profile)
@@ -137,7 +137,7 @@ class Editor(Adw.Dialog):
         members = [a for a in self.all_apps if a.profile == pid and a.browser == self.engine]
         others = [a.name for a in members if a.id != self.uid]
         self.keep.set_sensitive(not others)
-        self.keep.set_active(members[0].keep if members else False)
+        self.keep.set_active(members[0].keep if members else True)
         status = wolf.ublock(members[0]) if members else "Kontrolleras efter första start"
         if others:
             status += " · Delas med " + ", ".join(others)

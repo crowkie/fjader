@@ -87,10 +87,11 @@ class App:
     profile: str
     width: int = 1200
     height: int = 820
-    keep: bool = False
+    keep: bool = True
     require_ubo: bool = False
     modern_header: bool = True
     browser: str = "librewolf"
+    auto_icon: bool = False
 
     def __post_init__(self):
         if self.browser not in browsers.LABELS:
@@ -223,7 +224,7 @@ def sync_entries(force=False, remove=False):
     with locked():
         if WINDOWS:
             from . import windows
-            return windows.sync(remove)
+            return windows.sync(remove, force=force)
         pending = []
         names = other_names()
         for item in apps():
