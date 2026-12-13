@@ -11,13 +11,34 @@ sys.path.insert(0, str(ROOT))
 from fjader import __version__
 
 
+VERSION = r"\d+\.\d+\.\d+"
+RELEASE_URL = re.compile(
+    rf"https://github\.com/crowkie/fjader/releases/(?:tag|download)/v{VERSION}"
+    r"""(?=/|[)"'#?\s]|$)(?:/[\w.-]+)?"""
+)
+
+
+def release_text(text, version):
+    """Update project URLs, their labels and current installation commands."""
+    def update_url(match):
+        return re.sub(VERSION, version, match.group())
+
+    text = RELEASE_URL.sub(update_url, text)
+    text = re.sub(rf"(?<=\[Fjäder ){VERSION}(?=\]\(https://github\.com/crowkie/fjader/releases/)",
+                  version, text)
+    text = re.sub(rf"(?<=sudo pacman -U \./fjader-){VERSION}(?=-\d+-any\.pkg\.tar\.zst)",
+                  version, text)
+    return re.sub(rf'(<p class="eyebrow">[^\n]*?(?:&nbsp; |· )v){VERSION}(?=</p>)',
+                  lambda match: match[1] + version, text)
+
+
 def update_links():
     for name in ("README.md", "README.sv.md", "docs/index.html"):
         path = ROOT / name
         text = path.read_text(encoding="utf-8")
-        previous = re.search(r"/releases/tag/v(\d+\.\d+\.\d+)", text)[1]
-        text = text.replace(previous, __version__)
-        path.write_text(text, encoding="utf-8")
+        updated = release_text(text, __version__)
+        if updated != text:
+            path.write_text(updated, encoding="utf-8")
 
 
 def source_zip(destination):

@@ -30,8 +30,12 @@ if WINDOWS:
     MENU = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/Fjäder"
 
 
+def valid_id(value):
+    return isinstance(value, str) and re.fullmatch("[0-9a-f]{32}", value) is not None
+
+
 def identifier(value):
-    if not re.fullmatch("[0-9a-f]{32}", value):
+    if not valid_id(value):
         raise ValueError(tr("Invalid app ID."))
     return value
 
@@ -191,7 +195,10 @@ def read_config(uid):
 
 
 def load(uid):
-    data = read_config(uid)
+    return app_from_config(read_config(uid))
+
+
+def app_from_config(data):
     values = {}
     for field in fields(App):
         if field.name in data:
@@ -205,11 +212,22 @@ def load(uid):
         raise ValueError(tr("Invalid app settings.")) from exc
 
 
-def apps(*, strict=False):
+def apps(*, strict=False, profile_of=None):
     items = []
     for path in APPS.glob("*.json"):
         try:
-            items.append(load(path.stem))
+            data = read_config(path.stem)
+            if profile_of is not None:
+                # A valid, different profile ID rules out sharing even if
+                # unrelated fields (such as width) are damaged.
+                profile = data.get("profile")
+                if valid_id(profile) and profile != profile_of.profile:
+                    continue
+                browser = data.get("browser", "librewolf")
+                if (isinstance(browser, str) and browser in browsers.LABELS
+                        and browser != profile_of.browser):
+                    continue
+            items.append(app_from_config(data))
         except (OSError, ValueError) as exc:
             if strict:
                 raise ValueError(tr("Cannot verify profile sharing. Repair invalid app files first.")) from exc
@@ -300,9 +318,12 @@ def save(app, image=None):
         path = APPS / (app.id + ".json")
         # Retain fields written by a newer release during a downgrade.
         config = read_config(app.id) if path.exists() else {}
+        previous = app_from_config(config) if config else None
+        check_sharing = (previous is None or previous.directory != app.directory
+                         or previous.keep != app.keep)
         config.update(asdict(app))
         payload = json.dumps(config, indent=2)
-        for other in apps():
+        for other in apps(strict=check_sharing, profile_of=app):
             if other.id != app.id and other.directory == app.directory and other.keep != app.keep:
                 raise ValueError(tr("Use the same storage setting as the other apps in this profile."))
         if image:

@@ -39,7 +39,7 @@ def remove(app, purge):
         if core.load(app.id) != app:
             raise ValueError(tr("The app has changed. Open it again."))
         if purge:
-            if any(a.directory == app.directory and a.id != app.id for a in core.apps(strict=True)):
+            if any(a.directory == app.directory and a.id != app.id for a in core.apps(strict=True, profile_of=app)):
                 raise ValueError(tr("Other apps use this profile."))
             available(app.directory)
             if app.directory.exists():
