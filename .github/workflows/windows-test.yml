@@ -16,10 +16,11 @@ jobs:
         with:
           python-version: '3.13'
       - name: Build x64 launcher and embedded Python
-        shell: cmd
         run: |
-          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          python packaging\build.py
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'MSVC not found' }
+          $bat = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+          cmd.exe /d /c "call `"$bat`" && python packaging\build.py"
       - name: Bundle installer
         run: |
           $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
