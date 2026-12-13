@@ -119,6 +119,32 @@ class TestFjader(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replace(self.a, **kwargs)
 
+    def test_invalid_shared_profile(self):
+        from dataclasses import asdict
+        core.save(self.a)
+        sibling = replace(self.a, id=core.new_id())
+        path = core.APPS / (sibling.id + ".json")
+        core.write(path, json.dumps(dict(asdict(sibling), width="bad")))
+        with self.assertRaises(ValueError):
+            core.save(replace(self.a, keep=False), b"must not be written")
+        self.assertFalse(self.a.icon.exists())
+        self.assertEqual(core.load(self.a.id), self.a)
+        with self.assertRaises(ValueError):
+            core.save(replace(self.a, id=core.new_id(), keep=False))
+        with self.assertRaises(ValueError):
+            wolf.remove(self.a, True)
+        core.save(replace(self.a, keep=False, profile=core.new_id()))
+        self.assertFalse(core.load(self.a.id).keep)
+
+    def test_unreadable_profile_membership(self):
+        core.save(self.a)
+        core.write(core.APPS / (core.new_id() + ".json"), "{")
+        with self.assertRaises(ValueError):
+            core.save(replace(self.a, keep=False))
+        with self.assertLogs("fjader.core", level="WARNING"):
+            core.save(replace(self.a, name="Renamed"))
+        self.assertEqual(core.load(self.a.id).name, "Renamed")
+
     def test_shared(self):
         a = self.a
         b = replace(a, id=core.new_id(), name="B")
