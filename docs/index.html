@@ -11,7 +11,7 @@
 <body>
 <header>
   <a class="brand" href="./"><img src="icon.svg" width="38" height="38" alt="">Fjäder</a>
-  <nav><a href="#install">Install</a><a href="#guide" data-path="/#first-launch">Guide</a><a class="repo" href="#source" data-path="">GitHub ↗</a></nav>
+  <nav><a href="#install">Install</a><a href="#first">Guide</a><a class="repo" href="https://github.com/crowkie/fjader">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="hero">
@@ -19,7 +19,7 @@
       <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.2.5</p>
       <h1>Your sites.<br><em>As apps.</em></h1>
       <p class="intro">Turn a site into a desktop app with Firefox or LibreWolf. Give it a name, an icon and a profile of its own.</p>
-      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="#source" data-path="/archive/refs/heads/main.zip">Source ZIP ↗</a></div>
+      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/download/v1.2.5/Fjader-1.2.5.zip">Download ZIP ↓</a></div>
     </div>
     <div class="art" role="img" aria-label="Illustration of a web app with its own compact window header, icon and no tab strip">
       <div class="window">
@@ -52,36 +52,48 @@
     <article><b>03</b><h2>Real extensions</h2><p>Use the full uBlock Origin extension. You can choose to require it for individual apps.</p></article>
   </section>
   <section id="install">
-    <p class="eyebrow">Quick start</p><h2>Choose your desktop</h2>
-    <p id="source"><a href="#local" data-path="/archive/refs/heads/main.zip">Download the source ZIP</a> and extract it. Run the steps below from that folder.</p>
-    <p id="local">Local preview · GitHub links activate on your published github.io project site.</p>
-    <details open><summary>Arch Linux &amp; CachyOS</summary>
-      <p>Install Firefox or LibreWolf first. Build the package as your regular user.</p>
+    <p class="eyebrow">Install · v1.2.5</p>
+    <h2>Choose your desktop</h2>
+    <p id="source">One download includes all three installers. Extract the entire ZIP, open the Fjäder folder and follow the steps for your system. You’ll need internet access for dependencies.</p>
+    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.2.5/Fjader-1.2.5.zip">Download ZIP ↓</a><a href="https://github.com/crowkie/fjader/releases/tag/v1.2.5">Release notes ↗</a></div>
+    <details open id="windows"><summary>Windows 11 <small>64-bit</small></summary>
+      <ol>
+        <li>Install the desktop edition of <a href="https://librewolf.net/installation/windows/">LibreWolf</a> or <a href="https://www.firefox.com/">Firefox</a>. If you already have one, keep it.</li>
+        <li>Install <a href="https://www.python.org/downloads/windows/">Python 3.13 for Windows (64-bit)</a> with the Python launcher. If needed, check it in PowerShell with <code>py -3.13 --version</code>.</li>
+        <li>Right-click the ZIP, choose <strong>Extract All</strong> and open the extracted folder. Double-click <strong>Install-Windows.cmd</strong> as your normal user. Keep the window open until setup finishes.</li>
+        <li>Search for <strong>Fjäder</strong> in Start. Follow the first launch guide below, then right-click your new app in Start to pin it to the taskbar.</li>
+      </ol>
+      <p>Setup downloads Qt, Pillow, pywin32 and psutil into a private Python environment under <code>%LOCALAPPDATA%&#92;fjader</code>. If setup fails, check the last error and your Python version.</p>
+      <p>To uninstall, close Fjäder and its web apps and run <strong>Uninstall-Windows.cmd</strong>.</p>
+    </details>
+    <details id="arch"><summary>Arch Linux &amp; CachyOS <small>GTK 4</small></summary>
+      <p>Use your installed LibreWolf or Firefox. If you need Firefox, run <code>sudo pacman -S --needed firefox</code>.</p>
+      <p>Open a terminal in the extracted folder containing <strong>PKGBUILD</strong>. Install the build tools, then build as your regular user. Confirm the dependency and installation prompts.</p>
       <pre><code>sudo pacman -S --needed base-devel
 makepkg -si</code></pre>
-      <p>Open Fjäder in the app menu. This version uses GTK and Swedish labels.</p>
+      <p>Launch <strong>Fjäder</strong> from the application menu or run <code>fjader</code>. The GTK interface uses Swedish labels. Run <code>fjader --sync</code> to refresh shortcuts.</p>
+      <p>To uninstall the pacman package, close all app windows and run</p>
+      <pre><code>fjader --remove-shortcuts
+sudo pacman -R fjader</code></pre>
+      <p>Prefer a per-user installation? With Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg installed, run <code>python3 Installera</code> instead of building the package. Remove it with <code>python3 Installera --remove</code>. Use only one method.</p>
     </details>
-    <details><summary>Bazzite <small>Experimental</small></summary>
-      <p>In Desktop Mode, install Firefox or LibreWolf from Bazaar. Use Python 3.11+ with venv or install uv, then run the per-user installer.</p>
-      <pre><code>sh install-bazzite.sh</code></pre>
-      <p>Open Fjäder and select the Flatpak edition of your browser.</p>
+    <details id="bazzite"><summary>Bazzite <small>Experimental</small></summary>
+      <ol>
+        <li>Switch to Desktop Mode. Install Firefox or LibreWolf from Bazaar. With Flathub configured, you can also use <code>flatpak install flathub org.mozilla.firefox</code> or <code>flatpak install flathub io.gitlab.librewolf-community</code>.</li>
+        <li>Check <code>python3 --version</code> for Python 3.11 or newer. You’ll need venv and pip or <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. With Homebrew available you can run <code>brew install uv</code>.</li>
+        <li>Open a terminal in the extracted folder and run <code>sh install-bazzite.sh</code>. The script uses uv with Python 3.13 when available and installs dependencies in your user account.</li>
+        <li>Open Fjäder from the app menu. Choose <strong>Firefox (Flatpak)</strong> or <strong>LibreWolf (Flatpak)</strong> to match your installation.</li>
+      </ol>
+      <p>To uninstall, close all apps and run <code>sh install-bazzite.sh --remove</code> from the extracted folder.</p>
     </details>
-    <details><summary>Windows 11 <small>Experimental</small></summary>
-      <p>Install the desktop edition of Firefox or LibreWolf and 64-bit Python 3.13 with the Python launcher. Double-click <strong>Install-Windows.cmd</strong>, then find Fjäder in Start.</p>
-    </details>
-    <p class="after">uBlock Origin is optional. Enable the check in app settings if you want to require it.</p>
-    <a href="#guide" data-path="/#installation">Full installation guide and troubleshooting ↗</a>
+    <h3 id="first">Create your first web app</h3>
+    <p>Click <strong>+</strong>, enter a name and a full HTTPS address, then fetch an icon or choose a PNG or SVG. Choose your browser, keep the separate profile for independent sign-ins, and save. Click the app to launch it.</p>
+    <p class="after">New profiles keep cookies and history by default. Fjäder turns off Resist Fingerprinting in managed profiles to allow dark site colors. Active uBlock Origin runs automatically. Enable the requirement only if you want to block startup when its status is unconfirmed.</p>
+    <h3>Updating Fjäder</h3>
+    <p>Close Fjäder and all web app windows. Back up your profiles, extract the latest ZIP into a fresh folder and repeat your installation steps. Uninstallers keep your profiles and app settings.</p>
+    <p class="after"><a href="https://github.com/crowkie/fjader#troubleshooting">Troubleshooting ↗</a> · <a href="https://github.com/crowkie/fjader/blob/main/README.sv.md">Svensk guide ↗</a></p>
   </section>
 </main>
-<footer><span>Fjäder · MIT license</span><a href="#source" data-path="/issues">Report an issue ↗</a></footer>
-<script>
-const project = location.pathname.split('/').filter(Boolean)[0]
-if (location.hostname.endsWith('.github.io') && project && project !== "index.html") {
-  const account = location.hostname.split('.')[0]
-  const repo = 'https://github.com/' + account + '/' + encodeURIComponent(decodeURIComponent(project))
-  for (const link of document.querySelectorAll('[data-path]')) link.href = repo + link.dataset.path
-  document.querySelector('#local').hidden = true
-}
-</script>
+<footer><span>Fjäder · MIT license</span><a href="https://github.com/crowkie/fjader/issues">Report an issue ↗</a></footer>
 </body>
 </html>
