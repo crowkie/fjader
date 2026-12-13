@@ -1,7 +1,7 @@
 pkgname=fjader
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
-pkgdesc="GTK-hanterare för fristående webbappar i LibreWolf"
+pkgdesc="GTK-hanterare för fristående webbappar i Firefox och LibreWolf"
 arch=('any')
 license=('MIT')
 depends=('python' 'python-gobject' 'gtk4' 'libadwaita>=1.5' 'python-pillow' 'python-cairo' 'librsvg')

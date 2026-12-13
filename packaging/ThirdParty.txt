@@ -1,4 +1,4 @@
-Fjäder 1.3.0 (MIT, see LICENSE) https://github.com/crowkie/fjader
+Fjäder 1.3.1 (MIT, see LICENSE) https://github.com/crowkie/fjader
 Python 3.13.17 (see LICENSE.txt) https://www.python.org/downloads/release/python-31317/
 Qt 6.12.1, PySide6 Essentials and Shiboken 6.12.1 (LGPL v3)
 Source code for the dynamically loaded libraries, which may be replaced:

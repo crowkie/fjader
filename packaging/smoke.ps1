@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $root = "$env:LOCALAPPDATA\fjader\desktop-x64"
 $exe = "$root\Fjader.exe"
 if (Test-Path $root) { throw 'Use a clean Windows runner' }
-$install = Start-Process .\Fjader-1.3.0-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
+$install = Start-Process .\Fjader-1.3.1-Setup-x64.exe -ArgumentList '/S' -Wait -PassThru
 if ($install.ExitCode -ne 0) { throw "Setup failed $($install.ExitCode)" }
 $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Fjäder\Fjäder.lnk"
 if (!(Test-Path $link)) { throw 'No Start menu entry' }
@@ -16,9 +16,9 @@ try {
         Start-Sleep -Milliseconds 500
         $app.Refresh()
         if ($app.HasExited) { throw "Exited early $($app.ExitCode)" }
-        if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'Fjäder 1.3.0') { break }
+        if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq 'Fjäder 1.3.1') { break }
     }
-    if ($app.MainWindowTitle -ne 'Fjäder 1.3.0') { throw "Window missing: $($app.MainWindowTitle)" }
+    if ($app.MainWindowTitle -ne 'Fjäder 1.3.1') { throw "Window missing: $($app.MainWindowTitle)" }
     Write-Output 'Manager window verified'
     $null = $app.CloseMainWindow()
     if (!$app.WaitForExit(10000)) { throw 'Window did not close' }

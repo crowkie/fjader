@@ -138,7 +138,7 @@ class Editor(QDialog):
         profile.addWidget(self.status)
         self.require = Switch()
         self.require.setChecked(app.require_ubo if app else False)
-        row(profile, tr("Require uBlock Origin"), self.require, tr("Active extensions always run. Turn this on only to block launch if protection is unconfirmed."))
+        row(profile, tr("Block launch without confirmed protection"), self.require, tr("Optional check. This does not turn uBlock Origin on or off."))
         if app:
             remove = button(tr("Remove web app…"), self.remove)
             remove.setObjectName("danger")
@@ -180,8 +180,8 @@ class Editor(QDialog):
         self.keep.setEnabled(not any(a.id != self.uid for a in members))
         self.keep.setChecked(members[0].keep if members else True)
         state = wolf.ublock(members[0]) if members else ""
-        message = {"Aktivt": tr("Active"), "Inaktiverat": tr("Disabled in browser"),
-                   "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Checked after first launch"))
+        message = {"Aktivt": tr("On automatically in this profile"), "Inaktiverat": tr("Disabled in browser"),
+                   "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Automatic when available. Use Extensions after saving."))
         self.status.setText("uBlock Origin  ·  " + message)
 
     def show_icon(self, data):
@@ -286,7 +286,7 @@ class AppList(QListWidget):
 class Manager(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Fjäder 1.3.0")
+        self.setWindowTitle("Fjäder 1.3.1")
         self.setWindowIcon(QApplication.windowIcon() if not QApplication.windowIcon().isNull()
                            else QIcon(str(core.ROOT.parent / "se.fjader.Manager.svg")))
         self.setObjectName("surface")
@@ -390,7 +390,10 @@ class Manager(QWidget):
                 captions.addWidget(caption)
             content.addLayout(captions, 1)
             line.addWidget(launch, 1)
-            line.addWidget(tool("extensions", tr("Extensions"), lambda app=a: self.action("Extensions", app), "#d36165"))
+            active = wolf.ublock(a) == "Aktivt"
+            tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
+            line.addWidget(tool("extensions", tip, lambda app=a: self.extensions(app),
+                                "#80cbb2" if active else self.fg))
             line.addWidget(tool("edit", tr("Edit"), lambda app=a: self.edit(app), self.fg))
             self.rows.setItemWidget(item, widget)
         count = self.rows.count()
@@ -407,6 +410,22 @@ class Manager(QWidget):
             self.refresh()
         dialog.deleteLater()
 
+    def extensions(self, app):
+        message, offer = wolf.extension_info(app)
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("Extensions"))
+        box.setTextFormat(Qt.PlainText)
+        box.setText(app.name + " · uBlock Origin")
+        box.setInformativeText(message)
+        manage = box.addButton(tr("Manage extensions"), QMessageBox.ActionRole)
+        install = box.addButton(tr("Install uBlock Origin"), QMessageBox.ActionRole) if offer else None
+        box.setDefaultButton(box.addButton(tr("Close"), QMessageBox.RejectRole))
+        box.exec()
+        if install is not None and box.clickedButton() == install:
+            self.action("Install", app)
+        elif box.clickedButton() == manage:
+            self.action("Extensions", app)
+
     def action(self, mode, app):
         try:
             if mode == "Remove":
@@ -420,6 +439,9 @@ class Manager(QWidget):
                 wolf.remove(app, purge)
                 return True
             else:
+                if mode == "Install":
+                    wolf.launch(app.id, True, install_ubo=True)
+                    return
                 _, setup = wolf.launch(app.id, mode == "Extensions")
                 if core.WINDOWS and mode == "Open" and app.auto_icon and not app.icon.exists():
                     self.watch_icon(app, 20)
