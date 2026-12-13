@@ -15,7 +15,8 @@ jobs:
           persist-credentials: false
       - name: Build and verify in an Arch Linux container
         run: |
-          docker run --rm -v "$PWD:/source:ro" -v "$RUNNER_TEMP:/out" archlinux:base-devel bash -euc '
+          mkdir -p "$RUNNER_TEMP/fjader-dist"
+          docker run --rm -v "$PWD:/source:ro" -v "$RUNNER_TEMP/fjader-dist:/out" archlinux:base-devel bash -euc '
             pacman -Syu --noconfirm --needed qt6-base qt6-svg python python-gobject gtk4 libadwaita python-pillow python-cairo librsvg desktop-file-utils
             useradd -m builder
             cp -r /source /home/builder/project
@@ -25,7 +26,7 @@ jobs:
             pacman -U --noconfirm dist/*.pkg.tar.zst
             fjader --help
             desktop-file-validate /usr/share/applications/se.fjader.Manager.desktop
-            cp -r dist /out/fjader-dist
+            cp dist/* /out/
           '
       - uses: actions/upload-artifact@v4
         with:

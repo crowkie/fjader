@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fjäder — Desktop web apps with Firefox and LibreWolf</title>
-<meta name="description" content="Give websites their own desktop windows, profiles and extensions. Install Fjäder on Arch Linux, Bazzite or Windows.">
+<meta name="description" content="Give websites their own desktop windows, profiles and extensions. Download Fjäder for Windows 11, CachyOS or Arch Linux.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,10 +16,10 @@
 <main>
   <section class="hero">
     <div>
-      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.3.0</p>
+      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.3.1</p>
       <h1>Your sites.<br><em>As apps.</em></h1>
       <p class="intro">Turn a site into a desktop app with Firefox or LibreWolf. Give it a name, an icon and a profile of its own.</p>
-      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip">Download ZIP ↓</a></div>
+      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/tag/v1.3.1">Release notes ↗</a></div>
     </div>
     <div class="art" role="img" aria-label="Illustration of a web app with its own compact window header, icon and no tab strip">
       <div class="window">
@@ -52,23 +52,24 @@
     <article><b>03</b><h2>Real extensions</h2><p>Use the full uBlock Origin extension. You can choose to require it for individual apps.</p></article>
   </section>
   <section id="install">
-    <p class="eyebrow">Install · v1.3.0</p>
+    <p class="eyebrow">Install · v1.3.1</p>
     <h2>Choose your desktop</h2>
-    <p id="source">One download includes all three installers. Extract the entire ZIP, open the Fjäder folder and follow the steps for your system. You’ll need internet access for dependencies.</p>
-    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip">Download ZIP ↓</a><a href="https://github.com/crowkie/fjader/releases/tag/v1.3.0">Release notes ↗</a></div>
+    <p id="source">Install Firefox or LibreWolf first. Choose one installer below. Both downloads are unsigned. You can compare the SHA-256 checksums on the <a href="https://github.com/crowkie/fjader/releases/tag/v1.3.1">release page</a>.</p>
+    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-Setup-x64.exe">Windows x64 ↓</a><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-CachyOS-x86_64">CachyOS KDE ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/fjader-1.3.1-1-any.pkg.tar.zst">Arch package ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip">Source ZIP ↓</a></div>
     <details open id="windows"><summary>Windows 11 <small>64-bit</small></summary>
       <ol>
-        <li>Install the desktop edition of <a href="https://librewolf.net/installation/windows/">LibreWolf</a> or <a href="https://www.firefox.com/">Firefox</a>. If you already have one, keep it.</li>
-        <li>Setup uses an existing 64-bit Python 3.13 installation if available through the Python launcher. Otherwise, it downloads and verifies uv, then installs a private copy of Python.</li>
-        <li>Right-click the ZIP, choose <strong>Extract All</strong> and open the extracted folder. Double-click <strong>Install-Windows.cmd</strong> as your normal user. Keep the window open until setup finishes.</li>
-        <li>Search for <strong>Fjäder</strong> in Start. Follow the first launch guide below, then right-click your new app in Start to pin it to the taskbar.</li>
+        <li>Close Fjäder and its web apps. Use a standard desktop installation of <a href="https://librewolf.net/installation/windows/">LibreWolf</a> or <a href="https://www.firefox.com/">Firefox</a>.</li>
+        <li>Run the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-Setup-x64.exe">Windows installer</a> as your normal user. Python and Qt are included.</li>
+        <li>Open Fjäder from Start. After creating a web app, right-click its Start entry to pin it to the taskbar.</li>
       </ol>
-      <p>Setup downloads Qt, Pillow, pywin32 and psutil into a private Python environment under <code>%LOCALAPPDATA%&#92;fjader</code>. If automatic setup is blocked, install <a href="https://www.python.org/downloads/windows/">64-bit Python 3.13</a> with the launcher and run <code>py -3.13 -X utf8 setup_portable.py</code> in PowerShell from the extracted folder.</p>
-      <p>To uninstall, close Fjäder and its web apps and run <strong>Uninstall-Windows.cmd</strong>.</p>
+      <p>To uninstall, go to Settings → Apps → Installed apps → Fjäder. If you used the older ZIP installer, use Uninstall-Windows.cmd before switching to the EXE.</p>
     </details>
     <details id="arch"><summary>Arch Linux &amp; CachyOS <small>GTK 4</small></summary>
+      <p><strong>CachyOS KDE x86-64</strong> · Download the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-CachyOS-x86_64">executable installer</a>. In Dolphin, open Properties → Permissions, allow execution, then double-click the file. Confirm installation in Konsole. This requires Qt 6, Qt SVG, Konsole, sudo and pacman.</p>
+      <p>Alternatively, download the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/fjader-1.3.1-1-any.pkg.tar.zst">Arch package</a> and run this in the download folder.</p>
+      <pre><code>sudo pacman -U ./fjader-1.3.1-1-any.pkg.tar.zst</code></pre>
       <p>Use your installed LibreWolf or Firefox. If you need Firefox, run <code>sudo pacman -S --needed firefox</code>.</p>
-      <p>Open a terminal in the extracted folder containing <strong>PKGBUILD</strong>. Install the build tools, then build as your regular user. Confirm the dependency and installation prompts.</p>
+      <p>To build from source instead, extract the ZIP and open a terminal in the folder containing <strong>PKGBUILD</strong>. Install the build tools, then build as your regular user. Confirm the dependency and installation prompts.</p>
       <pre><code>sudo pacman -S --needed base-devel
 makepkg -si</code></pre>
       <p>Launch <strong>Fjäder</strong> from the application menu or run <code>fjader</code>. Run <code>fjader --sync</code> to refresh shortcuts.</p>
@@ -77,7 +78,8 @@ makepkg -si</code></pre>
 sudo pacman -R fjader</code></pre>
       <p>Prefer a per-user installation? With Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg installed, run <code>python3 Installera</code> instead of building the package. Remove it with <code>python3 Installera --remove</code>. Use only one method.</p>
     </details>
-    <details id="bazzite"><summary>Bazzite <small>Experimental</small></summary>
+    <details id="bazzite"><summary>Bazzite <small>Unstable preview</small></summary>
+      <p><strong>For testing only.</strong> Early testing revealed reliability problems. We do not recommend Bazzite for daily use yet. To try it, extract the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip">source ZIP</a>. The CachyOS installer requires pacman and cannot be used on Bazzite.</p>
       <ol>
         <li>Switch to Desktop Mode. Install Firefox or LibreWolf from Bazaar. With Flathub configured, you can also use <code>flatpak install flathub org.mozilla.firefox</code> or <code>flatpak install flathub io.gitlab.librewolf-community</code>.</li>
         <li>Check <code>python3 --version</code> for Python 3.11 or newer. You’ll need venv and pip or <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. With Homebrew available you can run <code>brew install uv</code>.</li>
@@ -90,9 +92,11 @@ sudo pacman -R fjader</code></pre>
     <p>At the top of Fjäder, choose <strong>System default</strong>, <strong>Svenska</strong> or <strong>English</strong>. The manager follows Swedish and English system settings and uses English for other languages. Your choice is saved locally and does not change website languages.</p>
     <h3>Create your first web app</h3>
     <p>Click <strong>+</strong>, enter a name and a full HTTPS address, then fetch an icon or choose a PNG or SVG. Choose your browser, keep the separate profile for independent sign-ins, and save. Click the app to launch it.</p>
-    <p class="after">New profiles keep cookies and history by default. Fjäder turns off Resist Fingerprinting in managed profiles to allow dark site colors. Active uBlock Origin runs automatically. Enable the requirement only if you want to block startup when its status is unconfirmed.</p>
+    <p class="after">New profiles keep cookies and history by default. Fjäder turns off Resist Fingerprinting in managed profiles to allow dark site colors.</p>
+    <h3>uBlock Origin</h3>
+    <p>Fjäder uses uBlock Origin automatically when active in the web app’s profile. LibreWolf normally includes it. In Firefox, save the app, close its window and select <strong>Extensions → Install uBlock Origin</strong> next to its name. Confirm in Firefox and restart the app. If disabled, choose <strong>Manage extensions</strong> to enable it. The optional launch check only blocks startup when protection cannot be confirmed.</p>
     <h3>Updating Fjäder</h3>
-    <p>Close Fjäder and all web app windows. Back up your profiles, extract the latest ZIP into a fresh folder and repeat your installation steps. Uninstallers keep your profiles and app settings.</p>
+    <p>Close Fjäder and all web app windows. Back up your profiles and run the new installer for your platform. Uninstallers keep your profiles and app settings.</p>
     <p class="after"><a href="https://github.com/crowkie/fjader#troubleshooting">Troubleshooting ↗</a> · <a href="https://github.com/crowkie/fjader/blob/main/README.sv.md">Svensk guide ↗</a></p>
   </section>
 </main>
