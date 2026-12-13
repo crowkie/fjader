@@ -12,13 +12,13 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
-| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | Experimental. Needs Windows testing |
+| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | Supported · Tested with LibreWolf on Windows 11 |
 
 Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the editor to get separate data. Fjäder never copies your everyday browser profile. Firefox and LibreWolf 162 were used for Linux testing. Older releases, ESR and future versions may differ in shortcut and title bar behavior.
 
 ## Installation
 
-Download **Code → Download ZIP** from the GitHub repository and extract the whole archive. Open a terminal in the folder containing this README. Choose **one** installation method. Installation does not require you to create a GitHub account. Run per-user installers as your normal user.
+Download the [Fjäder 1.2.5 installation ZIP](https://github.com/crowkie/fjader/releases/download/v1.2.5/Fjader-1.2.5.zip) and extract the whole archive. Open a terminal in the folder containing this README. Choose **one** installation method. Installation does not require you to create a GitHub account. Run per-user installers as your normal user.
 
 ### CachyOS and Arch Linux
 
@@ -61,8 +61,8 @@ For Gaming Mode, add the app's generated desktop entry to Steam as a non-Steam s
 
 1. Install the standard desktop edition of [Firefox](https://www.firefox.com/) or [LibreWolf](https://librewolf.net/installation/windows/). Microsoft Store, portable and custom browser paths are not tested.
 2. Install 64-bit [Python 3.13](https://www.python.org/downloads/windows/) with the Python launcher. In PowerShell, check that `py -3.13 --version` works.
-3. Extract the project ZIP. Double-click **Install-Windows.cmd**. Installation downloads PySide6 Essentials, Pillow and pywin32 into an isolated environment under your local app data folder. It does not need administrator rights. You can also run `py -3.13 -X utf8 setup_portable.py` from PowerShell.
-4. Search the Start menu for **Fjäder**. Create a web app, then search for its name. Each managed shortcut includes a short ID so two apps can share a name. The Windows taskbar may group running windows under the browser.
+3. Extract the project ZIP. Double-click **Install-Windows.cmd**. Installation downloads PySide6 Essentials, Pillow, pywin32 and psutil into an isolated environment under your local app data folder. It does not need administrator rights. You can also run `py -3.13 -X utf8 setup_portable.py` from PowerShell.
+4. Search the Start menu for **Fjäder**. Create a web app, then search for its name. Fjäder applies the app icon and a separate taskbar identity at launch. Duplicate shortcut names get numbered suffixes.
 
 The Windows installer is a readable command script. There is no signed Windows executable. Only run code from a source you trust. If setup fails, read the error before closing the terminal and check that Python 3.13, the launcher and Internet access are available.
 
@@ -113,7 +113,7 @@ Uninstallers retain app settings and browser data. Linux uses `$XDG_DATA_HOME/fj
 
 ## Development
 
-Run `python3 -B -m unittest discover -s tests -v` in a Linux checkout with the GTK dependencies and desktop-file-utils. The graphical test requires a display or Xvfb. Run tests/test_portable.py via unittest discovery with the portable dependencies for Qt checks. Windows, Bazzite, live extension downloads and desktop integration need [manual verification](PUBLISHING.md#release-checklist) before labeling a release stable.
+Run `python3 -B -m unittest discover -s tests -v` in a Linux checkout with the GTK dependencies and desktop-file-utils. The graphical test requires a display or Xvfb. Run tests/test_portable.py via unittest discovery with the portable dependencies for Qt checks. Bazzite, live extension downloads and desktop integration need [manual verification](PUBLISHING.md#release-checklist) before labeling a release stable.
 
 [MIT license](LICENSE). Firefox, LibreWolf and uBlock Origin are separate projects. Fjäder is independent of them.
 

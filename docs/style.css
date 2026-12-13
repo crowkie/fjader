@@ -45,3 +45,13 @@ footer{border-top:1px solid var(--line);font-size:14px}
 @media(max-width:780px){.hero,.features{grid-template-columns:1fr;gap:32px}.art{width:min(100%,510px);margin:auto}.features{gap:24px}.actions,nav{gap:16px}nav a{font-size:14px}.repo{padding:5px 9px}.brand{font-size:20px;gap:6px}#install{padding:54px 0}.intro{max-width:none}}
 @media(max-width:440px){nav a:nth-child(2){display:none}.bar{padding:6px 12px}.dock{bottom:-2%;gap:11px;padding:6px 10px}.art{padding-bottom:14%}.actions{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#install .actions{margin:0 0 32px;flex-wrap:wrap}
+#install ol{padding-left:1.55em;color:var(--sub)}
+#install li{padding-left:.35em;margin:12px 0}
+#install li::marker{color:var(--mint);font-weight:650}
+#install strong{color:var(--ink)}
+#install h3{margin:34px 0 10px;font-size:21px}
+#install :not(pre)>code{overflow-wrap:anywhere;color:#cff9ef;font-size:.92em}
+#install details[open] summary{color:var(--mint)}
+#install summary{line-height:1.8}
+#install small{white-space:nowrap}

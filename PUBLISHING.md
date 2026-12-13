@@ -39,21 +39,21 @@ Open the repository and check **Actions → Checks**. The workflow tests the por
 1. Open **Settings → Pages** in the repository. Under **Build and deployment**, choose **Deploy from a branch**.
 2. Select **main** and **/docs**, then **Save**.
 3. Check **Actions** for the Pages deployment. When it finishes, open **Settings → Pages → Visit site**. For a project named fjader the URL normally looks like `https://YOUR-USERNAME.github.io/fjader/`.
-4. Verify the source, ZIP and installation links. They use the default github.io project address and main branch. For a custom domain or another branch, edit the repository link logic in docs/index.html. Keep docs/.nojekyll and docs/icon.svg.
+4. Verify the source, ZIP and installation links. Update the release tag and archive name in docs/index.html and README.md for each release.
 5. On the repository home page, edit **About** and add the published site URL. Useful topics include `firefox`, `librewolf`, `web-apps`, `gtk4` and `bazzite`.
 
-The site uses only local resources and does not need a build service, API key or analytics account. To preview it locally open docs/index.html. Repository links are enabled when the site has a github.io project URL. Changes pushed to docs on main trigger the next deployment.
+The site uses only local resources and does not need a build service, API key or analytics account. To preview it locally open docs/index.html. The download buttons point to the versioned release archive. Changes pushed to docs on main trigger the next deployment.
 
 ## 4. Publish a release
 
-After testing, open **Releases → Draft a new release**. Create a tag such as **v1.1.0** targeting the tested main commit. Add a title and notes that identify tested platforms and known issues. Use the pre-release option until Windows and Bazzite have been tested. GitHub includes source archives for the tag. Do not upload a separate copy of the entire development folder.
+After testing, open **Releases → Draft a new release**. Create a tag such as **v1.2.5** targeting the tested main commit. Add a title and notes that identify tested platforms and known issues. Keep Bazzite marked experimental until desktop testing is complete. Attach the installation ZIP and its checksum before publishing. GitHub includes source archives for the tag. Do not upload a separate copy of the entire development folder.
 
 For an optional Arch artifact, build from a clean checkout of that exact commit on Arch or CachyOS. Review the package contents and build metadata for personal paths, package lists and packager identity before sharing it. Publish only a package you built and verified yourself.
 
 ```sh
 makepkg -s
-pacman -Qlp ./fjader-1.1.0-1-any.pkg.tar.zst
-sha256sum fjader-1.1.0-1-any.pkg.tar.zst > SHA256SUMS
+pacman -Qlp ./fjader-1.2.5-1-any.pkg.tar.zst
+sha256sum fjader-1.2.5-1-any.pkg.tar.zst > SHA256SUMS
 ```
 
 Attach the package and SHA256SUMS to the release, state whether it is signed, then publish. Avoid redistributing third-party Qt or browser binaries without checking their separate license terms. The source installers fetch their own dependencies.
