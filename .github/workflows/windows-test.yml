@@ -1,0 +1,35 @@
+name: Windows installer test
+on:
+  push:
+    branches: [windows-test-130]
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build x64 launcher and embedded Python
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          python packaging\build.py
+      - name: Bundle installer
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $compiler)) { choco install nsis -y --no-progress }
+          & $compiler /INPUTCHARSET UTF8 /V2 setup.nsi
+      - name: Check setup, shortcut, GUI and uninstall
+        run: ./packaging/smoke.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fjader-Windows
+          path: Fjader-1.3.0-Setup-x64.exe
+          if-no-files-found: error
+          compression-level: 0
