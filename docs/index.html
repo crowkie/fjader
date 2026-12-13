@@ -16,10 +16,10 @@
 <main>
   <section class="hero">
     <div>
-      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.3.1</p>
+      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.3.2</p>
       <h1>Your sites.<br><em>As apps.</em></h1>
       <p class="intro">Turn a site into a desktop app with Firefox or LibreWolf. Give it a name, an icon and a profile of its own.</p>
-      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/tag/v1.3.1">Release notes ↗</a></div>
+      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/tag/v1.3.2">Release notes ↗</a></div>
     </div>
     <div class="art" role="img" aria-label="Illustration of a web app with its own compact window header, icon and no tab strip">
       <div class="window">
@@ -52,22 +52,22 @@
     <article><b>03</b><h2>Real extensions</h2><p>Use the full uBlock Origin extension. You can choose to require it for individual apps.</p></article>
   </section>
   <section id="install">
-    <p class="eyebrow">Install · v1.3.1</p>
+    <p class="eyebrow">Install · v1.3.2</p>
     <h2>Choose your desktop</h2>
-    <p id="source">Install Firefox or LibreWolf first. Choose one installer below. Both downloads are unsigned. You can compare the SHA-256 checksums on the <a href="https://github.com/crowkie/fjader/releases/tag/v1.3.1">release page</a>.</p>
-    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-Setup-x64.exe">Windows x64 ↓</a><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-CachyOS-x86_64">CachyOS KDE ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/fjader-1.3.1-1-any.pkg.tar.zst">Arch package ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip">Source ZIP ↓</a></div>
+    <p id="source">Install Firefox or LibreWolf first. Choose one installer below. Both downloads are unsigned. You can compare the SHA-256 checksums on the <a href="https://github.com/crowkie/fjader/releases/tag/v1.3.2">release page</a>.</p>
+    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-Setup-x64.exe">Windows x64 ↓</a><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-CachyOS-x86_64">CachyOS KDE ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.2/fjader-1.3.2-1-any.pkg.tar.zst">Arch package ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2.zip">Source ZIP ↓</a></div>
     <details open id="windows"><summary>Windows 11 <small>64-bit</small></summary>
       <ol>
         <li>Close Fjäder and its web apps. Use a standard desktop installation of <a href="https://librewolf.net/installation/windows/">LibreWolf</a> or <a href="https://www.firefox.com/">Firefox</a>.</li>
-        <li>Run the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-Setup-x64.exe">Windows installer</a> as your normal user. Python and Qt are included.</li>
+        <li>Run the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-Setup-x64.exe">Windows installer</a> as your normal user. Python and Qt are included.</li>
         <li>Open Fjäder from Start. After creating a web app, right-click its Start entry to pin it to the taskbar.</li>
       </ol>
       <p>To uninstall, go to Settings → Apps → Installed apps → Fjäder. If you used the older ZIP installer, use Uninstall-Windows.cmd before switching to the EXE.</p>
     </details>
     <details id="arch"><summary>Arch Linux &amp; CachyOS <small>GTK 4</small></summary>
-      <p><strong>CachyOS KDE x86-64</strong> · Download the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1-CachyOS-x86_64">executable installer</a>. In Dolphin, open Properties → Permissions, allow execution, then double-click the file. Confirm installation in Konsole. This requires Qt 6, Qt SVG, Konsole, sudo and pacman.</p>
-      <p>Alternatively, download the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/fjader-1.3.1-1-any.pkg.tar.zst">Arch package</a> and run this in the download folder.</p>
-      <pre><code>sudo pacman -U ./fjader-1.3.1-1-any.pkg.tar.zst</code></pre>
+      <p><strong>CachyOS KDE x86-64</strong> · Download the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-CachyOS-x86_64">executable installer</a>. In Dolphin, open Properties → Permissions, allow execution, then double-click the file. Confirm installation in Konsole. This requires Qt 6, Qt SVG, Konsole, sudo and pacman.</p>
+      <p>Alternatively, download the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.2/fjader-1.3.2-1-any.pkg.tar.zst">Arch package</a> and run this in the download folder.</p>
+      <pre><code>sudo pacman -U ./fjader-1.3.2-1-any.pkg.tar.zst</code></pre>
       <p>Use your installed LibreWolf or Firefox. If you need Firefox, run <code>sudo pacman -S --needed firefox</code>.</p>
       <p>To build from source instead, extract the ZIP and open a terminal in the folder containing <strong>PKGBUILD</strong>. Install the build tools, then build as your regular user. Confirm the dependency and installation prompts.</p>
       <pre><code>sudo pacman -S --needed base-devel
@@ -79,7 +79,7 @@ sudo pacman -R fjader</code></pre>
       <p>Prefer a per-user installation? With Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg installed, run <code>python3 Installera</code> instead of building the package. Remove it with <code>python3 Installera --remove</code>. Use only one method.</p>
     </details>
     <details id="bazzite"><summary>Bazzite <small>Unstable preview</small></summary>
-      <p><strong>For testing only.</strong> Early testing revealed reliability problems. We do not recommend Bazzite for daily use yet. To try it, extract the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.1/Fjader-1.3.1.zip">source ZIP</a>. The CachyOS installer requires pacman and cannot be used on Bazzite.</p>
+      <p><strong>For testing only.</strong> Early testing revealed reliability problems. We do not recommend Bazzite for daily use yet. To try it, extract the <a href="https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2.zip">source ZIP</a>. The CachyOS installer requires pacman and cannot be used on Bazzite.</p>
       <ol>
         <li>Switch to Desktop Mode. Install Firefox or LibreWolf from Bazaar. With Flathub configured, you can also use <code>flatpak install flathub org.mozilla.firefox</code> or <code>flatpak install flathub io.gitlab.librewolf-community</code>.</li>
         <li>Check <code>python3 --version</code> for Python 3.11 or newer. You’ll need venv and pip or <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. With Homebrew available you can run <code>brew install uv</code>.</li>

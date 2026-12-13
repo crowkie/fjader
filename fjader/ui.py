@@ -141,8 +141,8 @@ class Editor(Adw.Dialog):
         self.keep.set_sensitive(not others)
         self.keep.set_active(members[0].keep if members else True)
         state = wolf.ublock(members[0]) if members else ""
-        status = {"Aktivt": tr("On automatically in this profile"), "Inaktiverat": tr("Disabled in browser"),
-                  "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Automatic when available. Use Extensions after saving."))
+        status = {wolf.ExtensionState.ACTIVE: tr("On automatically in this profile"), wolf.ExtensionState.DISABLED: tr("Disabled in browser"),
+                  wolf.ExtensionState.UNKNOWN: tr("Not confirmed")}.get(state, tr("Automatic when available. Use Extensions after saving."))
         if others:
             status += tr(" · Shared with ") + ", ".join(others)
         self.info.set_subtitle(status)
@@ -291,7 +291,7 @@ class Manager(Adw.ApplicationWindow):
         self.section = group(self.body, tr("Web apps"), note=tr("Click to launch. Close the app before managing extensions."))
         for app in items:
             subtitle = browsers.LABELS[app.browser] + " · " + core.urlsplit(app.address).netloc
-            if app.require_ubo and wolf.ublock(app) != "Aktivt":
+            if app.require_ubo and wolf.ublock(app) != wolf.ExtensionState.ACTIVE:
                 subtitle += tr(" · Check uBlock Origin")
             row = Adw.ActionRow(title=app.name, subtitle=subtitle,
                                 use_markup=False, activatable=True, title_lines=1, subtitle_lines=1)
@@ -300,7 +300,7 @@ class Manager(Adw.ApplicationWindow):
                 icon.set_from_file(str(app.icon))
             row.add_prefix(icon)
             row.connect("activated", lambda _, a=app: self.start(a))
-            active = wolf.ublock(app) == "Aktivt"
+            active = wolf.ublock(app) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             row.add_suffix(button(tip, lambda a=app: self.extensions(a),
                                   "security-high-symbolic" if active else "application-x-addon-symbolic"))

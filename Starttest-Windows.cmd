@@ -2,7 +2,7 @@
 setlocal
 set "fj=%LOCALAPPDATA%\fjader\portable"
 if not exist "%fj%\venv\Scripts\python.exe" (
-  echo Install Fjaeder 1.3.1 first.
+  echo Install Fjaeder first.
   pause
   exit /b 1
 )

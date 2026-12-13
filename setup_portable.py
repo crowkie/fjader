@@ -32,11 +32,11 @@ def install(uv=False):
         executable = os.environ.get("FJADER_UV", "uv") if core.WINDOWS else "uv"
         if not PYTHON.is_file():
             run(executable, "venv", "--python", "3.13", ENV)
-        run(executable, "pip", "install", "--python", PYTHON, "-r", requirements)
+        run(executable, "pip", "install", "--python", PYTHON, "--require-hashes", "--only-binary=:all:", "-r", requirements)
     else:
         if not PYTHON.is_file():
             venv.EnvBuilder(with_pip=True).create(ENV)
-        run(PYTHON, "-m", "pip", "install", "--only-binary=:all:", "-r", requirements)
+        run(PYTHON, "-m", "pip", "install", "--require-hashes", "--only-binary=:all:", "-r", requirements)
     if core.WINDOWS:
         if not PYTHON.with_name("pythonw.exe").is_file():
             raise SystemExit("Missing pythonw.exe. Install 64-bit Python 3.13 and retry.")
@@ -49,6 +49,10 @@ def install(uv=False):
         target = DEST / path.relative_to(SOURCE)
         target.parent.mkdir(exist_ok=True)
         shutil.copy2(path, target)
+    # Only prune Python modules in the managed package after copying succeeds.
+    for module in (DEST / "fjader").glob("*.py"):
+        if not (SOURCE / "fjader" / module.name).exists():
+            module.unlink()
     if not core.WINDOWS:
         # The desktop entry and all app shortcuts use the same venv launcher.
         wrapper = DEST / "fjader-app"

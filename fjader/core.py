@@ -3,6 +3,7 @@ from .language import tr
 import configparser
 from . import browsers
 import json
+import logging
 import os
 import re
 import shutil
@@ -11,7 +12,7 @@ import tempfile
 import time
 import uuid
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -43,7 +44,7 @@ def site_address(value):
 
 
 def url(value):
-    if any(c.isspace() or ord(c) < 32 or c in "\\\x7f" for c in value):
+    if any(c.isspace() or ord(c) < 32 or 0xD800 <= ord(c) <= 0xDFFF or c in "\\\x7f" for c in value):
         raise ValueError(tr("The address contains invalid characters."))
     parts = urlsplit(value)
     if (parts.scheme not in ("http", "https") or not parts.hostname
@@ -54,9 +55,16 @@ def url(value):
 
 def write(path, data):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        tmp.write(data if isinstance(data, bytes) else data.encode())
-    os.replace(tmp.name, path)
+    tmp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    try:
+        with tmp:
+            tmp.write(data if isinstance(data, bytes) else data.encode())
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.replace(tmp.name, path)
+    except BaseException:
+        Path(tmp.name).unlink(missing_ok=True)
+        raise
 
 
 def quote(path):
@@ -73,11 +81,19 @@ def locked():
         if WINDOWS:
             import msvcrt
             lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            except OSError as exc:
+                raise OSError(tr("Cannot lock Fjäder settings. Close other Fjäder operations and retry.")) from exc
         else:
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX)
-        yield
+        try:
+            yield
+        finally:
+            if WINDOWS:
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 @dataclass(frozen=True)
@@ -163,12 +179,42 @@ def new_id():
     return uuid.uuid4().hex
 
 
+def read_config(uid):
+    path = APPS / (identifier(uid) + ".json")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except RecursionError as exc:
+        raise ValueError(tr("Invalid app settings.")) from exc
+    if not isinstance(data, dict) or data.get("id") != uid:
+        raise ValueError(tr("Invalid app settings."))
+    return data
+
+
 def load(uid):
-    return App(**json.loads((APPS / (identifier(uid) + ".json")).read_text(encoding="utf-8")))
+    data = read_config(uid)
+    values = {}
+    for field in fields(App):
+        if field.name in data:
+            value = data[field.name]
+            if type(value) is not field.type:
+                raise ValueError(tr("Invalid app settings."))
+            values[field.name] = value
+    try:
+        return App(**values)
+    except TypeError as exc:
+        raise ValueError(tr("Invalid app settings.")) from exc
 
 
-def apps():
-    return sorted((load(p.stem) for p in APPS.glob("*.json")), key=lambda a: a.name.casefold())
+def apps(*, strict=False):
+    items = []
+    for path in APPS.glob("*.json"):
+        try:
+            items.append(load(path.stem))
+        except (OSError, ValueError) as exc:
+            if strict:
+                raise ValueError(tr("Cannot verify profile sharing. Repair invalid app files first.")) from exc
+            logging.getLogger(__name__).warning("Skipping %s (%s)", path.name, type(exc).__name__)
+    return sorted(items, key=lambda a: a.name.casefold())
 
 
 def other_names():
@@ -251,6 +297,11 @@ def sync_entries(force=False, remove=False):
 
 def save(app, image=None):
     with locked():
+        path = APPS / (app.id + ".json")
+        # Retain fields written by a newer release during a downgrade.
+        config = read_config(app.id) if path.exists() else {}
+        config.update(asdict(app))
+        payload = json.dumps(config, indent=2)
         for other in apps():
             if other.id != app.id and other.directory == app.directory and other.keep != app.keep:
                 raise ValueError(tr("Use the same storage setting as the other apps in this profile."))
@@ -263,5 +314,5 @@ def save(app, image=None):
             windows.publish(app)
         else:
             write(app.desktop, app.entry(app.name.casefold() in other_names()))
-        write(APPS / (app.id + ".json"), json.dumps(asdict(app), ensure_ascii=False, indent=2))
+        write(path, payload)
     refresh_menu()

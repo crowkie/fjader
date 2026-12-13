@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fjader import core, wolf
+from fjader.language import tr
 
 PORTABLE = core.WINDOWS or (core.LAUNCHER.parent / "portable-mode").exists()
 
@@ -20,13 +21,13 @@ def interface():
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(description="Fjäder – webbappar med Firefox eller LibreWolf")
+    parser = argparse.ArgumentParser(description=tr("Fjäder – web apps with Firefox or LibreWolf"))
     modes = parser.add_mutually_exclusive_group()
     for flag in ("run", "addons", "browser"):
         modes.add_argument("--" + flag, metavar="ID")
     modes.add_argument("--link", action="store_true")
-    modes.add_argument("--sync", action="store_true", help="Återskapa apparnas menyval")
-    modes.add_argument("--remove-shortcuts", action="store_true", help="Ta bort apparnas menyval")
+    modes.add_argument("--sync", action="store_true", help=tr("Rebuild app shortcuts"))
+    modes.add_argument("--remove-shortcuts", action="store_true", help=tr("Remove app shortcuts"))
     args = parser.parse_args()
     try:
         if args.sync or args.remove_shortcuts:
