@@ -1,6 +1,8 @@
 # Fjäder · webbappar för Firefox och LibreWolf
 
 Den här guiden gäller GTK-versionen. Se [den engelska guiden](README.md) för Bazzite, Windows och publicering. Välj Firefox eller LibreWolf i redigeraren. Varje webbläsare har separata profiler. uBlock Origin är valfritt.
+Webbappsprofilerna stänger av Resist Fingerprinting för att tillåta mörkt tema. Detta minskar skyddet mot fingeravtryck. AniList får en egen mörk stil. Din vanliga webbläsarprofil påverkas inte.
+
 
 Fjäder skapar lokala webbappar med egna menyval och separata webbläsarprofiler på CachyOS och Arch Linux. Hanteraren använder Python 3, GTK 4 och libadwaita. När du startar en webbapp från menyn startar en kortlivad Python-process den valda webbläsaren och avslutas. Du kan stänga hanteraren medan apparna körs.
 
@@ -19,7 +21,7 @@ Beroenden är python, python-gobject, gtk4, libadwaita 1.5 eller senare, python-
 Kör i katalogen med det färdigbyggda lokala paketet.
 
 ```sh
-sudo pacman -U ./fjader-1.1.1-1-any.pkg.tar.zst
+sudo pacman -U ./fjader-1.2.5-1-any.pkg.tar.zst
 ```
 
 Paketet är osignerat. För att istället bygga från den uppackade källkoden behöver du base-devel. Kör följande i mappen med PKGBUILD som vanlig användare. Alla källfiler ska ligga kvar bredvid PKGBUILD.
@@ -45,13 +47,15 @@ Pennan öppnar redigering och borttagning. Ändringar av fönster eller profil b
 
 LibreWolf har en installationspolicy för den riktiga WebExtension-versionen av uBlock Origin. Den första installationen kan kräva nätåtkomst. Saknas tillägget, använd pusselknappen och installera [uBlock Origin från Mozilla](https://addons.mozilla.org/firefox/addon/ublock-origin/). Kontrollera under Tillägg att det är aktivt. Ändra filterlistor och övriga tillägg i samma profil. Stäng det vanliga appfönstret innan du använder pusselknappen.
 
-**Kräv uBlock Origin** är avstängt för nya appar. Tidigare val sparas. När funktionen är påslagen kontrollerar Fjäder den senast sparade aktiva statusen för uBlock0@raymondhill.net i profilens extensions.json. Om tillägget saknas öppnar Firefox Mozillas sida för uBlock Origin och LibreWolf öppnar tilläggshanteraren. Fjäder skickar inte appens adress vid den kontrollen. Kontrollera tillägget och starta om appen. Statusen är ingen garanti för filtrering på varje sida. Undantag, filter och ändringar under körning styrs av tillägget. Du kan stänga av startkontrollen i redigeraren.
+Om uBlock Origin är aktivt i webbappens profil används det automatiskt. **Kräv uBlock Origin** är avstängt för nya appar. Tidigare val sparas. När funktionen är påslagen kontrollerar Fjäder den senast sparade aktiva statusen för uBlock0@raymondhill.net i profilens extensions.json. Om tillägget saknas öppnar Firefox Mozillas sida för uBlock Origin och LibreWolf öppnar tilläggshanteraren. Fjäder skickar inte appens adress vid den kontrollen. Kontrollera tillägget och starta om appen. Statusen är ingen garanti för filtrering på varje sida. Undantag, filter och ändringar under körning styrs av tillägget. Du kan stänga av startkontrollen i redigeraren.
 
 Fjäder använder aldrig din vanliga webbläsarprofil. Delning sker mellan Fjäder-appar. Samma profil innebär samma tillägg, behörigheter, cookies och lagringsval. Endast en app åt gången kan äga profilen. För att ändra datalagring i en delad profil, flytta först övriga appar till egna profiler.
 
-Normalt rensas cookies och webbplatslagring när webbläsaren avslutas normalt. Med **Behåll webbplatsdata** stängs rensningen vid avslut av och webbläsaren tillåts spara mer sessionsinformation. Det innebär lägre lokal integritet. Webbplatser kan fortfarande avsluta sessioner och kräva ny inloggning. Appen öppnar den valda startadressen varje gång. Gamla flikar återställs inte automatiskt.
+Nya profiler sparar cookies, lokal webbplatsdata och historik som standard. Stäng av **Behåll cookies och historik** för att begära rensning vid avslut. Befintliga profiler behåller sina val. Webbplatser kan fortfarande avsluta sessioner och kräva ny inloggning. Appen öppnar den valda startadressen varje gång. Gamla flikar återställs inte automatiskt.
 
-Hanteraren har ingen telemetri, synkronisering eller bakgrundstjänst. När du ber om en ikon gör den en direkt förfrågan till webbplatsens rot utan sökväg, parametrar eller webbläsarcookies. Den följer omdirigeringar inom webbplatsen, inklusive www-varianten och byte till HTTPS, och provar vanliga ikonsökvägar. Begäran går utanför webbläsaren och dess tillägg. Välj en lokal fil om du vill undvika den. Webbläsaren och installerade tillägg har egen nätverkstrafik.
+På Windows kan du spara och starta appen även om Fetch misslyckas. Om ikonen saknas letar Fjäder då i webbappens egen ikoncache i upp till 18 sekunder och kontrollerar igen när hanteraren startar. Återställ ikonen och spara för att avbryta.
+
+Hanteraren har ingen telemetri, synkronisering eller bakgrundstjänst. När du ber om en ikon kontrolleras först profilens sparade ikoner. Vid behov gör Fjäder en direkt förfrågan till webbplatsens rot utan sökväg, parametrar eller webbläsarcookies. Den följer omdirigeringar inom webbplatsen, inklusive www-varianten och byte till HTTPS, och provar vanliga ikonsökvägar. Begäran går utanför webbläsaren och dess tillägg. Välj en lokal fil om du vill undvika den. Webbläsaren och installerade tillägg har egen nätverkstrafik.
 
 ## Fönster och länkar
 
@@ -102,3 +106,13 @@ Teknisk bakgrund finns i [LibreWolfs funktioner](https://librewolf.net/docs/feat
 Stäng webbappens fönster innan du testar ett ändrat kortkommando. Den vanliga LibreWolf-profilen påverkas inte.
 
 Om sökningen saknar en app, kör `fjader --sync` i en terminal som vanlig användare. Genvägarna tas tillfälligt ur menyn och läggs tillbaka med samma id så att Quickshell kan läsa dem igen. Vänta ett par sekunder och sök igen. Om sökningen fortfarande visar gamla resultat, spara pågående arbete och kör `systemctl --user restart caelestia-shell.service` om du använder Caelestia KDE med den tjänsten. Det startar om hela skalet, inklusive paneler.
+
+### Mät starten i Windows
+
+Installera den nya versionen först. Kör Starttest-Windows.cmd från den uppackade mappen. Välj en stängd webbapp med dess nummer och tryck Enter när sidan går att använda. Tiderna är kumulativa. Fönstertiden mäts genom att söka efter ett synligt fönster med rätt profil och kan därför ligga något efter. Sluttiden inkluderar din reaktionstid. Testet sparar ingen logg. Det öppnar webbappen som vanligt med samma profil.
+
+Kör en gång med Enter för webbplatsen och en gång med J för en tom sida i samma profil. Stäng webbappen mellan körningarna och vänta minst fem sekunder. Jämför särskilt tiden fram till första synliga fönster. En tom sida visar inte hur lång tid webbplatsen behöver för inloggning och rendering.
+
+### Ikoner i Windows
+
+För Gmail hämtar Fetch en fast ikon från ssl.gstatic.com. Om vanlig hämtning misslyckas kan du välja Try DuckDuckGo och godkänna att värdnamnet skickas till icons.duckduckgo.com. Undvik detta för privata portaler. Utan godkännande används ingen sådan tjänst. Du kan även spara appen och låta Fjäder leta lokalt i appens ikoncache vid start.

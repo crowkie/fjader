@@ -1,5 +1,5 @@
 pkgname=fjader
-pkgver=1.1.1
+pkgver=1.2.5
 pkgrel=1
 pkgdesc="GTK-hanterare för fristående webbappar i LibreWolf"
 arch=('any')
