@@ -1,3 +1,5 @@
+<img width="157" height="37" alt="bild" src="https://github.com/user-attachments/assets/bef8fdd5-30d7-4372-b260-a668bc3baaa4" />
+
 # Fjäder · webbappar för Firefox och LibreWolf
 
 ## Kom igång
