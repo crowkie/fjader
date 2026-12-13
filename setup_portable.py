@@ -29,13 +29,18 @@ def install(uv=False):
     MARK.touch()
     requirements = SOURCE / "requirements-portable.txt"
     if uv:
+        executable = os.environ.get("FJADER_UV", "uv") if core.WINDOWS else "uv"
         if not PYTHON.is_file():
-            run("uv", "venv", "--python", "3.13", ENV)
-        run("uv", "pip", "install", "--python", PYTHON, "-r", requirements)
+            run(executable, "venv", "--python", "3.13", ENV)
+        run(executable, "pip", "install", "--python", PYTHON, "-r", requirements)
     else:
         if not PYTHON.is_file():
             venv.EnvBuilder(with_pip=True).create(ENV)
         run(PYTHON, "-m", "pip", "install", "--only-binary=:all:", "-r", requirements)
+    if core.WINDOWS:
+        if not PYTHON.with_name("pythonw.exe").is_file():
+            raise SystemExit("Missing pythonw.exe. Install 64-bit Python 3.13 and retry.")
+        run(PYTHON, "-c", "from PySide6 import QtWidgets, QtSvg; import PIL, psutil, win32gui, win32com.client")
     files = [SOURCE / "fjader-app", SOURCE / "se.fjader.Manager.svg", SOURCE / "LICENSE",
              SOURCE / "fjader/window.css", *SOURCE.glob("fjader/*.py")]
     if core.WINDOWS:

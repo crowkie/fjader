@@ -1,4 +1,5 @@
 """Bounded icon import. No browser cookies. External lookup requires a separate click."""
+from .language import tr
 import base64
 import json
 import gzip
@@ -27,26 +28,26 @@ LIMIT = 2 * 1024 * 1024
 
 def convert(data, svg=False):
     if len(data) > LIMIT:
-        raise ValueError("Ikonen får vara högst 2 MiB.")
+        raise ValueError(tr("Icons must be at most 2 MiB."))
     if svg or data.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
         text = data.decode("utf-8-sig")
         if re.search(r"<!ENTITY|<\?xml-stylesheet|@import|xml:base", text, re.I):
-            raise ValueError("Unsupported SVG reference")
+            raise ValueError(tr("Unsupported SVG reference"))
         try:
             root = ET.fromstring(text)
         except ET.ParseError as exc:
-            raise ValueError("Invalid SVG") from exc
+            raise ValueError(tr("Invalid SVG")) from exc
         if root.tag not in ("svg", "{http://www.w3.org/2000/svg}svg"):
-            raise ValueError("Expected SVG")
+            raise ValueError(tr("Expected SVG"))
         for node in root.iter():
             if node.tag.split("}")[-1].lower() in {"script","image","foreignobject","feimage","animate","set"}:
-                raise ValueError("Use a static SVG")
+                raise ValueError(tr("Use a static SVG"))
             for key, value in node.attrib.items():
                 if key.split("}")[-1].lower() == "href" and not value.startswith("#"):
-                    raise ValueError("External resources unsupported")
+                    raise ValueError(tr("External resources unsupported"))
             for value in [node.text or "", *node.attrib.values()]:
                 if re.search(r"url\((?!#)", value, re.I):
-                    raise ValueError("External resource")
+                    raise ValueError(tr("External resource"))
 
         try:
             if "PySide6.QtWidgets" in sys.modules or sys.platform == "win32":
@@ -58,7 +59,7 @@ def convert(data, svg=False):
             from PySide6.QtSvg import QSvgRenderer
             renderer = QSvgRenderer(QByteArray(data))
             if not renderer.isValid():
-                raise ValueError("Invalid SVG")
+                raise ValueError(tr("Invalid SVG"))
             renderer.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
             bitmap = QImage(256, 256, QImage.Format.Format_ARGB32)
             bitmap.fill(0)
@@ -75,7 +76,7 @@ def convert(data, svg=False):
         try:
             handle = Rsvg.Handle.new_from_data(data)
         except GLib.Error as exc:
-            raise ValueError("Invalid SVG") from exc
+            raise ValueError(tr("Invalid SVG")) from exc
         surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 256, 256)
         rect = Rsvg.Rectangle()
         rect.x = rect.y = 0
@@ -86,7 +87,7 @@ def convert(data, svg=False):
         return out.getvalue()
     with Image.open(BytesIO(data), formats=["PNG", "ICO", "JPEG", "WEBP"]) as img:
         if img.width * img.height > 4096**2:
-            raise ValueError("För stor bild.")
+            raise ValueError(tr("Image too large."))
         img.thumbnail((256, 256), Image.Resampling.LANCZOS)
         out = BytesIO()
         img.convert("RGBA").save(out, "PNG")
@@ -168,7 +169,7 @@ def public_host(address):
         if (re.fullmatch(r"(?:[a-z0-9-]+[.])+[a-z]{2,63}", host)
                 and host.split(".")[-1] not in {"localhost", "local", "lan", "home", "corp", "internal", "test", "arpa", "invalid"}):
             return host
-    raise ValueError("External icon lookup unavailable for this address.")
+    raise ValueError(tr("External icon lookup unavailable for this address."))
 
 
 def external_icon(address):
@@ -181,16 +182,16 @@ def external_icon(address):
 def network_error(exc):
     cause = getattr(exc, "reason", exc)
     if isinstance(cause, socket.gaierror):
-        return "DNS could not find this host. Check the spelling and your network."
+        return tr("DNS could not find this host. Check the spelling and your network.")
     if isinstance(cause, ssl.SSLCertVerificationError):
-        return "The site certificate could not be verified."
+        return tr("The site certificate could not be verified.")
     if isinstance(cause, ssl.SSLError):
-        return "A secure connection could not be established."
+        return tr("A secure connection could not be established.")
     if isinstance(cause, TimeoutError):
-        return "The site timed out."
+        return tr("The site timed out.")
     if isinstance(cause, ConnectionRefusedError):
-        return "The server refused the connection."
-    return f"Site request failed ({type(cause).__name__}, code {getattr(cause, 'errno', '?')})."
+        return tr("The server refused the connection.")
+    return tr("Site request failed") + f" ({type(cause).__name__}, code {getattr(cause, 'errno', '?')})."
 
 
 def fetch(address, directory=None):
@@ -229,7 +230,7 @@ def fetch(address, directory=None):
             return convert(data)
         except errors:
             pass
-    reason = "No readable icon in the site response."
+    reason = tr("No readable icon in the site response.")
     try:
         html, page = read(origin, 384 * 1024)
         parser.feed(html.decode("utf8", "ignore"))
@@ -238,13 +239,13 @@ def fetch(address, directory=None):
             if allowed(page, base):
                 page = base
     except HTTPError as exc:
-        reason = ("The site redirects to another host or a sign-in page."
-                  if 300 <= exc.code < 400 else f"Site returned HTTP {exc.code}.")
+        reason = (tr("The site redirects to another host or a sign-in page.")
+                  if 300 <= exc.code < 400 else tr("Site returned HTTP {code}.").format(code=exc.code))
     except (URLError, TimeoutError) as exc:
         # Repeating the same DNS or TLS failure for every candidate wastes time.
         raise ValueError(network_error(exc)) from exc
     except errors as exc:
-        reason = f"Site request failed ({type(exc).__name__})."
+        reason = tr("Site request failed") + f" ({type(exc).__name__})."
 
     def candidates():
         yield from parser.icons[:24]

@@ -1,4 +1,6 @@
-"""English Qt manager for per-user installations on Bazzite and Windows."""
+"""Qt manager for per-user installations on Bazzite and Windows."""
+from . import language
+from .language import tr
 import threading
 import webbrowser
 from pathlib import Path
@@ -15,7 +17,7 @@ from . import browsers, core, icons, wolf
 
 def external(address):
     if not webbrowser.open(core.url(address)):
-        raise OSError("Could not open your default browser.")
+        raise OSError(tr("Could not open your default browser."))
 
 
 def report(parent, error):
@@ -24,6 +26,15 @@ def report(parent, error):
     box.setTextFormat(Qt.TextFormat.PlainText)
     box.setText(str(error))
     box.exec()
+
+
+def question(parent, title, text, buttons, default):
+    box = QMessageBox(QMessageBox.Question, title, text, buttons, parent)
+    box.setTextFormat(Qt.PlainText)
+    box.button(QMessageBox.Yes).setText(tr("Yes"))
+    box.button(QMessageBox.No).setText(tr("No"))
+    box.setDefaultButton(default)
+    return box.exec()
 
 
 def button(text, callback):
@@ -41,7 +52,7 @@ class Editor(QDialog):
         self.uid = app.id if app else core.new_id()
         self.image = None
         self.pending_icon = app.address if app and app.auto_icon and not app.icon.exists() else None
-        self.setWindowTitle("Edit web app" if app else "New web app")
+        self.setWindowTitle(tr("Edit web app") if app else tr("New web app"))
         self.setObjectName("surface")
         fg = style(self)
         self.resize(528, min(820, self.screen().availableGeometry().height()-80))
@@ -57,10 +68,10 @@ class Editor(QDialog):
         stack = QVBoxLayout(body)
         stack.setContentsMargins(14, 4, 14, 14)
         stack.setSpacing(9)
-        site = card(stack, "Website")
+        site = card(stack, tr("Website"))
         self.name = QLineEdit(app.name if app else "")
         self.address = QLineEdit(app.address if app else "https://")
-        for title, field in (("Name", self.name), ("Web address", self.address)):
+        for title, field in ((tr("Name"), self.name), (tr("Web address"), self.address)):
             field.setAccessibleName(title)
             site.addWidget(label(title, "muted"))
             site.addWidget(field)
@@ -71,31 +82,31 @@ class Editor(QDialog):
         self.preview.setStyleSheet("background: #222222; border: 1px solid #383838; border-radius: 7px;")
         if app and app.icon.is_file():
             self.preview.setPixmap(QIcon(str(app.icon)).pixmap(28, 28))
-        self.fetch = button("Fetch", self.download)
+        self.fetch = button(tr("Fetch"), self.download)
         iconbar.addWidget(self.preview)
-        iconbar.addWidget(label("Icon"), 1)
+        iconbar.addWidget(label(tr("Icon")), 1)
         iconbar.addWidget(self.fetch)
         self.pick = button("PNG / SVG…", self.choose)
-        self.reset = tool("reset", "Reset icon", lambda: self.show_icon(b""), fg)
+        self.reset = tool("reset", tr("Reset icon"), lambda: self.show_icon(b""), fg)
         iconbar.addWidget(self.pick)
         iconbar.addWidget(self.reset)
         site.addLayout(iconbar)
         self.feedback = label("", "muted")
         self.feedback.hide()
         site.addWidget(self.feedback)
-        self.lookup = button("Try DuckDuckGo…", self.confirm_lookup)
+        self.lookup = button(tr("Try DuckDuckGo…"), self.confirm_lookup)
         self.lookup.hide()
         site.addWidget(self.lookup)
         self.address.textChanged.connect(self.lookup.hide)
         self.address.textChanged.connect(self.feedback.hide)
-        window = card(stack, "Window")
+        window = card(stack, tr("Window"))
         self.header = Switch()
         self.header.setChecked(app.modern_header if app else True)
-        row(window, "Compact title bar", self.header, "Show the app icon and name.")
+        row(window, tr("Compact title bar"), self.header, tr("Show the app icon and name."))
         self.width_box, self.height_box = QSpinBox(), QSpinBox()
         for title, spin, low, high, value in (
-                ("Width (px)", self.width_box, 360, 7680, app.width if app else 1200),
-                ("Height (px)", self.height_box, 320, 4320, app.height if app else 820)):
+                (tr("Width (px)"), self.width_box, 360, 7680, app.width if app else 1200),
+                (tr("Height (px)"), self.height_box, 320, 4320, app.height if app else 820)):
             spin.setRange(low, high)
             spin.setValue(value)
             spin.setSingleStep(10)
@@ -110,33 +121,33 @@ class Editor(QDialog):
                 change.setAutoRepeat(True)
                 line.addWidget(change)
             window.addLayout(line)
-        profile = card(stack, "Browser and profile")
+        profile = card(stack, tr("Browser and profile"))
         self.engine = Selector()
         for key in browsers.options():
             self.engine.addItem(browsers.LABELS[key], key)
         self.engine.setCurrentIndex(self.engine.findData(app.browser if app else browsers.default()))
-        row(profile, "Browser", self.engine)
+        row(profile, tr("Browser"), self.engine)
         self.profile = Selector()
         self.engine.setFixedWidth(190)
         self.profile.setFixedWidth(190)
-        row(profile, "Profile", self.profile)
-        profile.addWidget(label("Shared profiles share extensions and logins. Open one app at a time per profile.", "muted"))
+        row(profile, tr("Profile"), self.profile)
+        profile.addWidget(label(tr("Shared profiles share extensions and logins. Open one app at a time per profile."), "muted"))
         self.keep = Switch()
-        row(profile, "Keep cookies and history", self.keep, "Also keep local site data between launches.")
+        row(profile, tr("Keep cookies and history"), self.keep, tr("Also keep local site data between launches."))
         self.status = label("", "muted")
         profile.addWidget(self.status)
         self.require = Switch()
         self.require.setChecked(app.require_ubo if app else False)
-        row(profile, "Require uBlock Origin", self.require, "Active extensions always run. Turn this on only to block launch if protection is unconfirmed.")
+        row(profile, tr("Require uBlock Origin"), self.require, tr("Active extensions always run. Turn this on only to block launch if protection is unconfirmed."))
         if app:
-            remove = button("Remove web app…", self.remove)
+            remove = button(tr("Remove web app…"), self.remove)
             remove.setObjectName("danger")
             stack.addWidget(remove)
         stack.addStretch()
         actions = QHBoxLayout()
         actions.addStretch()
-        actions.addWidget(button("Cancel", self.reject))
-        self.commit = button("Save", self.save)
+        actions.addWidget(button(tr("Cancel"), self.reject))
+        self.commit = button(tr("Save"), self.save)
         self.commit.setObjectName("primary")
         self.commit.setDefault(True)
         actions.addWidget(self.commit)
@@ -155,13 +166,13 @@ class Editor(QDialog):
         self.members = [a for a in core.apps() if a.browser == engine]
         self.profile.clear()
         if self.app and self.app.browser == engine:
-            self.profile.addItem("Current profile", self.app.profile)
-            self.profile.addItem("New separate profile", core.new_id())
+            self.profile.addItem(tr("Current profile"), self.app.profile)
+            self.profile.addItem(tr("New separate profile"), core.new_id())
         else:
-            self.profile.addItem("Separate profile", self.uid)
+            self.profile.addItem(tr("Separate profile"), self.uid)
         for other in self.members:
             if self.profile.findData(other.profile) == -1:
-                self.profile.addItem("Share with " + other.name, other.profile)
+                self.profile.addItem(tr("Share with ") + other.name, other.profile)
         self.profile_changed()
 
     def profile_changed(self):
@@ -169,15 +180,15 @@ class Editor(QDialog):
         self.keep.setEnabled(not any(a.id != self.uid for a in members))
         self.keep.setChecked(members[0].keep if members else True)
         state = wolf.ublock(members[0]) if members else ""
-        message = {"Aktivt": "Active", "Inaktiverat": "Disabled in browser",
-                   "Ej bekräftat": "Not confirmed"}.get(state, "Checked after first launch")
+        message = {"Aktivt": tr("Active"), "Inaktiverat": tr("Disabled in browser"),
+                   "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Checked after first launch"))
         self.status.setText("uBlock Origin  ·  " + message)
 
     def show_icon(self, data):
         pix = QPixmap()
         if data:
             if not pix.loadFromData(data):
-                report(self, "Could not display the icon. Select a local PNG or SVG.")
+                report(self, tr("Could not display the icon. Select a local PNG or SVG."))
                 return
         self.preview.setPixmap(QIcon(pix).pixmap(28, 28))
         self.image = data
@@ -186,7 +197,7 @@ class Editor(QDialog):
         self.lookup.hide()
 
     def choose(self):
-        name, _ = QFileDialog.getOpenFileName(self, "Select an icon", "", "Icons (*.svg *.SVG *.png *.PNG *.ico *.ICO)")
+        name, _ = QFileDialog.getOpenFileName(self, tr("Select an icon"), "", tr("Icons (*.svg *.SVG *.png *.PNG *.ico *.ICO)"))
         if name:
             try:
                 with open(name, "rb") as stream:
@@ -197,9 +208,8 @@ class Editor(QDialog):
     def confirm_lookup(self):
         address = self.address.text().strip()
         host = icons.public_host(address)
-        if QMessageBox.question(self, "External icon lookup",
-                f"Send {host} to DuckDuckGo for an icon? The URL path and cookies stay private. "
-                "Skip this for private or work portals.",
+        if question(self, tr("External icon lookup"),
+                tr("Send {host} to DuckDuckGo for an icon? The URL path and cookies stay private. Skip this for private or work portals.").format(host=host),
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes:
             if address == self.address.text().strip():
                 self.download(external=True)
@@ -211,7 +221,7 @@ class Editor(QDialog):
         self.lookup.hide()
         self.pick.setEnabled(False)
         self.reset.setEnabled(False)
-        self.fetch.setText("Fetching…")
+        self.fetch.setText(tr("Fetching…"))
         self.fetch.setEnabled(False)
         self.commit.setEnabled(False)
 
@@ -220,7 +230,7 @@ class Editor(QDialog):
                 data = icons.external_icon(address) if external else icons.fetch(address, directory)
                 error = ""
             except Exception as exc:
-                data, error = None, "No icon available from DuckDuckGo." if external else str(exc)
+                data, error = None, tr("No icon available from DuckDuckGo.") if external else str(exc)
             try:
                 self.fetched.emit(data, error, address)
             except RuntimeError:
@@ -231,7 +241,7 @@ class Editor(QDialog):
     def finish_download(self, data, error, address):
         self.pick.setEnabled(True)
         self.reset.setEnabled(True)
-        self.fetch.setText("Fetch")
+        self.fetch.setText(tr("Fetch"))
         self.fetch.setEnabled(True)
         self.commit.setEnabled(True)
         if address == self.address.text().strip() and self.isVisible():
@@ -239,9 +249,9 @@ class Editor(QDialog):
                 missing = self.image == b"" or (self.image is None and not (self.app and self.app.icon.exists()))
                 if core.WINDOWS and missing:
                     self.pending_icon = address
-                    error += " Save and launch the app. Fjäder will look for the icon in its browser profile."
+                    error += tr(" Save and launch the app. Fjäder will look for the icon in its browser profile.")
                 else:
-                    error += " Choose a local PNG or SVG, or retry after opening the app."
+                    error += tr(" Choose a local PNG or SVG, or retry after opening the app.")
                 self.feedback.setText(error)
                 self.feedback.show()
                 try:
@@ -260,7 +270,7 @@ class Editor(QDialog):
                            self.keep.isChecked(), self.require.isChecked(), self.header.isChecked(),
                            self.engine.currentData(), auto_icon=self.pending_icon == self.address.text().strip())
             if not browsers.installed(app.browser):
-                raise ValueError(f"Install {browsers.LABELS[app.browser]} or choose another browser.")
+                raise ValueError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
             core.save(app, self.image)
             self.accept()
         except Exception as exc:
@@ -276,7 +286,7 @@ class AppList(QListWidget):
 class Manager(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Fjäder 1.2.5")
+        self.setWindowTitle("Fjäder 1.3.0")
         self.setWindowIcon(QApplication.windowIcon() if not QApplication.windowIcon().isNull()
                            else QIcon(str(core.ROOT.parent / "se.fjader.Manager.svg")))
         self.setObjectName("surface")
@@ -287,18 +297,29 @@ class Manager(QWidget):
         layout.setSpacing(12)
         top = QHBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search by name or website")
+        self.search.setPlaceholderText(tr("Search by name or website"))
         self.search.addAction(icon("search", self.fg), QLineEdit.LeadingPosition)
         self.search.setClearButtonEnabled(True)
         top.addWidget(self.search)
-        top.addWidget(tool("link", "Open link in default browser", self.link, self.fg))
-        add = tool("add", "New app", lambda: self.edit(None), "#172727")
+        self.open_link = tool("link", tr("Open link in default browser"), self.link, self.fg)
+        top.addWidget(self.open_link)
+        add = tool("add", tr("New app"), lambda: self.edit(None), "#172727")
         add.setObjectName("primary")
         layout.addLayout(top)
+        self.add = add
         top.addWidget(add)
         layout.addSpacing(5)
-        layout.addWidget(label("Web apps", "heading"))
-        layout.addWidget(label("Click to launch. Close the app before managing extensions.", "muted"))
+        header = QHBoxLayout()
+        self.heading = label("", "heading")
+        header.addWidget(self.heading, 1)
+        self.languages = Selector()
+        self.languages.addItems(language.labels())
+        self.languages.setCurrentIndex(language.OPTIONS.index(language.preference()))
+        self.languages.currentIndexChanged.connect(self.change_language)
+        header.addWidget(self.languages)
+        layout.addLayout(header)
+        self.hint = label("", "muted")
+        layout.addWidget(self.hint)
         self.rows = AppList()
         self.rows.setSelectionMode(QListWidget.NoSelection)
         self.rows.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -307,6 +328,28 @@ class Manager(QWidget):
         layout.addWidget(self.empty)
         layout.addStretch(1)
         self.search.textChanged.connect(self.refresh)
+        self.translate()
+
+    def change_language(self, index):
+        try:
+            language.select(language.OPTIONS[index])
+        except OSError as exc:
+            self.languages.blockSignals(True)
+            self.languages.setCurrentIndex(language.OPTIONS.index(language.preference()))
+            self.languages.blockSignals(False)
+            report(self, exc)
+            return
+        self.translate()
+
+    def translate(self):
+        self.search.setPlaceholderText(tr("Search by name or website"))
+        self.heading.setText(tr("Web apps"))
+        self.hint.setText(tr("Click to launch. Close the app before managing extensions."))
+        self.languages.setItemText(0, tr("System default"))
+        for control, title in ((self.languages, tr("Language")), (self.add, tr("New app")),
+                               (self.open_link, tr("Open link in default browser"))):
+            control.setToolTip(title)
+            control.setAccessibleName(title)
         self.refresh()
 
     def resizeEvent(self, event):
@@ -347,13 +390,13 @@ class Manager(QWidget):
                 captions.addWidget(caption)
             content.addLayout(captions, 1)
             line.addWidget(launch, 1)
-            line.addWidget(tool("extensions", "Extensions", lambda app=a: self.action("Extensions", app), "#d36165"))
-            line.addWidget(tool("edit", "Edit", lambda app=a: self.edit(app), self.fg))
+            line.addWidget(tool("extensions", tr("Extensions"), lambda app=a: self.action("Extensions", app), "#d36165"))
+            line.addWidget(tool("edit", tr("Edit"), lambda app=a: self.edit(app), self.fg))
             self.rows.setItemWidget(item, widget)
         count = self.rows.count()
         self.rows.setMaximumHeight(count * 60 + 2)
         self.rows.setVisible(bool(count))
-        self.empty.setText("No matches" if query else "Use + to add your first web app.")
+        self.empty.setText(tr("No matches") if query else tr("Use + to add your first web app."))
         self.empty.setVisible(not count)
         self.rows.doItemsLayout()
 
@@ -367,12 +410,12 @@ class Manager(QWidget):
     def action(self, mode, app):
         try:
             if mode == "Remove":
-                if QMessageBox.question(self, "Remove app", "Remove the selected shortcut and app settings?",
+                if question(self, tr("Remove app"), tr("Remove the selected shortcut and app settings?"),
                                         QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                     return
                 shared = any(a.id != app.id and a.directory == app.directory for a in core.apps())
-                purge = not shared and QMessageBox.question(
-                    self, "Profile data", "Permanently delete this profile and its logins too?",
+                purge = not shared and question(
+                    self, tr("Profile data"), tr("Permanently delete this profile and its logins too?"),
                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) == QMessageBox.Yes
                 wolf.remove(app, purge)
                 return True
@@ -381,7 +424,7 @@ class Manager(QWidget):
                 if core.WINDOWS and mode == "Open" and app.auto_icon and not app.icon.exists():
                     self.watch_icon(app, 20)
                 if setup and mode == "Open":
-                    report(self, "Install or enable uBlock Origin by Raymond Hill. Close all windows for this profile, then open the app again.")
+                    report(self, tr("Install or enable uBlock Origin by Raymond Hill. Close all windows for this profile, then open the app again."))
         except Exception as exc:
             report(self, exc)
 
@@ -393,9 +436,15 @@ class Manager(QWidget):
 
     def link(self):
         text = QApplication.clipboard().text()
-        address, ok = QInputDialog.getText(self, "Open in default browser", "URL",
-                                           text=text if text.startswith(("https://", "http://")) else "")
-        if ok:
+        dialog = QInputDialog(self)
+        dialog.setWindowTitle(tr("Open in default browser"))
+        dialog.setLabelText(tr("Web address"))
+        dialog.setOkButtonText(tr("Open"))
+        dialog.setCancelButtonText(tr("Cancel"))
+        if text.startswith(("https://", "http://")):
+            dialog.setTextValue(text)
+        if dialog.exec():
+            address = dialog.textValue()
             try:
                 external(address.strip())
             except Exception as exc:

@@ -1,4 +1,5 @@
 """Start menu integration. Only imported on Windows."""
+from .language import tr
 import re
 import subprocess
 import sys
@@ -144,12 +145,12 @@ def check_lock(directory):
             lock.seek(0)
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
     except OSError as exc:
-        raise ValueError("Close the windows using this profile before continuing.") from exc
+        raise ValueError(tr("Close the windows using this profile before continuing.")) from exc
     marker = directory / "fjader.pid"
     if marker.is_file():
         import time
         if time.time() - marker.stat().st_mtime < 5:
-            raise ValueError("This profile is starting. Please wait a moment.")
+            raise ValueError(tr("This profile is starting. Please wait a moment."))
 
 
 def app_id(app):
@@ -198,7 +199,7 @@ def _watch_startup(app, launcher_pid, measure=None):
             handles = []
             win32gui.EnumWindows(collect, handles)
             if measure and handles:
-                measure("Första synliga webbläsarfönster upptäckt")
+                measure(tr("First visible browser window detected"))
                 measure = None
             if pending and handles and (app.icon.exists() or adopt_cached_icon(app)):
                 pending = False

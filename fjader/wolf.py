@@ -1,4 +1,5 @@
 """Firefox and LibreWolf profile preparation and startup."""
+from .language import tr
 import base64
 import json
 import os
@@ -24,21 +25,21 @@ def available(directory):
         except (OSError, ValueError):
             args = []
         if os.fsencode(directory) in args:
-            raise ValueError("Profilen startar eller används redan. Stäng dess fönster först.")
+            raise ValueError(tr("This profile is starting or already in use. Close its windows first."))
     with (directory / ".parentlock").open("a") as lock:
         try:
             fcntl.lockf(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise ValueError("Profilen används. Stäng dess webbläsarfönster och försök igen.") from None
+            raise ValueError(tr("Profile in use. Close its browser windows and try again.")) from None
 
 
 def remove(app, purge):
     with core.locked():
         if core.load(app.id) != app:
-            raise ValueError("Appen har ändrats. Öppna den igen.")
+            raise ValueError(tr("The app has changed. Open it again."))
         if purge:
             if any(a.directory == app.directory and a.id != app.id for a in core.apps()):
-                raise ValueError("Profilen används av andra appar.")
+                raise ValueError(tr("Other apps use this profile."))
             available(app.directory)
             if app.directory.exists():
                 shutil.rmtree(app.directory)
@@ -82,7 +83,7 @@ def configure_shortcuts(directory):
     except FileNotFoundError:
         keys = {}
     if not isinstance(keys, dict):
-        raise ValueError("Profilens customKeys.json är ogiltig. Filen har lämnats orörd.")
+        raise ValueError(tr("The profile has an invalid customKeys.json. The file was left unchanged."))
     if any(keys.get(key) != {} for key in WINDOW_SHORTCUTS):
         keys.update({key: {} for key in WINDOW_SHORTCUTS})
         core.write(path, json.dumps(keys, ensure_ascii=False, indent=2))
@@ -226,7 +227,7 @@ def launch(uid, addons=False, measure=None, *, diagnostic_blank=False):
         install = status == "Ej bekräftat" and app.browser.startswith("firefox")
         addons = addons or status != "Aktivt"
         if app.browser in browsers.FLATPAKS and not browsers.installed(app.browser):
-            raise FileNotFoundError(f"Install {browsers.LABELS[app.browser]} first.")
+            raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
         prepare(app, addons)
         env = dict(os.environ)
         if not core.WINDOWS:
@@ -235,11 +236,11 @@ def launch(uid, addons=False, measure=None, *, diagnostic_blank=False):
         if diagnostic_blank and not addons:
             args[-1] = "about:blank"
         if measure:
-            measure("Profil klar, startar webbläsaren")
+            measure(tr("Profile ready, starting browser"))
         child = subprocess.Popen(args, env=env,
                                  start_new_session=not core.WINDOWS)
         if measure:
-            measure("Webbläsarprocess skapad")
+            measure(tr("Browser process created"))
         core.write(app.directory / "fjader.pid", str(child.pid))
         if core.WINDOWS and not addons:
             from . import windows
