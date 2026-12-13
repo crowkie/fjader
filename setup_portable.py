@@ -38,6 +38,8 @@ def install(uv=False):
         run(PYTHON, "-m", "pip", "install", "--only-binary=:all:", "-r", requirements)
     files = [SOURCE / "fjader-app", SOURCE / "se.fjader.Manager.svg", SOURCE / "LICENSE",
              SOURCE / "fjader/window.css", *SOURCE.glob("fjader/*.py")]
+    if core.WINDOWS:
+        files.append(SOURCE / "se.fjader.Manager.ico")
     for path in files:
         target = DEST / path.relative_to(SOURCE)
         target.parent.mkdir(exist_ok=True)

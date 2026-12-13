@@ -8,7 +8,7 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 
 ## Compatibility
 
-| Platform | Interface | Browsers | Status in 1.1.1 |
+| Platform | Interface | Browsers | Status in 1.2.5 |
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
@@ -32,7 +32,7 @@ Download **Code → Download ZIP** from the GitHub repository and extract the wh
 
 3. Open **Fjäder** in the application menu or run `fjader`. When upgrading, close existing app windows first. If menu entries need updating, run `fjader --sync`.
 
-The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.1.1-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
+The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.2.5-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
 
 **Alternative per-user GTK installation** for systems with Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg already installed. Run `python3 Installera` or double-click the executable Installera file. This copies Fjäder into your user data directory. Do not mix it with the pacman or Qt installation.
 
@@ -68,13 +68,17 @@ The Windows installer is a readable command script. There is no signed Windows e
 
 ## First launch
 
-1. Choose **New app** or **+**. Enter a name and a full HTTPS URL. Pick a browser and an icon. Fetch requests the site root and icons without browser cookies. It accepts redirects within the site, including its www alias and upgrades to HTTPS. Use a local PNG or SVG to avoid this network request.
+1. Choose **New app** or **+**. Enter a name and a full HTTPS URL. Pick a browser and an icon. Fetch checks the selected profile’s favicon cache first, then requests the site root, linked icons and web manifest without browser cookies. On Windows, if Fetch fails with an empty icon, save and launch the app. Fjäder checks the app profile for up to 18 seconds at launch and again on manager startup. Reset cancels this fallback. It accepts redirects within the site, including its www alias and upgrades to HTTPS. Use a local PNG or SVG to avoid this network request.
 2. Pick a separate profile or share one with an app using the same browser installation. Shared profiles share extensions, permissions and sign-ins. Only one app at a time can own a given profile. The same profile ID in a different browser has separate storage.
-3. Enable **Keep cookies and site data** if you want to stay signed in. By default, the profile requests cookie and site-storage cleanup at normal exit. Websites can still expire sessions. Fjäder opens the configured start page each time.
-4. Save and open the app. **Require uBlock Origin** is optional and off for new apps. Existing settings are preserved. To launch immediately, leave it off. The remaining setup steps apply only if you enable it. In a new Firefox profile the first launch opens [Mozilla's listing for uBlock Origin by Raymond Hill](https://addons.mozilla.org/firefox/addon/ublock-origin/). Select **Add to Firefox** and confirm the installation. LibreWolf usually provisions it via browser policy. If necessary use the Extensions button to install or enable it.
+3. New profiles keep cookies, site data and browsing history by default. Turn off **Keep cookies and history** to request cleanup on exit. Existing profile choices are preserved. Websites can still expire sessions. Fjäder opens the configured start page each time.
+4. Save and open the app. Active uBlock Origin in this profile works automatically. Fjäder respects extensions disabled by the user. **Require uBlock Origin** is optional and off for new apps. Existing settings are preserved. To launch immediately, leave it off. The remaining setup steps apply only if you enable it. In a new Firefox profile the first launch opens [Mozilla's listing for uBlock Origin by Raymond Hill](https://addons.mozilla.org/firefox/addon/ublock-origin/). Select **Add to Firefox** and confirm the installation. LibreWolf usually provisions it via browser policy. If necessary use the Extensions button to install or enable it.
 5. If you enabled the requirement, close every window for that app profile, then open the app again. Fjäder checks the last saved active flag for `uBlock0@raymondhill.net` in extensions.json. This is a startup check, not proof that every request is filtered. If the extension is disabled, opening the app takes you to the add-ons manager.
 
 ## Everyday use
+
+Managed profiles disable Resist Fingerprinting to allow dark site colors. This reduces fingerprinting protection. AniList gets a domain-specific dark stylesheet. Windows applies the app shortcut identity to the matching browser window at startup.
+
+The portable manager starts in dark mode. Managed browser profiles request dark site colors and suppress automatic translation offers and feature recommendations. Site-specific dialogs and browser permission prompts can still appear. After updating on Windows, unpin any stale Python shortcut and pin Fjäder from Start again if needed.
 
 - Edit the app to change its browser, dimensions, profile or compact title bar. Settings take effect on the next launch. Changing profile or browser keeps the old data on disk. Switching back to a formerly shared profile may require selecting the sharing partner again.
 - **Ctrl+L** shows the current address. Verify the origin before entering sensitive information. The fixed header is the app name and does not authenticate the page. Links can navigate outside the original site. To open a link externally, copy its address and use **Open link** in Fjäder.
@@ -109,6 +113,10 @@ Uninstallers retain app settings and browser data. Linux uses `$XDG_DATA_HOME/fj
 
 ## Development
 
-Run `python3 -B -m unittest discover -s tests -v` in a Linux checkout with the GTK dependencies and desktop-file-utils. The graphical test requires a display or Xvfb. The [checks workflow](.github/workflows/checks.yml) includes portable UI and installation checks on Windows and Ubuntu. Windows, Bazzite, live extension downloads and desktop integration need [manual verification](PUBLISHING.md#release-checklist) before labeling a release stable.
+Run `python3 -B -m unittest discover -s tests -v` in a Linux checkout with the GTK dependencies and desktop-file-utils. The graphical test requires a display or Xvfb. Run tests/test_portable.py via unittest discovery with the portable dependencies for Qt checks. Windows, Bazzite, live extension downloads and desktop integration need [manual verification](PUBLISHING.md#release-checklist) before labeling a release stable.
 
 [MIT license](LICENSE). Firefox, LibreWolf and uBlock Origin are separate projects. Fjäder is independent of them.
+
+### Icon lookup and diagnostics
+
+Gmail uses a fixed Google icon at ssl.gstatic.com. If direct lookup fails, the portable editor offers a separate confirmation before sending the hostname to icons.duckduckgo.com. Skip that option for private sites. Starttest-Windows.cmd offers an optional about:blank comparison using the same profile.
