@@ -80,6 +80,11 @@ class BrowserTests(unittest.TestCase):
         a = self.a
         core.save(a)
         link = windows.app_link(a)
+        self.assertEqual(link.stem, a.name)
+        legacy = link.with_name(f"{a.name} [{a.id[:12]}].lnk")
+        link.rename(legacy)
+        core.sync_entries(force=True)
+        self.assertFalse(legacy.exists())
         self.assertTrue(link.exists())
         from win32com.client import Dispatch
         item = Dispatch("WScript.Shell").CreateShortcut(str(link))
@@ -93,3 +98,56 @@ class BrowserTests(unittest.TestCase):
         self.assertTrue((core.MENU/"Fjäder.lnk").exists())
         core.sync_entries(remove=True)
         self.assertFalse(list(core.MENU.glob("*.lnk")))
+
+    def test_windows_profile_match(self):
+        a = self.a
+        self.assertTrue(windows.matches_profile(["browser", "--profile", str(a.directory)], a.directory))
+        self.assertFalse(windows.matches_profile(["browser", "-profile", str(a.directory)+"2"], a.directory))
+        self.assertFalse(windows.matches_profile(["browser", str(a.directory)], a.directory))
+        self.assertNotEqual(windows.app_id(a), windows.app_id(replace(a, id=core.new_id())))
+
+    def test_managed_content(self):
+        path = self.a.directory / "chrome/userContent.css"
+        core.write(path, "/* personal */")
+        for _ in range(2):
+            wolf.content_style(self.a.directory, "https://anilist.co/")
+        self.assertEqual(path.read_text().count("@-moz-document"), 1)
+        wolf.content_style(self.a.directory, "https://notanilist.co/")
+        self.assertEqual(path.read_text(), "/* personal */")
+
+    def test_auto_icon_respects_manual_selection(self):
+        a = replace(self.a, auto_icon=True)
+        core.save(a)
+        with patch("fjader.icons.cached_icon", return_value=b"cached"), patch.object(windows,"publish") as publish:
+            self.assertTrue(windows.adopt_cached_icon(a))
+            self.assertEqual(a.icon.read_bytes(), b"cached")
+            publish.assert_called_once_with(a)
+            core.write(a.icon, b"manual")
+            self.assertFalse(windows.adopt_cached_icon(a))
+            self.assertEqual(a.icon.read_bytes(), b"manual")
+
+    def test_style_cache(self):
+        a = self.a
+        wolf.prepare(a)
+        css = a.directory / "chrome/userChrome.css"
+        expected = css.read_bytes()
+        with patch.object(wolf, "window_styles", side_effect=AssertionError), patch.object(core,"write",side_effect=AssertionError):
+            wolf.prepare(a)
+        css.write_bytes(expected + b"oops")
+        wolf.prepare(a)
+        self.assertEqual(css.read_bytes(), expected)
+        wolf.prepare(replace(a, name="New name"))
+        self.assertIn(b"New name", css.read_bytes())
+        wolf.prepare(a)
+        self.assertEqual(css.read_bytes(), expected)
+
+    def test_skip_unchanged_windows_links(self):
+        core.MENU.mkdir(parents=True, exist_ok=True)
+        (core.MENU/"Fjäder.lnk").touch()
+        (core.MENU/"App.lnk").touch()
+        with patch.object(core,"apps",return_value=[self.a]), patch.object(windows,"owns",return_value=True), patch.object(windows,"publish") as publish:
+            windows.sync(False)
+            publish.assert_not_called()
+            (core.MENU/"App.lnk").unlink()
+            windows.sync(False)
+            publish.assert_called_once_with(self.a)

@@ -8,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-from fjader import browsers, core, icons, wolf, ui
+from fjader import browsers, core, icons, wolf
 
 
 class TestFjader(unittest.TestCase):
@@ -98,7 +98,7 @@ class TestFjader(unittest.TestCase):
         core.save(b)
         wolf.prepare(a)
         with self.assertRaises(ValueError):
-            core.save(replace(b, keep=True))
+            core.save(replace(b, keep=False))
         with self.assertRaises(ValueError):
             wolf.remove(a, True)
         wolf.remove(a, False)
@@ -192,8 +192,13 @@ class TestFjader(unittest.TestCase):
         subprocess.run(["./Installera", "--remove"], env=env, check=True)
         self.assertFalse(target.exists())
 
-    @unittest.skipUnless(ui.Gdk.Display.get_default(), "Kräver en grafisk session")
     def test_ui(self):
+        try:
+            from fjader import ui
+        except (ImportError, ValueError) as exc:
+            self.skipTest(str(exc))
+        if not ui.Gdk.Display.get_default():
+            self.skipTest("Kräver en grafisk session")
         ui.Adw.init()
         app = ui.Adw.Application(application_id="se.fjader.Test", flags=ui.Gio.ApplicationFlags.NON_UNIQUE)
         app.register(None)

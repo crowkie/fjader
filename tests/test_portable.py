@@ -10,10 +10,16 @@ from fjader import core
 
 @unittest.skipUnless(importlib.util.find_spec("PySide6"), "Portable Qt dependencies")
 class PortableTests(unittest.TestCase):
+    def test_windows_icon(self):
+        with Image.open("se.fjader.Manager.ico") as image:
+            self.assertTrue({(16, 16), (32, 32), (48, 48), (256, 256)} <= image.ico.sizes())
+
     def test_editor(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from fjader import portable
         qt = portable.QApplication.instance() or portable.QApplication([])
+        portable.dark_theme(qt)
+        self.assertLess(qt.palette().window().color().lightness(), 128)
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             with patch.multiple(core, BASE=base, APPS=base/"apps", PROFILES=base/"profiles",
@@ -24,10 +30,19 @@ class PortableTests(unittest.TestCase):
                 editor.address.setText("https://example.org/")
                 editor.engine.setCurrentIndex(editor.engine.findData("firefox"))
                 self.assertFalse(editor.require.isChecked())
+                self.assertTrue(editor.keep.isChecked())
+                with patch.object(portable.QFileDialog, "getOpenFileName", return_value=("se.fjader.Manager.svg", "")):
+                    editor.choose()
+                self.assertEqual(Image.open(BytesIO(editor.image)).size, (256, 256))
                 from PySide6.QtCore import QEventLoop, QTimer
                 data = BytesIO()
                 Image.new("RGB", (32, 32), "purple").save(data, "PNG")
                 editor.show()
+                editor.show_icon(b"")
+                with patch.object(core, "WINDOWS", True):
+                    editor.finish_download(None, "HTTP 403", editor.address.text())
+                self.assertTrue(editor.feedback.isVisible())
+                self.assertEqual(editor.pending_icon, editor.address.text())
                 loop = QEventLoop()
                 editor.fetched.connect(loop.quit)
                 with patch("fjader.icons.fetch", return_value=data.getvalue()):
@@ -35,6 +50,8 @@ class PortableTests(unittest.TestCase):
                     QTimer.singleShot(3000, loop.quit)
                     loop.exec()
                 self.assertEqual(editor.image, data.getvalue())
+                self.assertIsNone(editor.pending_icon)
+                self.assertFalse(editor.feedback.isVisible())
                 self.assertFalse(editor.preview.pixmap().isNull())
                 editor.save()
                 saved = core.apps()[0]
@@ -43,6 +60,18 @@ class PortableTests(unittest.TestCase):
                     self.assertTrue(saved.icon.with_suffix(".ico").is_file())
                 window.refresh()
                 self.assertEqual(window.rows.count(), 1)
+                window.show()
+                window.resize(410, 500)
+                qt.processEvents()
+                row = window.rows.itemWidget(window.rows.item(0))
+                buttons = row.findChildren(portable.QPushButton)
+                self.assertEqual(len(buttons), 3)
+                self.assertLess(buttons[-1].geometry().right(), window.rows.viewport().width())
+                with patch("fjader.wolf.launch", return_value=(None, False)) as launch:
+                    buttons[0].click()
+                    launch.assert_called_once_with(saved.id, False)
+                window.search.setText("no match")
+                self.assertEqual(window.rows.count(), 0)
                 self.assertEqual(core.apps()[0].browser, "firefox")
                 window.close()
                 qt.processEvents()
