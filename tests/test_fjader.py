@@ -25,6 +25,34 @@ class TestFjader(unittest.TestCase):
         self.addCleanup(paths.stop)
         self.a = core.App(core.new_id(), 'Möte & café', 'https://example.org/a?x=%22&y=3', core.new_id())
 
+    def test_future_and_corrupt_files(self):
+        from dataclasses import asdict
+        core.save(self.a)
+        future = replace(self.a, id=core.new_id(), name="Future")
+        path = core.APPS / (future.id + ".json")
+        core.write(path, json.dumps(dict(asdict(future), new_field={"keep": True})))
+        for text in ("{", "null", json.dumps(asdict(self.a)), '[]'):
+            core.write(core.APPS / (core.new_id() + ".json"), text)
+        bad = replace(self.a, id=core.new_id())
+        core.write(core.APPS / (bad.id + ".json"), json.dumps(dict(asdict(bad), keep="false")))
+        with self.assertLogs("fjader.core", level="WARNING"):
+            self.assertEqual(core.apps(), [future, self.a])
+            core.save(replace(future, name="Edited"))
+        self.assertEqual(json.loads(path.read_text())["new_field"], {"keep": True})
+        with self.assertRaises(ValueError):
+            wolf.remove(self.a, True)
+        self.assertEqual(core.load(self.a.id), self.a)
+
+    def test_interrupted_write(self):
+        path = core.BASE / "settings"
+        core.write(path, "old")
+        for operation in ("fsync", "replace"):
+            with patch("fjader.core.os." + operation, side_effect=OSError):
+                with self.assertRaises(OSError):
+                    core.write(path, "new")
+            self.assertEqual(path.read_text(), "old")
+            self.assertEqual(list(core.BASE.iterdir()), [path])
+
     def test_roundtrip(self):
         a = self.a
         core.save(a)

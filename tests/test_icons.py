@@ -32,6 +32,18 @@ class SiteIcons(TestCase):
         self.assertEqual(calls, ["https://example.org/", "https://www.example.org/en/icon.png"])
         self.assertEqual(Image.open(BytesIO(data)).size, (32, 32))
 
+    def test_ipv6_and_fragment(self):
+        png = BytesIO()
+        Image.new("RGB", (32, 32)).save(png, "PNG")
+        with patch("fjader.icons.build_opener") as opener:
+            read = opener.return_value.open
+            read.side_effect = [
+                BytesIO(b'<link rel="icon" href="https://[::1]/a b.png#icon">'),
+                BytesIO(png.getvalue()),
+            ]
+            icons.fetch("https://[::1]/")
+            self.assertEqual(read.call_args.args[0].full_url, "https://[::1]/a%20b.png#icon")
+
     def test_optional_extension(self):
         a = core.App(core.new_id(), "Sample", core.site_address("example.org"), core.new_id())
         self.assertFalse(a.require_ubo)
@@ -67,7 +79,12 @@ class SiteIcons(TestCase):
             Image.new("RGB", (24, 24), "purple").save(buf, "PNG")
             db.execute("INSERT INTO moz_icons VALUES(7, ?, 'https://cdn.example/icon')", (buf.getvalue(),))
             db.commit()
-            db.close()
+            db.execute("BEGIN EXCLUSIVE")
+            try:
+                with self.assertRaises(sqlite3.OperationalError):
+                    icons.cached_icon("https://example.org", directory)
+            finally:
+                db.close()
             with patch("fjader.icons.build_opener") as mock:
                 result = icons.fetch('example.org', directory)
                 mock.assert_not_called()

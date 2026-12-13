@@ -88,12 +88,13 @@ def remove_links(app, keep=None):
 
 
 def publish(app):
-    from PIL import Image
+    from PIL import Image, ImageOps
     path = app_link(app)
     ico = app.icon.with_suffix(".ico")
     if app.icon.exists():
         with Image.open(app.icon) as image:
-            image.convert("RGBA").resize((256, 256)).save(ico, format="ICO")
+            square = ImageOps.pad(image.convert("RGBA"), (256, 256), method=Image.Resampling.LANCZOS)
+            square.save(ico, format="ICO")
     else:
         ico.unlink(missing_ok=True)
     shortcut(path, ["--run", app.id], ico if ico.exists() else MANAGER_ICON)
@@ -119,7 +120,11 @@ def adopt_cached_icon(app, *, locked=False):
             if not locked:
                 publish(app)
         return True
-    except (OSError, sqlite3.Error, ValueError):
+    except sqlite3.Error as exc:
+        import logging
+        logging.getLogger(__name__).debug("Browser icon cache unavailable: %s", exc)
+        return False
+    except (OSError, ValueError):
         return False
 
 
@@ -155,6 +160,8 @@ def check_lock(directory):
         with (directory / "parent.lock").open("a+b") as lock:
             lock.seek(0)
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
     except OSError as exc:
         raise ValueError(tr("Close the windows using this profile before continuing.")) from exc
     marker = directory / "fjader.pid"
@@ -212,7 +219,8 @@ def _watch_startup(app, launcher_pid, measure=None):
             if measure and handles:
                 measure(tr("First visible browser window detected"))
                 measure = None
-            if pending and handles and (app.icon.exists() or adopt_cached_icon(app)):
+            # A closed window may have just released the favicon database.
+            if pending and (app.icon.exists() or adopt_cached_icon(app)):
                 pending = False
                 icons.clear()
             for hwnd in handles:

@@ -1,7 +1,8 @@
 pkgname=fjader
-pkgver=1.3.1
+pkgver=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' "$startdir/fjader/__init__.py")
+url="https://github.com/crowkie/fjader"
 pkgrel=1
-pkgdesc="GTK-hanterare för fristående webbappar i Firefox och LibreWolf"
+pkgdesc="GTK manager for standalone web apps with Firefox or LibreWolf"
 arch=('any')
 license=('MIT')
 depends=('python' 'python-gobject' 'gtk4' 'libadwaita>=1.5' 'python-pillow' 'python-cairo' 'librsvg')
@@ -13,7 +14,7 @@ check() {
     desktop-file-validate se.fjader.Manager.desktop
 }
 
-checkdepends=('desktop-file-utils')
+checkdepends=('desktop-file-utils' 'python-pip')
 
 package() {
     cd "$startdir"

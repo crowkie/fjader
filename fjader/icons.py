@@ -275,7 +275,7 @@ def fetch(address, directory=None):
                 header, _, payload = href.partition(",")
                 raw = unquote_to_bytes(payload)
                 return convert(base64.b64decode(raw, validate=True) if header.lower().endswith(";base64") else raw)
-            target = urljoin(page, quote(href.strip(), safe=":/?&=+%~@!$,;()-._"))
+            target = urljoin(page, quote(href.strip(), safe=":/?#[]&=+%~@!$,;()-._"))
             if target in seen or not allowed(page, target):
                 continue
             seen.add(target)

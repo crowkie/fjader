@@ -102,6 +102,30 @@ class BrowserTests(unittest.TestCase):
         core.sync_entries(remove=True)
         self.assertFalse(list(core.MENU.glob("*.lnk")))
 
+    def test_windows_lock_cleanup(self):
+        from unittest.mock import Mock
+        crt = Mock()
+        with patch.dict("sys.modules", msvcrt=crt), patch.object(core, "WINDOWS", True):
+            with self.assertRaises(RuntimeError):
+                with core.locked():
+                    raise RuntimeError
+            self.assertEqual([call.args[1] for call in crt.locking.call_args_list],
+                             [crt.LK_LOCK, crt.LK_UNLCK])
+            crt.locking.side_effect = OSError
+            with self.assertRaisesRegex(OSError, "Fjäder"):
+                with core.locked():
+                    self.fail("Lock failed")
+
+    def test_windows_icon_padding(self):
+        from PIL import Image
+        from unittest.mock import DEFAULT
+        self.a.icon.parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (128, 64), "red").save(self.a.icon)
+        with patch.multiple(windows, shortcut=DEFAULT, shortcut_identity=DEFAULT, remove_links=DEFAULT):
+            windows.publish(self.a)
+        with Image.open(self.a.icon.with_suffix(".ico")) as image:
+            self.assertEqual(image.getbbox(), (0, 64, 256, 192))
+
     def test_windows_profile_match(self):
         a = self.a
         self.assertTrue(windows.matches_profile(["browser", "--profile", str(a.directory)], a.directory))
