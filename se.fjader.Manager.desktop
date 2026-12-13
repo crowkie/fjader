@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Fjäder
-GenericName=Webbappshanterare
-Comment=Hantera webbappar med Firefox eller LibreWolf
+GenericName=Web App Manager
+GenericName[sv]=Webbappshanterare
+Comment=Manage web apps with Firefox or LibreWolf
+Comment[sv]=Hantera webbappar med Firefox eller LibreWolf
 Exec=/usr/lib/fjader/fjader-app
 Icon=se.fjader.Manager
 Terminal=false

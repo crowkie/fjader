@@ -75,3 +75,22 @@ class PortableTests(unittest.TestCase):
                 self.assertEqual(core.apps()[0].browser, "firefox")
                 window.close()
                 qt.processEvents()
+
+    def test_live_language(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from fjader import portable, language
+        qt = portable.QApplication.instance() or portable.QApplication([])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(language, "_active", None), patch.object(
+                language, "system_locale", return_value="de-DE"), patch.multiple(
+                core, BASE=Path(tmp), APPS=Path(tmp)/"apps"):
+            window = portable.Manager()
+            window.search.setText("Example")
+            for i, heading, save in [(1, "Webbappar", "Spara"), (2, "Web apps", "Save"), (0, "Web apps", "Save")]:
+                window.languages.setCurrentIndex(i)
+                self.assertEqual(window.heading.text(), heading)
+                self.assertEqual(window.search.text(), "Example")
+                editor = portable.Editor(window)
+                self.assertEqual(editor.commit.text(), save)
+                editor.close()
+            window.close()
+            qt.processEvents()

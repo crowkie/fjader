@@ -1,4 +1,6 @@
 """GTK is only loaded by the manager and interactive dialogs."""
+from . import language
+from .language import tr
 import threading
 from pathlib import Path
 import gi
@@ -41,8 +43,8 @@ def toolbar(body, title, start=None, end=None, width=680):
 
 
 def alert(parent, message):
-    dialog = Adw.AlertDialog(heading="Det gick inte", body=str(message))
-    dialog.add_response("ok", "Stäng")
+    dialog = Adw.AlertDialog(heading=tr("Something went wrong"), body=str(message))
+    dialog.add_response("ok", tr("Close"))
     dialog.present(parent)
 
 
@@ -62,70 +64,70 @@ def external(address):
 
 class Editor(Adw.Dialog):
     def __init__(self, owner, app=None):
-        super().__init__(title="Redigera webbapp" if app else "Ny webbapp",
+        super().__init__(title=tr("Edit web app") if app else tr("New web app"),
                          content_width=530, content_height=750)
         self.owner, self.app, self.image = owner, app, None
         self.uid = app.id if app else core.new_id()
         body = padded()
-        self.name = Adw.EntryRow(title="Namn", text=app.name if app else "")
-        self.address = Adw.EntryRow(title="Webbadress", text=app.address if app else "https://")
+        self.name = Adw.EntryRow(title=tr("Name"), text=app.name if app else "")
+        self.address = Adw.EntryRow(title=tr("Web address"), text=app.address if app else "https://")
         self.preview = Gtk.Image(pixel_size=36, icon_name="web-browser-symbolic")
         if app and app.icon.exists():
             self.preview.set_from_file(str(app.icon))
-        row = Adw.ActionRow(title="Ikon")
+        row = Adw.ActionRow(title=tr("Icon"))
         row.add_prefix(self.preview)
-        self.fetch = button("Hämta från webbplatsen", self.download, "folder-download-symbolic")
+        self.fetch = button(tr("Fetch from website"), self.download, "folder-download-symbolic")
         row.add_suffix(self.fetch)
-        row.add_suffix(button("Välj PNG eller SVG", self.choose, "document-open-symbolic"))
-        row.add_suffix(button("Använd standardikon", lambda: self.show_image(b""), "edit-clear-symbolic"))
-        group(body, "Webbplats", self.name, self.address, row,
-              note="Hämta ikonen med pilen eller välj en lokal bild med mappen.")
+        row.add_suffix(button(tr("Choose PNG or SVG"), self.choose, "document-open-symbolic"))
+        row.add_suffix(button(tr("Reset icon"), lambda: self.show_image(b""), "edit-clear-symbolic"))
+        group(body, tr("Website"), self.name, self.address, row,
+              note=tr("Use the arrow to fetch an icon or the folder to choose a local image."))
         self.width_row = Adw.SpinRow.new_with_range(360, 7680, 10)
         self.height_row = Adw.SpinRow.new_with_range(320, 4320, 10)
-        for spin, title, value in [(self.width_row, "Bredd (px)", app.width if app else 1200),
-                                   (self.height_row, "Höjd (px)", app.height if app else 820)]:
+        for spin, title, value in [(self.width_row, tr("Width (px)"), app.width if app else 1200),
+                                   (self.height_row, tr("Height (px)"), app.height if app else 820)]:
             spin.set_title(title)
             spin.set_value(value)
         self.header_switch = Adw.SwitchRow(
-            title="Kompakt namnlist",
-            subtitle="Visa appens ikon och namn. Stäng av för systemets namnlist.",
+            title=tr("Compact title bar"),
+            subtitle=tr("Show the app icon and name. Turn off to use the system title bar."),
             active=app.modern_header if app else True)
-        group(body, "Fönster", self.header_switch, self.width_row, self.height_row)
+        group(body, tr("Window"), self.header_switch, self.width_row, self.height_row)
 
         self.all_apps = core.apps()
         self.browser_ids = browsers.options()
-        self.browser = Adw.ComboRow(title="Webbläsare",
+        self.browser = Adw.ComboRow(title=tr("Browser"),
             model=Gtk.StringList.new([browsers.LABELS[b] for b in self.browser_ids]),
             selected=self.browser_ids.index(app.browser if app else browsers.default()))
-        self.combo = Adw.ComboRow(title="Profil", use_markup=False)
-        self.keep = Adw.SwitchRow(title="Behåll cookies och historik",
-                                  subtitle="Spara även lokal webbplatsdata mellan starter.")
-        self.require_ubo = Adw.SwitchRow(title="Kräv uBlock Origin",
-                                         subtitle="Aktivt tillägg används alltid. Slå på för att blockera start om det saknas.",
+        self.combo = Adw.ComboRow(title=tr("Profile"), use_markup=False)
+        self.keep = Adw.SwitchRow(title=tr("Keep cookies and history"),
+                                  subtitle=tr("Also keep local site data between launches."))
+        self.require_ubo = Adw.SwitchRow(title=tr("Require uBlock Origin"),
+                                         subtitle=tr("The active extension always runs. Enable this to block startup if it is missing."),
                                          active=app.require_ubo if app else False)
         self.info = Adw.ActionRow(title="uBlock Origin", use_markup=False)
         self.combo.connect("notify::selected", self.change_profile)
         self.browser.connect("notify::selected", self.change_browser)
         self.change_browser()
-        group(body, "Webbläsare och profil", self.browser, self.combo, self.keep, self.info, self.require_ubo,
-              note="Varje webbläsare har separata profiler. Delade profiler har gemensamma tillägg och inloggningar. Öppna en app i taget per profil.")
+        group(body, tr("Browser and profile"), self.browser, self.combo, self.keep, self.info, self.require_ubo,
+              note=tr("Each browser has separate profiles. Shared profiles share extensions and logins. Open one app at a time per profile."))
         if app:
-            body.append(button("Ta bort webbapp…", self.confirm, style="destructive-action"))
-        self.commit = button("Spara" if app else "Skapa", self.save, style="suggested-action")
+            body.append(button(tr("Remove web app…"), self.confirm, style="destructive-action"))
+        self.commit = button(tr("Save") if app else tr("Create"), self.save, style="suggested-action")
         self.set_child(toolbar(body, self.get_title(), end=self.commit))
 
     def change_browser(self, *_):
         self.engine = self.browser_ids[self.browser.get_selected()]
         current = self.app.profile if self.app and self.engine == self.app.browser else self.uid
         self.profiles = [current]
-        labels = ["Aktuell profil" if self.app and self.engine == self.app.browser else "Egen profil"]
+        labels = [tr("Current profile") if self.app and self.engine == self.app.browser else tr("Separate profile")]
         for other in self.all_apps:
             if other.browser == self.engine and other.profile not in self.profiles:
                 self.profiles.append(other.profile)
-                labels.append("Dela med " + other.name)
+                labels.append(tr("Share with ") + other.name)
         if self.app:
             self.profiles.append(core.new_id())
-            labels.append("Ny, separat profil")
+            labels.append(tr("New separate profile"))
         self.combo.set_model(Gtk.StringList.new(labels))
         self.combo.set_selected(0)
         self.change_profile()
@@ -138,9 +140,11 @@ class Editor(Adw.Dialog):
         others = [a.name for a in members if a.id != self.uid]
         self.keep.set_sensitive(not others)
         self.keep.set_active(members[0].keep if members else True)
-        status = wolf.ublock(members[0]) if members else "Kontrolleras efter första start"
+        state = wolf.ublock(members[0]) if members else ""
+        status = {"Aktivt": tr("Active"), "Inaktiverat": tr("Disabled in browser"),
+                  "Ej bekräftat": tr("Not confirmed")}.get(state, tr("Checked after first launch"))
         if others:
-            status += " · Delas med " + ", ".join(others)
+            status += tr(" · Shared with ") + ", ".join(others)
         self.info.set_subtitle(status)
 
     def show_image(self, image):
@@ -164,7 +168,7 @@ class Editor(Adw.Dialog):
         filt = Gtk.FileFilter()
         filt.add_mime_type("image/png")
         filt.add_mime_type("image/svg+xml")
-        dialog = Gtk.FileDialog(title="Välj ikon", default_filter=filt)
+        dialog = Gtk.FileDialog(title=tr("Select an icon"), default_filter=filt)
         dialog.open(self.owner, None, selected)
 
     def download(self):
@@ -192,7 +196,7 @@ class Editor(Adw.Dialog):
     def save(self):
         try:
             if not browsers.installed(self.engine):
-                raise ValueError(f"Installera {browsers.LABELS[self.engine]} eller välj en annan webbläsare.")
+                raise ValueError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[self.engine]))
             app = core.App(self.uid, self.name.get_text().strip(), core.site_address(self.address.get_text()),
                            self.profiles[self.combo.get_selected()], int(self.width_row.get_value()),
                            int(self.height_row.get_value()), self.keep.get_active(),
@@ -206,14 +210,14 @@ class Editor(Adw.Dialog):
 
     def confirm(self):
         shared = any(a.directory == self.app.directory and a.id != self.uid for a in self.all_apps)
-        dialog = Adw.AlertDialog(heading="Ta bort " + self.app.name + "?",
-                                 body="Den delade profilen behålls." if shared else
-                                 "Appen försvinner från menyn. Du kan även radera alla data i profilen.")
-        purge = Gtk.CheckButton(label="Radera även profil och inloggningar")
+        dialog = Adw.AlertDialog(heading=tr("Remove ") + self.app.name + "?",
+                                 body=tr("The shared profile will be kept.") if shared else
+                                 tr("The app will disappear from the menu. You can also delete all profile data."))
+        purge = Gtk.CheckButton(label=tr("Also delete the profile and logins"))
         if not shared:
             dialog.set_extra_child(purge)
-        dialog.add_response("cancel", "Avbryt")
-        dialog.add_response("remove", "Ta bort")
+        dialog.add_response("cancel", tr("Cancel"))
+        dialog.add_response("remove", tr("Remove"))
         dialog.set_response_appearance("remove", Adw.ResponseAppearance.DESTRUCTIVE)
         dialog.set_default_response("cancel")
         dialog.set_close_response("cancel")
@@ -233,19 +237,40 @@ class Editor(Adw.Dialog):
 class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
+        self.build()
+        self.connect("notify::is-active", lambda *_: self.refresh() if self.is_active() else None)
+
+    def build(self, query=""):
         self.body = padded()
-        self.search = Gtk.SearchEntry(placeholder_text="Sök på namn eller webbplats")
+        self.search = Gtk.SearchEntry(placeholder_text=tr("Search by name or website"))
+        self.search.set_text(query)
         self.search.connect("search-changed", lambda *_: self.refresh())
         self.body.append(self.search)
         self.section = None
         self.toast = Adw.ToastOverlay()
-        add = button("Ny webbapp", lambda: Editor(self).present(self), "list-add-symbolic", "suggested-action")
+        add = button(tr("New web app"), lambda: Editor(self).present(self), "list-add-symbolic", "suggested-action")
         add.remove_css_class("flat")
-        link = button("Öppna kopierad länk…", lambda: link_dialog(self), "insert-link-symbolic")
-        self.toast.set_child(toolbar(self.body, "Fjäder", link, add))
+        link = button(tr("Open copied link…"), lambda: link_dialog(self), "insert-link-symbolic")
+        tools = Gtk.Box(spacing=6)
+        tools.append(link)
+        self.languages = Gtk.DropDown.new_from_strings(language.labels())
+        self.languages.set_tooltip_text(tr("Language"))
+        self.languages.set_selected(language.OPTIONS.index(language.preference()))
+        self.languages.connect("notify::selected", self.change_language)
+        tools.append(self.languages)
+        self.toast.set_child(toolbar(self.body, "Fjäder", tools, add))
         self.set_content(self.toast)
         self.refresh()
-        self.connect("notify::is-active", lambda *_: self.refresh() if self.is_active() else None)
+
+    def change_language(self, combo, _):
+        index = combo.get_selected()
+        if index >= len(language.OPTIONS) or combo is not self.languages:
+            return
+        try:
+            language.select(language.OPTIONS[index])
+        except OSError as exc:
+            alert(self, exc)
+        self.build(self.search.get_text())
 
     def refresh(self):
         if self.section:
@@ -254,20 +279,20 @@ class Manager(Adw.ApplicationWindow):
         items = [a for a in core.apps() if query in (a.name + " " + a.address).casefold()]
         if not items:
             self.section = Adw.StatusPage(icon_name="web-browser-symbolic",
-                                         title="Inga träffar" if query else "Dina webbappar",
-                                         description="Prova ett annat sökord." if query else
-                                         "Skapa ett eget fönster för en webbplats med Firefox eller LibreWolf.")
+                                         title=tr("No matches") if query else tr("Your web apps"),
+                                         description=tr("Try another search.") if query else
+                                         tr("Create a separate window for a website with Firefox or LibreWolf."))
             if not query:
-                create = button("Skapa webbapp", lambda: Editor(self).present(self), style="suggested-action")
+                create = button(tr("Create web app"), lambda: Editor(self).present(self), style="suggested-action")
                 create.set_halign(Gtk.Align.CENTER)
                 self.section.set_child(create)
             self.body.append(self.section)
             return
-        self.section = group(self.body, "Webbappar", note="Klicka för att starta. Stäng appen innan du hanterar tillägg.")
+        self.section = group(self.body, tr("Web apps"), note=tr("Click to launch. Close the app before managing extensions."))
         for app in items:
             subtitle = browsers.LABELS[app.browser] + " · " + core.urlsplit(app.address).netloc
             if app.require_ubo and wolf.ublock(app) != "Aktivt":
-                subtitle += " · Kontrollera uBlock Origin"
+                subtitle += tr(" · Check uBlock Origin")
             row = Adw.ActionRow(title=app.name, subtitle=subtitle,
                                 use_markup=False, activatable=True, title_lines=1, subtitle_lines=1)
             icon = Gtk.Image(icon_name="web-browser-symbolic", pixel_size=40)
@@ -275,29 +300,29 @@ class Manager(Adw.ApplicationWindow):
                 icon.set_from_file(str(app.icon))
             row.add_prefix(icon)
             row.connect("activated", lambda _, a=app: self.start(a))
-            row.add_suffix(button("Hantera tillägg", lambda a=app: self.start(a, True), "application-x-addon-symbolic"))
-            row.add_suffix(button("Redigera", lambda a=app: Editor(self, a).present(self), "document-edit-symbolic"))
+            row.add_suffix(button(tr("Manage extensions"), lambda a=app: self.start(a, True), "application-x-addon-symbolic"))
+            row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "document-edit-symbolic"))
             self.section.add(row)
 
     def start(self, app, addons=False):
         try:
             _, settings = wolf.launch(app.id, addons)
             if settings and not addons:
-                info = Adw.AlertDialog(heading="Kontrollera uBlock Origin",
-                    body="Installera eller aktivera uBlock Origin från Raymond Hill i profilen. Stäng sedan profilens alla fönster och starta appen igen.")
+                info = Adw.AlertDialog(heading=tr("Check uBlock Origin"),
+                    body=tr("Install or enable uBlock Origin by Raymond Hill. Close all windows for this profile, then open the app again."))
                 info.add_response("ok", "OK")
                 info.present(self)
                 return
-            self.toast.add_toast(Adw.Toast(title="Öppnar tillägg…" if addons else "Startar webbappen…"))
+            self.toast.add_toast(Adw.Toast(title=tr("Opening extensions…") if addons else tr("Starting web app…")))
         except Exception as exc:
             alert(self, exc)
 
 
 def link_dialog(parent, done=None):
     entry = Gtk.Entry(placeholder_text="https://…", input_purpose=Gtk.InputPurpose.URL)
-    dialog = Adw.AlertDialog(heading="Öppna i standardwebbläsaren", extra_child=entry)
-    dialog.add_response("cancel", "Avbryt")
-    dialog.add_response("open", "Öppna")
+    dialog = Adw.AlertDialog(heading=tr("Open in default browser"), extra_child=entry)
+    dialog.add_response("cancel", tr("Cancel"))
+    dialog.add_response("open", tr("Open"))
     dialog.set_response_enabled("open", False)
 
     def check(*_):

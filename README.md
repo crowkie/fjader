@@ -6,19 +6,23 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 
 [Installation](#installation) · [First launch](#first-launch) · [Troubleshooting](#troubleshooting) · [Publish on GitHub](PUBLISHING.md) · [Svenska](README.sv.md)
 
+## Language
+
+Choose **System default**, **Svenska** or **English** at the top of the manager. Changes apply immediately and are stored locally in `language.txt`. System default follows Swedish or English and uses English for other languages. System file pickers and desktop menus follow the operating system. Website and browser languages do not change.
+
 ## Compatibility
 
-| Platform | Interface | Browsers | Status in 1.2.5 |
+| Platform | Interface | Browsers | Status in 1.3.0 |
 | --- | --- | --- | --- |
-| CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
-| Bazzite desktop mode | Qt 6, English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
-| Windows 11 x64 | Qt 6, English | Standard Firefox or LibreWolf desktop installations | Supported · Tested with LibreWolf on Windows 11 |
+| CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish / English | Native Firefox and LibreWolf, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
+| Bazzite desktop mode | Qt 6, Swedish / English | Firefox and LibreWolf Flatpaks or native packages | Experimental. Needs desktop testing |
+| Windows 11 x64 | Qt 6, Swedish / English | Standard Firefox or LibreWolf desktop installations | Supported · Automatic Python setup needs Windows testing |
 
 Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the editor to get separate data. Fjäder never copies your everyday browser profile. Firefox and LibreWolf 162 were used for Linux testing. Older releases, ESR and future versions may differ in shortcut and title bar behavior.
 
 ## Installation
 
-Download the [Fjäder 1.2.5 installation ZIP](https://github.com/crowkie/fjader/releases/download/v1.2.5/Fjader-1.2.5.zip) and extract the whole archive. Open a terminal in the folder containing this README. Choose **one** installation method. Installation does not require you to create a GitHub account. Run per-user installers as your normal user.
+Download the [Fjäder 1.3.0 ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip) and extract the entire folder. On Linux, open a terminal in the folder containing this README. Choose **one** installation method. Installation does not require you to create a GitHub account. Run per-user installers as your normal user.
 
 ### CachyOS and Arch Linux
 
@@ -32,7 +36,7 @@ Download the [Fjäder 1.2.5 installation ZIP](https://github.com/crowkie/fjader/
 
 3. Open **Fjäder** in the application menu or run `fjader`. When upgrading, close existing app windows first. If menu entries need updating, run `fjader --sync`.
 
-The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.2.5-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
+The PKGBUILD builds from files in this checkout. Keep it alongside the source. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.3.0-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
 
 **Alternative per-user GTK installation** for systems with Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg already installed. Run `python3 Installera` or double-click the executable Installera file. This copies Fjäder into your user data directory. Do not mix it with the pacman or Qt installation.
 
@@ -60,11 +64,11 @@ For Gaming Mode, add the app's generated desktop entry to Steam as a non-Steam s
 ### Windows 11
 
 1. Install the standard desktop edition of [Firefox](https://www.firefox.com/) or [LibreWolf](https://librewolf.net/installation/windows/). Microsoft Store, portable and custom browser paths are not tested.
-2. Install 64-bit [Python 3.13](https://www.python.org/downloads/windows/) with the Python launcher. In PowerShell, check that `py -3.13 --version` works.
-3. Extract the project ZIP. Double-click **Install-Windows.cmd**. Installation downloads PySide6 Essentials, Pillow, pywin32 and psutil into an isolated environment under your local app data folder. It does not need administrator rights. You can also run `py -3.13 -X utf8 setup_portable.py` from PowerShell.
+2. No manual Python installation is required. Setup uses 64-bit Python 3.13 if available through the Python launcher. Otherwise, it downloads [uv 0.13.15](https://github.com/astral-sh/uv/releases/tag/0.13.15), verifies its archive with SHA-256 and installs private Python 3.13 under `%LOCALAPPDATA%\fjader\runtime-x64`. Keep that folder while Fjäder is installed.
+3. Extract the project ZIP. Double-click **Install-Windows.cmd**. Installation downloads PySide6 Essentials, Pillow, pywin32 and psutil into an isolated environment under your local app data folder. It does not need administrator rights. With an existing Python installation you can also run `py -3.13 -X utf8 setup_portable.py` from PowerShell.
 4. Search the Start menu for **Fjäder**. Create a web app, then search for its name. Fjäder applies the app icon and a separate taskbar identity at launch. Duplicate shortcut names get numbered suffixes.
 
-The Windows installer is a readable command script. There is no signed Windows executable. Only run code from a source you trust. If setup fails, read the error before closing the terminal and check that Python 3.13, the launcher and Internet access are available.
+The Windows installer is a readable command script. There is no signed Windows executable. Only run code from a source you trust. If setup fails, read the error before closing the terminal and check Internet access. If automatic setup is blocked, install [64-bit Python 3.13](https://www.python.org/downloads/windows/) with its launcher and run `py -3.13 -X utf8 setup_portable.py`.
 
 ## First launch
 

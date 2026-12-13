@@ -1,4 +1,5 @@
 """XDG storage and desktop entries. No display or running service required."""
+from .language import tr
 import configparser
 from . import browsers
 import json
@@ -30,7 +31,7 @@ if WINDOWS:
 
 def identifier(value):
     if not re.fullmatch("[0-9a-f]{32}", value):
-        raise ValueError("Ogiltigt app-id.")
+        raise ValueError(tr("Invalid app ID."))
     return value
 
 
@@ -43,11 +44,11 @@ def site_address(value):
 
 def url(value):
     if any(c.isspace() or ord(c) < 32 or c in "\\\x7f" for c in value):
-        raise ValueError("Adressen innehåller otillåtna tecken.")
+        raise ValueError(tr("The address contains invalid characters."))
     parts = urlsplit(value)
     if (parts.scheme not in ("http", "https") or not parts.hostname
             or parts.username is not None or parts.port == 0):
-        raise ValueError("Ange en fullständig http- eller https-adress utan lösenord.")
+        raise ValueError(tr("Enter a full HTTP or HTTPS address without a password."))
     return value
 
 
@@ -95,14 +96,14 @@ class App:
 
     def __post_init__(self):
         if self.browser not in browsers.LABELS:
-            raise ValueError("Unknown browser")
+            raise ValueError(tr("Unknown browser"))
         identifier(self.id)
         identifier(self.profile)
         url(self.address)
         if not self.name.strip() or not self.name.isprintable() or len(self.name) > 90:
-            raise ValueError("Ange ett namn med 1–90 synliga tecken.")
+            raise ValueError(tr("Enter a name with 1–90 visible characters."))
         if not (360 <= self.width <= 7680 and 320 <= self.height <= 4320):
-            raise ValueError("Ogiltig fönsterstorlek.")
+            raise ValueError(tr("Invalid window size."))
 
     @property
     def key(self):
@@ -129,8 +130,10 @@ class App:
         return f"""[Desktop Entry]
 Type=Application
 Name={name}{" (Fjäder)" if duplicate else ""}
-GenericName=Webbapp i Fjäder
-Comment=Öppna {name} med Fjäder
+GenericName=Fjäder web app
+GenericName[sv]=Webbapp i Fjäder
+Comment=Open {name} with Fjäder
+Comment[sv]=Öppna {name} med Fjäder
 Keywords=Fjäder;Fjader;Firefox;LibreWolf;Webbapp;
 Icon={icon}
 Exec={cmd} --run {self.id}
@@ -140,15 +143,18 @@ Terminal=false
 Actions=Addons;Browser;Link;
 
 [Desktop Action Addons]
-Name=Hantera tillägg
+Name=Manage extensions
+Name[sv]=Hantera tillägg
 Exec={cmd} --addons {self.id}
 
 [Desktop Action Browser]
-Name=Öppna startsidan i standardwebbläsaren
+Name=Open home page in default browser
+Name[sv]=Öppna startsidan i standardwebbläsaren
 Exec={cmd} --browser {self.id}
 
 [Desktop Action Link]
-Name=Öppna kopierad länk…
+Name=Open copied link…
+Name[sv]=Öppna kopierad länk…
 Exec={cmd} --link
 """
 
@@ -247,7 +253,7 @@ def save(app, image=None):
     with locked():
         for other in apps():
             if other.id != app.id and other.directory == app.directory and other.keep != app.keep:
-                raise ValueError("Välj samma datalagring som övriga appar i profilen.")
+                raise ValueError(tr("Use the same storage setting as the other apps in this profile."))
         if image:
             write(app.icon, image)
         elif image == b"":

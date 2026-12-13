@@ -197,6 +197,7 @@ class TestFjader(unittest.TestCase):
             from fjader import ui
         except (ImportError, ValueError) as exc:
             self.skipTest(str(exc))
+        ui.Gtk.init()
         if not ui.Gdk.Display.get_default():
             self.skipTest("Kräver en grafisk session")
         ui.Adw.init()
@@ -204,6 +205,12 @@ class TestFjader(unittest.TestCase):
         app.register(None)
         manager = ui.Manager(app)
         manager.present()
+        from fjader import language
+        self.enterContext(patch.object(language, "_active", None))
+        manager.languages.set_selected(1)
+        self.assertEqual(manager.search.get_placeholder_text(), "Sök på namn eller webbplats")
+        manager.languages.set_selected(2)
+        self.assertEqual(manager.search.get_placeholder_text(), "Search by name or website")
         editor = ui.Editor(manager)
         editor.present(manager)
         editor.name.set_text(self.a.name)

@@ -1,6 +1,20 @@
 # Fjäder · webbappar för Firefox och LibreWolf
 
-Den här guiden gäller GTK-versionen. Se [den engelska guiden](README.md) för Bazzite, Windows och publicering. Välj Firefox eller LibreWolf i redigeraren. Varje webbläsare har separata profiler. uBlock Origin är valfritt.
+## Språk
+
+Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Valet sparas lokalt i `language.txt`. Systemstandard följer svenska eller engelska och väljer engelska för andra språk. Systemets filväljare och menyer kan ha systemets eget språk. Valet påverkar inte webbläsaren eller webbplatserna.
+
+## Windows 11 x64
+
+1. Stäng Fjäder och webbapparna. Installera Firefox eller LibreWolf om du saknar en webbläsare.
+2. Ladda ner [Fjäder 1.3.0](https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
+3. Öppna Fjäder från Start. För avinstallation, stäng apparna och kör **Uninstall-Windows.cmd**. Profiler och inställningar finns kvar.
+
+Om automatisk installation blockeras fungerar den tidigare metoden med Python 3.13 och `py -3.13 -X utf8 setup_portable.py` i PowerShell.
+
+## Linux
+
+Den här delen gäller GTK-versionen. Se [den engelska guiden](README.md) för Bazzite, Windows och publicering. Välj Firefox eller LibreWolf i redigeraren. Varje webbläsare har separata profiler. uBlock Origin är valfritt.
 Webbappsprofilerna stänger av Resist Fingerprinting för att tillåta mörkt tema. Detta minskar skyddet mot fingeravtryck. AniList får en egen mörk stil. Din vanliga webbläsarprofil påverkas inte.
 
 
@@ -21,7 +35,7 @@ Beroenden är python, python-gobject, gtk4, libadwaita 1.5 eller senare, python-
 Kör i katalogen med det färdigbyggda lokala paketet.
 
 ```sh
-sudo pacman -U ./fjader-1.2.5-1-any.pkg.tar.zst
+sudo pacman -U ./fjader-1.3.0-1-any.pkg.tar.zst
 ```
 
 Paketet är osignerat. För att istället bygga från den uppackade källkoden behöver du base-devel. Kör följande i mappen med PKGBUILD som vanlig användare. Alla källfiler ska ligga kvar bredvid PKGBUILD.

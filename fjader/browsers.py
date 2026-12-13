@@ -1,4 +1,5 @@
 """Browser selection is explicit. Never fall back to another profile or engine."""
+from .language import tr
 import os
 from pathlib import Path
 import shutil
@@ -67,6 +68,6 @@ def prefix(app):
     if os.name == "nt":
         path = native(browser)
         if not path:
-            raise FileNotFoundError(f"Install the desktop version of {LABELS[browser]} first.")
+            raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(browser=LABELS[browser]))
         return [path]
     return [browser]

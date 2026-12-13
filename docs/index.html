@@ -16,10 +16,10 @@
 <main>
   <section class="hero">
     <div>
-      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.2.5</p>
+      <p class="eyebrow"><span></span> Open source &nbsp; / &nbsp; v1.3.0</p>
       <h1>Your sites.<br><em>As apps.</em></h1>
       <p class="intro">Turn a site into a desktop app with Firefox or LibreWolf. Give it a name, an icon and a profile of its own.</p>
-      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/download/v1.2.5/Fjader-1.2.5.zip">Download ZIP ↓</a></div>
+      <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip">Download ZIP ↓</a></div>
     </div>
     <div class="art" role="img" aria-label="Illustration of a web app with its own compact window header, icon and no tab strip">
       <div class="window">
@@ -52,18 +52,18 @@
     <article><b>03</b><h2>Real extensions</h2><p>Use the full uBlock Origin extension. You can choose to require it for individual apps.</p></article>
   </section>
   <section id="install">
-    <p class="eyebrow">Install · v1.2.5</p>
+    <p class="eyebrow">Install · v1.3.0</p>
     <h2>Choose your desktop</h2>
     <p id="source">One download includes all three installers. Extract the entire ZIP, open the Fjäder folder and follow the steps for your system. You’ll need internet access for dependencies.</p>
-    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.2.5/Fjader-1.2.5.zip">Download ZIP ↓</a><a href="https://github.com/crowkie/fjader/releases/tag/v1.2.5">Release notes ↗</a></div>
+    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.0/Fjader-1.3.0.zip">Download ZIP ↓</a><a href="https://github.com/crowkie/fjader/releases/tag/v1.3.0">Release notes ↗</a></div>
     <details open id="windows"><summary>Windows 11 <small>64-bit</small></summary>
       <ol>
         <li>Install the desktop edition of <a href="https://librewolf.net/installation/windows/">LibreWolf</a> or <a href="https://www.firefox.com/">Firefox</a>. If you already have one, keep it.</li>
-        <li>Install <a href="https://www.python.org/downloads/windows/">Python 3.13 for Windows (64-bit)</a> with the Python launcher. If needed, check it in PowerShell with <code>py -3.13 --version</code>.</li>
+        <li>Setup uses an existing 64-bit Python 3.13 installation if available through the Python launcher. Otherwise, it downloads and verifies uv, then installs a private copy of Python.</li>
         <li>Right-click the ZIP, choose <strong>Extract All</strong> and open the extracted folder. Double-click <strong>Install-Windows.cmd</strong> as your normal user. Keep the window open until setup finishes.</li>
         <li>Search for <strong>Fjäder</strong> in Start. Follow the first launch guide below, then right-click your new app in Start to pin it to the taskbar.</li>
       </ol>
-      <p>Setup downloads Qt, Pillow, pywin32 and psutil into a private Python environment under <code>%LOCALAPPDATA%&#92;fjader</code>. If setup fails, check the last error and your Python version.</p>
+      <p>Setup downloads Qt, Pillow, pywin32 and psutil into a private Python environment under <code>%LOCALAPPDATA%&#92;fjader</code>. If automatic setup is blocked, install <a href="https://www.python.org/downloads/windows/">64-bit Python 3.13</a> with the launcher and run <code>py -3.13 -X utf8 setup_portable.py</code> in PowerShell from the extracted folder.</p>
       <p>To uninstall, close Fjäder and its web apps and run <strong>Uninstall-Windows.cmd</strong>.</p>
     </details>
     <details id="arch"><summary>Arch Linux &amp; CachyOS <small>GTK 4</small></summary>
@@ -71,7 +71,7 @@
       <p>Open a terminal in the extracted folder containing <strong>PKGBUILD</strong>. Install the build tools, then build as your regular user. Confirm the dependency and installation prompts.</p>
       <pre><code>sudo pacman -S --needed base-devel
 makepkg -si</code></pre>
-      <p>Launch <strong>Fjäder</strong> from the application menu or run <code>fjader</code>. The GTK interface uses Swedish labels. Run <code>fjader --sync</code> to refresh shortcuts.</p>
+      <p>Launch <strong>Fjäder</strong> from the application menu or run <code>fjader</code>. Run <code>fjader --sync</code> to refresh shortcuts.</p>
       <p>To uninstall the pacman package, close all app windows and run</p>
       <pre><code>fjader --remove-shortcuts
 sudo pacman -R fjader</code></pre>
@@ -86,7 +86,9 @@ sudo pacman -R fjader</code></pre>
       </ol>
       <p>To uninstall, close all apps and run <code>sh install-bazzite.sh --remove</code> from the extracted folder.</p>
     </details>
-    <h3 id="first">Create your first web app</h3>
+    <h3 id="first">Choose your language</h3>
+    <p>At the top of Fjäder, choose <strong>System default</strong>, <strong>Svenska</strong> or <strong>English</strong>. The manager follows Swedish and English system settings and uses English for other languages. Your choice is saved locally and does not change website languages.</p>
+    <h3>Create your first web app</h3>
     <p>Click <strong>+</strong>, enter a name and a full HTTPS address, then fetch an icon or choose a PNG or SVG. Choose your browser, keep the separate profile for independent sign-ins, and save. Click the app to launch it.</p>
     <p class="after">New profiles keep cookies and history by default. Fjäder turns off Resist Fingerprinting in managed profiles to allow dark site colors. Active uBlock Origin runs automatically. Enable the requirement only if you want to block startup when its status is unconfirmed.</p>
     <h3>Updating Fjäder</h3>
