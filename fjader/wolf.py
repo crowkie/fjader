@@ -1,6 +1,7 @@
 """Firefox and LibreWolf profile preparation and startup."""
 from .language import tr
 import base64
+from enum import Enum
 import json
 import os
 import shutil
@@ -38,7 +39,7 @@ def remove(app, purge):
         if core.load(app.id) != app:
             raise ValueError(tr("The app has changed. Open it again."))
         if purge:
-            if any(a.directory == app.directory and a.id != app.id for a in core.apps()):
+            if any(a.directory == app.directory and a.id != app.id for a in core.apps(strict=True)):
                 raise ValueError(tr("Other apps use this profile."))
             available(app.directory)
             if app.directory.exists():
@@ -53,25 +54,32 @@ def remove(app, purge):
     core.refresh_menu()
 
 
-def ublock(app):
+class ExtensionState(str, Enum):
+    # Keep legacy string values for callers of ublock().
+    ACTIVE = "Aktivt"
+    DISABLED = "Inaktiverat"
+    UNKNOWN = "Ej bekräftat"
+
+
+def ublock(app) -> ExtensionState:
     try:
         data = json.loads((app.directory / "extensions.json").read_text(encoding="utf-8"))
         for addon in data["addons"]:
             if isinstance(addon, dict) and addon.get("id") == "uBlock0@raymondhill.net":
                 if addon.get("active") is True and not any(
                         addon.get(flag) for flag in ("userDisabled", "appDisabled", "softDisabled")):
-                    return "Aktivt"
-                return "Inaktiverat"
+                    return ExtensionState.ACTIVE
+                return ExtensionState.DISABLED
     except (OSError, ValueError, KeyError, TypeError):
         pass
-    return "Ej bekräftat"
+    return ExtensionState.UNKNOWN
 
 
 def extension_info(app):
     state = ublock(app)
-    if state == "Aktivt":
+    if state == ExtensionState.ACTIVE:
         return tr("On automatically in this profile"), False
-    if state == "Inaktiverat":
+    if state == ExtensionState.DISABLED:
         return tr("Disabled in this profile. Enable it in Manage extensions."), False
     if app.browser.startswith("firefox"):
         return tr("Not confirmed in this Firefox profile. Installation is optional."), True
@@ -237,10 +245,10 @@ def command(app, addons=False, install_ubo=False):
 def launch(uid, addons=False, measure=None, *, diagnostic_blank=False, install_ubo=False):
     with core.locked():
         app = core.load(uid)
-        status = ublock(app) if app.require_ubo and not addons else "Aktivt"
+        status = ublock(app) if app.require_ubo and not addons else ExtensionState.ACTIVE
         # Only a deliberate click in the extension dialog may open Mozilla Add-ons.
-        install = install_ubo and app.browser.startswith("firefox") and ublock(app) == "Ej bekräftat"
-        addons = addons or install_ubo or status != "Aktivt"
+        install = install_ubo and app.browser.startswith("firefox") and ublock(app) == ExtensionState.UNKNOWN
+        addons = addons or install_ubo or status != ExtensionState.ACTIVE
         if app.browser in browsers.FLATPAKS and not browsers.installed(app.browser):
             raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
         prepare(app, addons)

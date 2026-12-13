@@ -64,6 +64,8 @@ Paketet är osignerat. För att istället bygga från den uppackade källkoden b
 makepkg -si
 ```
 
+En separat [byggbeskrivning för Arch](PUBLISHING.md#standalone-arch-recipe) använder ett versionslåst källarkiv med SHA-256.
+
 Öppna Fjäder via programmenyn eller kör `fjader`. Om du flyttar mellan installationstyper, avinstallera den gamla först och kör `fjader --sync` efter pacman-installationen för att återskapa befintliga genvägar.
 
 ## Skapa och starta en app
