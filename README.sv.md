@@ -5,7 +5,7 @@
 ## Kom igång
 
 1. Installera Firefox eller LibreWolf.
-2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
+2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
 3. Öppna **Fjäder**, klicka på **+**, ange namn och webbadress och välj **Spara**.
 
 **Bazzite är en instabil testversion.** De första testerna visade problem med tillförlitligheten. Vi rekommenderar den ännu inte för dagligt bruk. Se [testguiden](README.md#bazzite).
@@ -18,12 +18,12 @@ Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Va
 
 ## Windows 11 x64
 
-Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-Setup-x64.exe) som vanlig användare. Python och Qt ingår. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.3.2).
+Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-Setup-x64.exe) som vanlig användare. Python och Qt ingår. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.3.3).
 
 ### Alternativ installation med ZIP
 
 1. Stäng Fjäder och webbapparna. Installera Firefox eller LibreWolf om du saknar en webbläsare.
-2. Ladda ner [Fjäder 1.3.2](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
+2. Ladda ner [Fjäder 1.3.3](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
 3. Öppna Fjäder från Start. För avinstallation, stäng apparna och kör **Uninstall-Windows.cmd**. Profiler och inställningar finns kvar.
 
 Om automatisk installation blockeras fungerar den tidigare metoden med Python 3.13 och `py -3.13 -X utf8 setup_portable.py` i PowerShell.
@@ -42,7 +42,7 @@ Använd **ett** av följande alternativ. Installera Firefox eller LibreWolf som 
 
 ### CachyOS KDE x86-64
 
-Ladda ner [det körbara programmet](https://github.com/crowkie/fjader/releases/download/v1.3.2/Fjader-1.3.2-CachyOS-x86_64), tillåt körning och dubbelklicka i Dolphin. Installationen använder Qt 6, Qt SVG, Konsole, sudo och pacman. Du kan också ladda ner [pacman-paketet](https://github.com/crowkie/fjader/releases/download/v1.3.2/fjader-1.3.2-1-any.pkg.tar.zst) separat.
+Ladda ner [det körbara programmet](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-CachyOS-x86_64), tillåt körning och dubbelklicka i Dolphin. Installationen använder Qt 6, Qt SVG, Konsole, sudo och pacman. Du kan också ladda ner [pacman-paketet](https://github.com/crowkie/fjader/releases/download/v1.3.3/fjader-1.3.3-1-any.pkg.tar.zst) separat.
 
 ### Alternativ installation per användare
 
@@ -55,7 +55,7 @@ Beroenden är python, python-gobject, gtk4, libadwaita 1.5 eller senare, python-
 Kör i katalogen med det färdigbyggda lokala paketet.
 
 ```sh
-sudo pacman -U ./fjader-1.3.2-1-any.pkg.tar.zst
+sudo pacman -U ./fjader-1.3.3-1-any.pkg.tar.zst
 ```
 
 Paketet är osignerat. För att istället bygga från den uppackade källkoden behöver du base-devel. Kör följande i mappen med PKGBUILD som vanlig användare. Alla källfiler ska ligga kvar bredvid PKGBUILD.
