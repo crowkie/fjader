@@ -314,6 +314,8 @@ class TestFjader(unittest.TestCase):
         manager.refresh()
         self.assertIsNot(manager.section, section)
         self.assertEqual(manager.shown, {core.apps()[0].id})
+        # Drawing options for the manager must not reach the browsers it starts.
+        self.assertNotIn("full-redraw", os.environ.get("GSK_DEBUG", ""))
         # A page that fits has nothing to scroll and leaves the wheel alone.
         page = ui.Scroller(child=ui.Gtk.Label(label="Fjäder"))
         self.assertFalse(page.glide(1))

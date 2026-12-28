@@ -1,6 +1,7 @@
 """GTK is only loaded by the manager and interactive dialogs."""
 from . import language
 from .language import tr
+import os
 import threading
 from pathlib import Path
 import gi
@@ -44,6 +45,25 @@ def load_motion():
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
         Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+
+
+def draw_whole_frames(window):
+    """Stop moving text from leaving a trail.
+
+    GTK repaints only what it thinks has changed, but hinted letters can reach
+    one pixel outside their measured area. It reads this option when the first
+    window gets its renderer. Restore the environment right after, to keep the
+    option away from the browsers that Fjäder starts.
+    """
+    before = os.environ.get("GSK_DEBUG")
+    os.environ["GSK_DEBUG"] = f"{before},full-redraw" if before else "full-redraw"
+    try:
+        window.realize()
+    finally:
+        if before is None:
+            del os.environ["GSK_DEBUG"]
+        else:
+            os.environ["GSK_DEBUG"] = before
 
 
 class Scroller(Gtk.ScrolledWindow):
@@ -334,6 +354,7 @@ class Manager(Adw.ApplicationWindow):
         self.add_controller(shortcuts)
         self.build()
         self.connect("notify::is-active", lambda *_: self.refresh() if self.is_active() else None)
+        draw_whole_frames(self)
 
     def build(self, query=""):
         self.body = padded()
