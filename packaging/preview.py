@@ -65,8 +65,9 @@ def steps(app):
     shot("6-maximized")
     window.unmaximize()
     yield 700
+    shot("6-list")
     window.start(new)
-    yield 15000
+    yield 12000
     shot("7-launched")
     log("dialog after launch", type(window.get_visible_dialog()).__name__)
 
@@ -89,7 +90,9 @@ def drive(app, running):
 if __name__ == "__main__":
     os.umask(0o077)
     language.select("sv")
-    for name, address in (("GitHub", "https://github.com/"), ("Wikipedia", "https://sv.wikipedia.org/"),
+    from win32com.client import Dispatch
+    Dispatch("Shell.Application").MinimizeAll()
+    for name, address in () if core.apps() else (("GitHub", "https://github.com/"), ("Wikipedia", "https://sv.wikipedia.org/"),
                           ("OpenStreetMap", "https://www.openstreetmap.org/")):
         item = core.App(core.new_id(), name, address, core.new_id(), browser=browsers.default())
         try:

@@ -17,6 +17,21 @@ def identify_manager():
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ctypes.c_wchar_p(APP_ID))
 
 
+def mark_manager():
+    """GTK leaves its windows with the icon of the program that runs them."""
+    import win32api
+    import win32con
+    import win32gui
+
+    def mark(hwnd, _):
+        for kind, size in ((0, 16), (1, 32)):
+            handle = win32gui.LoadImage(0, str(MANAGER_ICON), win32con.IMAGE_ICON, size, size,
+                                        win32con.LR_LOADFROMFILE)
+            win32gui.SendMessage(hwnd, win32con.WM_SETICON, kind, handle)
+        return True
+    win32gui.EnumThreadWindows(win32api.GetCurrentThreadId(), mark, 0)
+
+
 def shortcut_identity(path, identity):
     from win32com.propsys import propsys, pscon
     import pythoncom
