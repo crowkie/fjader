@@ -7,7 +7,7 @@ from pathlib import Path
 import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
-from gi.repository import Adw, Gtk, GLib, Gdk, Gio
+from gi.repository import Adw, Gtk, GLib, Gdk, Gio, Graphene, Gsk
 from . import core, icons, wolf, browsers, extensions, transfer, updates
 
 
@@ -396,6 +396,120 @@ class Extensions(Adw.Dialog):
             self.owner.start(self.app, True, install_ubo=install)
 
 
+class Stage(Gtk.Widget):
+    """Places a page where a dialog would be, at any point of its animation."""
+    def __init__(self, page):
+        super().__init__(overflow=Gtk.Overflow.HIDDEN, can_target=False, can_focus=False)
+        # The same style names as a real dialog, so it is drawn the same way.
+        sheet = Adw.Bin(css_name="sheet", css_classes=["background"], child=page, overflow=Gtk.Overflow.HIDDEN)
+        self.dialog = Adw.Bin(css_name="dialog", css_classes=["motion", "floating"],
+                              child=Adw.Bin(css_name="floating-sheet", child=sheet))
+        self.dialog.set_parent(self)
+        self.scale = 1
+
+    def do_measure(self, orientation, size):
+        self.dialog.measure(orientation, -1)
+        return 0, 0, -1, -1
+
+    def do_size_allocate(self, width, height, _):
+        w, h = min(530, width), max(200, height - 40)
+        place = Graphene.Point().init((width - w*self.scale) / 2, (height - h*self.scale) / 2)
+        self.dialog.allocate(w, h, -1, Gsk.Transform.new().translate(place).scale(self.scale, self.scale))
+
+    def do_dispose(self):
+        if self.dialog:
+            self.dialog.unparent()
+            self.dialog = None
+
+
+class Echo(Gtk.Widget):
+    """Draws a copy of the main page, scrolled to any position."""
+    def __init__(self, page):
+        super().__init__(overflow=Gtk.Overflow.HIDDEN, can_target=False)
+        self.page, self.scrolled = page, 0
+
+    def do_snapshot(self, snapshot):
+        body = self.page.get_child()
+        body = body.get_child() if isinstance(body, Gtk.Viewport) else body
+        found, place = body.compute_point(self, Graphene.Point().init(0, 0))
+        if found:
+            snapshot.translate(Graphene.Point().init(place.x, place.y - self.scrolled))
+            Gtk.WidgetPaintable(widget=body).snapshot(snapshot, body.get_width(), body.get_height())
+
+
+class Rehearsal:
+    """Draw the dialogs once beneath the page, so their first use is smooth.
+
+    The graphics driver prepares a small program for every new kind of drawing.
+    That can take a third of a second in the middle of an animation. Drivers
+    remember the result, but start over after an update. Only what the window
+    itself draws counts, so the page gets a nearly solid background and covers
+    the dialogs. Wait whenever the mouse or keyboard is used.
+    """
+    STEPS = ((.83, .4, 0), (.95, .9, 0), (.99, 1, 0), (1, 1, 0), (1, 1, 30.4))
+
+    def __init__(self, owner):
+        self.owner, self.stack, self.touched = owner, owner.stack, 0
+        self.pages, self.steps, self.stage = [Editor, Extensions], [], None
+        self.scrolls = [3, 12, 45, 110]
+        self.input = Gtk.EventControllerLegacy(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        self.input.connect("event", self.touch)
+        owner.add_controller(self.input)
+        self.timer = GLib.timeout_add(80, self.step)
+
+    def touch(self, *_):
+        self.touched = GLib.get_monotonic_time()
+        return False
+
+    def step(self):
+        if GLib.get_monotonic_time() - self.touched < 400_000:
+            return True
+        # A real dialog does the same work, and a new language replaces the page.
+        if (self.owner.get_visible_dialog() or self.stack is not self.owner.stack
+                or not self.owner.get_mapped()):
+            return self.finish()
+        if self.scrolls:
+            if not isinstance(self.stage, Echo):
+                self.stage = Echo(self.owner.page)
+                self.stack.set_child(self.stage)
+                self.owner.cover.add_css_class("rehearsing")
+            self.stage.scrolled = self.scrolls.pop(0)
+            self.stage.queue_draw()
+            return True
+        if not self.steps:
+            if not self.pages:
+                return self.finish()
+            dialog = self.pages.pop(0)(self.owner, next(iter(core.apps()), None) or core.App(
+                core.new_id(), "Fjäder", "https://example.org/", core.new_id()))
+            page = dialog.get_child()
+            dialog.set_child(None)
+            self.scroller = page.get_content()
+            self.stage = Stage(page)
+            self.stack.set_child(self.stage)
+            self.steps = list(self.STEPS)
+        self.stage.scale, opacity, scrolled = self.steps.pop(0)
+        self.stage.dialog.set_opacity(opacity)
+        self.scroller.get_vadjustment().set_value(scrolled)
+        self.stage.queue_allocate()
+        return True
+
+    def finish(self):
+        self.stack.set_child(None)
+        self.owner.cover.remove_css_class("rehearsing")
+        self.owner.remove_controller(self.input)
+        self.stage = self.scroller = None
+        self.timer = 0
+        return False
+
+
+def rehearse(owner):
+    renderer = owner.get_renderer()
+    if (Gtk.Settings.get_default().get_property("gtk-enable-animations") and owner.get_mapped()
+            and renderer and "Cairo" not in type(renderer).__name__):
+        owner.rehearsal = Rehearsal(owner)
+    return False
+
+
 class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
@@ -431,6 +545,7 @@ class Manager(Adw.ApplicationWindow):
         tools.append(link)
         self.languages = Gtk.DropDown.new_from_strings(language.labels())
         self.languages.set_tooltip_text(tr("Language"))
+        self.languages.set_valign(Gtk.Align.CENTER)
         self.languages.set_selected(language.OPTIONS.index(language.preference()))
         self.languages.connect("notify::selected", self.change_language)
         tools.append(self.languages)
@@ -445,10 +560,19 @@ class Manager(Adw.ApplicationWindow):
         end = Gtk.Box(spacing=6)
         end.append(add)
         self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, tooltip_text=tr("More"),
-                                   css_classes=["glyph"])
+                                   css_classes=["glyph"], valign=Gtk.Align.CENTER)
         end.append(self.menu)
-        self.toast.set_child(toolbar(self.body, "Fjäder", tools, end))
-        self.set_content(self.toast)
+        view = toolbar(self.body, "Fjäder", tools, end)
+        view.add_css_class("main")
+        self.page = view.get_content()
+        self.toast.set_child(view)
+        # The rehearsal is drawn beneath the page.
+        self.stack = Gtk.Overlay()
+        self.cover = Adw.Bin(css_classes=["cover"], can_target=False)
+        self.stack.add_overlay(self.cover)
+        self.stack.add_overlay(self.toast)
+        self.stack.set_measure_overlay(self.toast, True)
+        self.set_content(self.stack)
         self.refresh()
 
     def change_language(self, combo, _):
@@ -460,6 +584,18 @@ class Manager(Adw.ApplicationWindow):
         except OSError as exc:
             alert(self, exc)
         self.build(self.search.get_text())
+
+    def settle(self, section):
+        waiting = [section]
+        while waiting:
+            widget = waiting.pop()
+            for name in ("enter", *(f"enter-{i}" for i in range(8))):
+                widget.remove_css_class(name)
+            child = widget.get_first_child()
+            while child:
+                waiting.append(child)
+                child = child.get_next_sibling()
+        return False
 
     def refresh(self):
         query = self.search.get_text().casefold()
@@ -486,6 +622,7 @@ class Manager(Adw.ApplicationWindow):
                 self.section.add_css_class("enter")
             self.shown = {None}
             self.body.append(self.section)
+            GLib.timeout_add(900, self.settle, self.section)
             return
         self.section = group(self.body, tr("Web apps"), note=tr("Click to launch. Close the app before managing extensions."))
         # Only animate rows that were not on screen before.
@@ -514,6 +651,8 @@ class Manager(Adw.ApplicationWindow):
                                   "fjader-protected-symbolic" if active else "fjader-extension-symbolic"))
             row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "fjader-edit-symbolic"))
             self.section.add(row)
+        # GTK replays a finished animation when the window is rearranged.
+        GLib.timeout_add(900, self.settle, self.section)
 
     def pick(self, save, done):
         """Choose a backup file. Errors and results are shown in this window."""
@@ -635,6 +774,8 @@ def run(message=None, link=False):
         load_motion()
         window = Manager(application)
         window.present()
+        # The list has settled by then.
+        GLib.timeout_add(1100, rehearse, window)
         if message:
             alert(window, message)
         elif link:
