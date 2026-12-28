@@ -1,8 +1,10 @@
 Fjäder (MIT, see LICENSE) https://github.com/crowkie/fjader
-Python 3.13.17 (see LICENSE.txt) https://www.python.org/downloads/release/python-31317/
-Qt 6.12.1, PySide6 Essentials and Shiboken 6.12.1 (LGPL v3)
-Source code for the dynamically loaded libraries, which may be replaced:
-https://download.qt.io/archive/qt/6.12/6.12.1/single/
-https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.1-src/
+Python 3.15.3 (see LICENSE.txt) https://www.python.org/downloads/release/python-3153/
+GTK 4, libadwaita, GLib, Pango, cairo, librsvg, gdk-pixbuf, PyGObject, pycairo and the
+libraries they need. Most use the LGPL. Every license is in share/doc.
+They are loaded dynamically and may be replaced. Built by gvsbuild 2026.12.0, which
+lists the exact source archives:
+https://github.com/wingtk/gvsbuild/tree/2026.12.0
 See LGPL-3, GPL-3 and individual .dist-info folders for licenses,
 including Pillow 13.0.0, pywin32 312 and psutil 7.2.2.
+Microsoft Visual C++ runtime, redistributed under the Visual Studio license terms.

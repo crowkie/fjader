@@ -30,6 +30,13 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 Section
+  ; Versions up to 1.5.1 used Qt and an older Python in the same folder.
+  RMDir /r "$INSTDIR\PySide6"
+  RMDir /r "$INSTDIR\shiboken6"
+  RMDir /r "$INSTDIR\PIL"
+  Delete "$INSTDIR\python313.dll"
+  Delete "$INSTDIR\python313.zip"
+  Delete "$INSTDIR\python313._pth"
   SetOutPath "$INSTDIR"
   File /r "runtime\*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
