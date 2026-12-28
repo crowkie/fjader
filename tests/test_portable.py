@@ -115,6 +115,41 @@ class PortableTests(unittest.TestCase):
                     widget.close()
         qt.processEvents()
 
+    def test_smooth_wheel(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from fjader import motion, portable
+        from PySide6.QtCore import QPoint, QPointF, Qt
+        from PySide6.QtGui import QWheelEvent
+        from PySide6.QtTest import QTest
+        qt = portable.QApplication.instance() or portable.QApplication([])
+        area = portable.QScrollArea()
+        body = portable.QWidget()
+        body.setFixedSize(200, 2000)
+        area.setWidget(body)
+        area.resize(220, 300)
+        motion.Glide(area)
+        area.show()
+        bar = area.verticalScrollBar()
+
+        def turn(steps):
+            point = QPointF(50, 50)
+            qt.sendEvent(area.viewport(), QWheelEvent(
+                point, area.viewport().mapToGlobal(point), QPoint(), QPoint(0, -120 * steps),
+                Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+        with patch.object(motion, "enabled", return_value=True):
+            turn(1)
+            self.assertLess(bar.value(), 90)
+            turn(1)
+            QTest.qWait(400)
+            self.assertEqual(bar.value(), 180)
+            turn(100)
+            QTest.qWait(400)
+            self.assertEqual(bar.value(), bar.maximum())
+        with patch.object(motion, "enabled", return_value=False):
+            turn(-1)
+            self.assertLess(bar.value(), bar.maximum())
+        area.close()
+
     def test_live_language(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from fjader import portable, language

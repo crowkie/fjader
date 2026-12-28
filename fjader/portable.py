@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QMenu, QMessageBox, QSpinBox, QVBoxLayout, QWidget,
 )
 from .design import Selector, dark_theme, card, icon, label, row, style, tool
-from .motion import Button, Switch, enter
+from .motion import Button, Glide, Switch, enter
 from . import browsers, core, icons, transfer, updates, wolf
 
 
@@ -65,6 +65,7 @@ class Editor(QDialog):
         body = QWidget()
         body.setObjectName("body")
         scroll.setWidget(body)
+        Glide(scroll)
         layout.addWidget(scroll)
         stack = QVBoxLayout(body)
         stack.setContentsMargins(14, 4, 14, 14)
@@ -337,6 +338,8 @@ class Manager(QWidget):
         self.hint = label("", "muted")
         layout.addWidget(self.hint)
         self.rows = AppList()
+        self.rows.setVerticalScrollMode(AppList.ScrollMode.ScrollPerPixel)
+        Glide(self.rows)
         self.rows.setSelectionMode(QListWidget.NoSelection)
         self.rows.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         layout.addWidget(self.rows)
