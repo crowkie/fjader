@@ -103,3 +103,7 @@
     }
   }
 }
+
+/* Hide "Waiting for…" and similar loading messages in the corner. The address
+   of a link under the pointer uses another type and still shows. */
+#statuspanel[type="status"] { display: none !important; }
