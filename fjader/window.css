@@ -11,11 +11,10 @@
 :root[customtitlebar]:not([customizing], [inFullscreen]) #TabsToolbar {
   display: flex !important;
   align-items: center !important;
-  min-height: 40px !important;
+  min-height: 46px !important;
   padding: 0 6px !important;
   color: CanvasText !important;
-  background: color-mix(in srgb, Canvas 96%, AccentColor) !important;
-  box-shadow: inset 0 -1px color-mix(in srgb, currentColor 13%, transparent);
+  background: var(--fjader-bar) !important;
   -moz-window-dragging: drag !important;
 }
 
@@ -40,16 +39,17 @@
 
 :root[customtitlebar]:not([customizing]) #TabsToolbar > .toolbar-items::before {
   content: "";
-  flex: 0 0 22px;
-  height: 22px;
-  border-radius: 6px;
+  flex: 0 0 28px;
+  align-self: center;
+  height: 28px;
+  border-radius: 10px;
   background: var(--fjader-tile) var(--fjader-icon) center / var(--fjader-size) no-repeat;
 }
 
 :root[customtitlebar]:not([customizing]) #TabsToolbar > .toolbar-items::after {
   content: var(--fjader-name);
-  font: 600 13px/1.35 system-ui, sans-serif;
-  letter-spacing: .01em;
+  align-self: center;
+  font: 650 14px/1.35 system-ui, sans-serif;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;

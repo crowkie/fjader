@@ -7,7 +7,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from . import core, browsers
+from . import core, browsers, extensions
 
 
 def available(directory):
@@ -138,7 +138,8 @@ def configure_shortcuts(directory, shortcuts=WINDOW_SHORTCUTS):
 
 def stylesheet(app):
     # Zen keeps its tabs and address bar in other containers than Firefox.
-    return core.ROOT / ("zen.css" if browsers.family(app.browser) == "zen" else "window.css")
+    layout = "zen.css" if browsers.family(app.browser) == "zen" else "window.css"
+    return "".join((core.ROOT / name).read_text(encoding="utf-8") for name in (layout, "bar.css"))
 
 
 def window_styles(app):
@@ -163,7 +164,7 @@ def window_styles(app):
             pass  # A damaged icon should not prevent the app from opening.
     variables = (f":root {{ --fjader-name: {name}; --fjader-icon: {icon}; "
                  f"--fjader-tile: {tile}; --fjader-size: {size}; }}\n")
-    return variables + stylesheet(app).read_text(encoding="utf-8")
+    return variables + stylesheet(app)
 
 
 # AniList has its own theme switch, independent of prefers-color-scheme.
@@ -230,7 +231,7 @@ def update_chrome(app):
     path = app.directory / "chrome/userChrome.css"
     icon = app.icon.read_bytes() if app.icon.is_file() else b""
     prefix = sha256(b"v1" + json.dumps(app.name).encode() + b"\0" +
-                    stylesheet(app).read_bytes() + b"\0" + icon)
+                    stylesheet(app).encode() + b"\0" + icon)
     def tagged(css):
         digest = prefix.copy()
         digest.update(css)
@@ -285,10 +286,12 @@ def prepare(app, addons=False):
     }
     if zen:
         prefs.update(ZEN_PREFS)
+    prefs.update(extensions.startup_prefs(directory))
     content = "".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in prefs.items())
     prefs_path = directory / "user.js"
     if not prefs_path.is_file() or prefs_path.read_bytes() != content.encode():
         core.write(prefs_path, content)
+    (directory / extensions.MARKER).unlink(missing_ok=True)
     update_chrome(app)
     content_style(directory, app.address)
 

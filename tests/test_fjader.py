@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -269,6 +270,7 @@ class TestFjader(unittest.TestCase):
         subprocess.run(["./Installera", "--no-launch"], env=env, check=True)
         target = core.BASE/"fjader/program/fjader-app"
         subprocess.run([target, "--help"], env=env, check=True, stdout=subprocess.PIPE)
+        self.assertTrue((target.parent/"fjader/glyphs/fjader-add-symbolic.svg").is_file())
         subprocess.run(["./Installera", "--remove"], env=env, check=True)
         self.assertFalse(target.exists())
 
@@ -289,6 +291,11 @@ class TestFjader(unittest.TestCase):
         provider.load_from_path(str(core.ROOT / "motion.css"))
         self.assertEqual(errors, [])
         ui.load_motion()
+        # A misspelled icon would only show up as a placeholder.
+        theme = ui.Gtk.IconTheme.get_for_display(ui.Gdk.Display.get_default())
+        used = set(re.findall(r'"(fjader-\w+-symbolic)"', (core.ROOT / "ui.py").read_text(encoding="utf-8")))
+        self.assertEqual(used, {path.stem for path in (core.ROOT / "glyphs").glob("*.svg")})
+        self.assertEqual([name for name in used if not theme.has_icon(name)], [])
         manager = ui.Manager(app)
         manager.present()
         # A desktop theme may colour a focused button for a highlight it lacks.
@@ -315,9 +322,21 @@ class TestFjader(unittest.TestCase):
         editor.name.set_text(self.a.name)
         editor.address.set_text(self.a.address)
         editor.address_switch.set_active(True)
-        with patch("fjader.browsers.installed", return_value=True):
+        # The extension screen follows a new app. Never read the real browsers here.
+        from test_extensions import addon, profile
+        from fjader import extensions
+        profile(core.BASE/"everyday/abc", addon("one@test", "One & <only>"))
+        self.enterContext(patch.object(extensions, "roots", return_value=[("firefox", core.BASE/"everyday")]))
+        with patch("fjader.browsers.installed", return_value=True), patch.object(ui, "Extensions", wraps=ui.Extensions) as shown:
             editor.save()
+        shown.assert_called_once()
         self.assertEqual(core.apps()[0].name, self.a.name)
+        screen = ui.Extensions(manager, core.apps()[0])
+        screen.present(manager)
+        screen.switches["one@test"].set_active(True)
+        self.assertTrue(screen.save())
+        self.assertTrue((core.apps()[0].directory/"extensions/one@test.xpi").is_file())
+        self.assertTrue(ui.Extensions(manager, core.apps()[0]).switches["one@test"].get_active())
         self.assertTrue(core.apps()[0].show_address)
         # Regaining focus must not rebuild the list and restart its animations.
         section = manager.section

@@ -57,6 +57,21 @@ class PortableTests(unittest.TestCase):
                 editor.save()
                 saved = core.apps()[0]
                 self.assertTrue(saved.show_address)
+                from test_extensions import addon, profile
+                from fjader import extensions
+                profile(base/"everyday/abc", addon("one@test", "One & <only>"))
+                with patch.object(extensions, "roots", return_value=[("firefox", base/"everyday")]):
+                    screen = portable.Extensions(window, saved)
+                    screen.show()
+                    screen.switches["one@test"].setChecked(True)
+                    screen.save("Extensions")
+                    self.assertEqual(screen.page, "Extensions")
+                    self.assertTrue(portable.Extensions(window, saved).switches["one@test"].isChecked())
+                    # A new app is followed by the same screen.
+                    with patch.object(portable, "Editor") as made, patch.object(window, "extensions") as follow:
+                        made.return_value.exec.return_value = 1
+                        window.edit(None)
+                        follow.assert_called_once_with(made.return_value.saved)
                 backup = base / "backup.json"
                 with patch.object(portable, "report") as report:
                     with patch.object(portable.QFileDialog, "getSaveFileName", return_value=(str(backup), "")):

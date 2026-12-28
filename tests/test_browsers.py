@@ -18,6 +18,12 @@ class BrowserTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, XDG_CURRENT_DESKTOP="Test"))
         self.a = core.App(core.new_id(), "App", "https://example.org/", core.new_id())
 
+    def test_every_layout_gets_the_title_bar_look(self):
+        for browser in ("firefox", "librewolf", "zen"):
+            css = wolf.window_styles(replace(self.a, browser=browser))
+            self.assertIn("var(--fjader-bar)", css, browser)
+            self.assertIn("--fjader-bar:", css, browser)
+
     def test_loading_messages_are_hidden(self):
         # Every family needs the rule. Link addresses use the type "overLink".
         for name in ("window.css", "zen.css"):
