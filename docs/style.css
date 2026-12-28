@@ -55,3 +55,17 @@ footer{border-top:1px solid var(--line);font-size:14px}
 #install details[open] summary{color:var(--mint)}
 #install summary{line-height:1.8}
 #install small{white-space:nowrap}
+.skip{position:absolute;left:-999px;top:12px;z-index:1;background:var(--mint);color:#082024;padding:10px 16px;border-radius:9px}
+.skip:focus{left:5%}
+:focus-visible{outline:2px solid var(--mint);outline-offset:4px;border-radius:6px}
+.look{display:grid;grid-template-columns:5fr 6fr;gap:6%;align-items:center;padding:86px 0 0}
+.look h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:16px 0}
+.look img{width:100%;height:auto;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 22px 55px #0005}
+.look ul{color:var(--sub);padding-left:1.2em;margin:20px 0}
+.look li{margin:6px 0}
+.look li::marker{color:var(--mint)}
+dl{margin:0;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14px;color:var(--sub)}
+dl div{display:flex;align-items:center;gap:10px}
+dd{margin:0}
+kbd{font:600 12px/1 ui-monospace,monospace;color:var(--ink);background:#182938;border:1px solid #405461;border-bottom-width:2px;border-radius:6px;padding:4px 7px}
+@media(max-width:780px){.look{grid-template-columns:1fr;gap:32px;padding-top:54px}}
