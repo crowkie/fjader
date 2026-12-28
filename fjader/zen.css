@@ -9,28 +9,27 @@
 :root[customtitlebar]:not([customizing], [inFullscreen]) #nav-bar {
   display: flex !important;
   align-items: center !important;
-  height: 40px !important;
-  min-height: 40px !important;
+  height: 46px !important;
+  min-height: 46px !important;
   padding: 0 6px !important;
   color: CanvasText !important;
-  background: color-mix(in srgb, Canvas 96%, AccentColor) !important;
-  box-shadow: inset 0 -1px color-mix(in srgb, currentColor 13%, transparent);
+  background: var(--fjader-bar) !important;
   -moz-window-dragging: drag !important;
 }
 
 :root[customtitlebar]:not([customizing], [inFullscreen]) #zen-appcontent-navbar-wrapper,
 :root[customtitlebar]:not([customizing], [inFullscreen]) #zen-appcontent-navbar-container {
-  height: 40px !important;
-  min-height: 40px !important;
+  height: 46px !important;
+  min-height: 46px !important;
 }
 
 :root[customtitlebar]:not([customizing]) #nav-bar::before {
   content: "";
   order: -2;
-  flex: 0 0 22px;
-  height: 22px;
+  flex: 0 0 28px;
+  height: 28px;
   margin-inline: 8px 10px;
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--fjader-tile) var(--fjader-icon) center / var(--fjader-size) no-repeat;
 }
 
@@ -40,8 +39,7 @@
   flex: 0 1 auto;
   max-width: 30%;
   margin-inline-end: 10px;
-  font: 600 13px/1.35 system-ui, sans-serif;
-  letter-spacing: .01em;
+  font: 650 14px/1.35 system-ui, sans-serif;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
