@@ -7,7 +7,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from . import core, browsers
+from . import core, browsers, extensions
 
 
 def available(directory):
@@ -286,10 +286,12 @@ def prepare(app, addons=False):
     }
     if zen:
         prefs.update(ZEN_PREFS)
+    prefs.update(extensions.startup_prefs(directory))
     content = "".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in prefs.items())
     prefs_path = directory / "user.js"
     if not prefs_path.is_file() or prefs_path.read_bytes() != content.encode():
         core.write(prefs_path, content)
+    (directory / extensions.MARKER).unlink(missing_ok=True)
     update_chrome(app)
     content_style(directory, app.address)
 

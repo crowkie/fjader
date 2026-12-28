@@ -28,6 +28,7 @@ jobs:
       - run: python -m unittest discover -s tests -p test_portable.py -v
       - run: python -m unittest discover -s tests -p test_language.py -v
       - run: python -m unittest discover -s tests -p test_transfer.py -v
+      - run: python -m unittest discover -s tests -p test_extensions.py -v
       - run: python -m unittest discover -s tests -p test_browsers.py -k test_windows_ -k test_zen_profile -v
       - run: python -m unittest discover -s tests -p test_icons.py -k test_profile_cache -v
       - if: runner.os == 'Windows'

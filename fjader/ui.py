@@ -8,7 +8,7 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk, GLib, Gdk, Gio
-from . import core, icons, wolf, browsers, transfer, updates
+from . import core, icons, wolf, browsers, extensions, transfer, updates
 
 
 def button(label, callback, icon=None, style=None):
@@ -314,6 +314,8 @@ class Editor(Adw.Dialog):
             core.save(app, self.image)
             self.owner.refresh()
             self.close()
+            if not self.app:
+                Extensions(self.owner, app).present(self.owner)
         except Exception as exc:
             alert(self, exc)
 
@@ -341,6 +343,57 @@ class Editor(Adw.Dialog):
                     alert(self, exc)
         dialog.connect("response", respond)
         dialog.present(self)
+
+
+class Extensions(Adw.Dialog):
+    """Choose which installed extensions an app uses."""
+    def __init__(self, owner, app):
+        super().__init__(title=tr("Extensions"), content_width=530, content_height=620)
+        self.owner, self.app = owner, app
+        self.add_css_class("motion")
+        body = padded()
+        self.switches = {}
+        rows = []
+        for item in extensions.catalogue(app):
+            row = Adw.SwitchRow(use_markup=False, title=item.name, subtitle=extensions.caption(item),
+                                subtitle_lines=2, active=item.enabled, sensitive=not item.locked)
+            picture = Gtk.Image(pixel_size=32, icon_name="fjader-extension-symbolic")
+            data = extensions.icon(item)
+            if data:
+                picture.set_from_paintable(Gdk.Texture.new_from_bytes(GLib.Bytes.new(data)))
+            row.add_prefix(picture)
+            self.switches[item.id] = row
+            rows.append(row)
+        if not rows:
+            rows.append(Adw.ActionRow(title=tr("No extensions found in your browsers")))
+        group(body, GLib.markup_escape_text(app.name), *rows, note=GLib.markup_escape_text(extensions.note(app)))
+        self.pages = [(tr("Browser's extension page"), tr("Find, update and remove extensions. Opens the app's profile."), False)]
+        if extensions.UBO not in self.switches and wolf.extension_info(app)[1]:
+            self.pages.insert(0, (tr("Install uBlock Origin"), wolf.extension_info(app)[0], True))
+        more = []
+        for title, subtitle, install in self.pages:
+            row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+            row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+            row.connect("activated", lambda *_, ubo=install: self.browse(ubo))
+            more.append(row)
+        group(body, tr("More"), *more)
+        self.set_child(toolbar(body, self.get_title(), end=button(tr("Done"), self.save, style="suggested-action")))
+
+    def save(self):
+        try:
+            changed = extensions.apply(self.app, {uid for uid, row in self.switches.items() if row.get_active()})
+        except Exception as exc:
+            alert(self, exc)
+            return False
+        self.owner.refresh()
+        self.close()
+        if changed:
+            self.owner.toast.add_toast(Adw.Toast(title=tr("Extensions saved")))
+        return True
+
+    def browse(self, install):
+        if self.save():
+            self.owner.start(self.app, True, install_ubo=install)
 
 
 class Manager(Adw.ApplicationWindow):
@@ -509,19 +562,7 @@ class Manager(Adw.ApplicationWindow):
         threading.Thread(target=worker, daemon=True).start()
 
     def extensions(self, app):
-        message, offer = wolf.extension_info(app)
-        dialog = Adw.AlertDialog(heading="uBlock Origin", body=message)
-        dialog.add_response("close", tr("Close"))
-        dialog.add_response("manage", tr("Manage extensions"))
-        if offer:
-            dialog.add_response("install", tr("Install uBlock Origin"))
-            dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_close_response("close")
-        def respond(_, answer):
-            if answer in ("manage", "install"):
-                self.start(app, True, install_ubo=answer == "install")
-        dialog.connect("response", respond)
-        dialog.present(self)
+        Extensions(self, app).present(self)
 
     def bounce(self, app, row):
         def settle():

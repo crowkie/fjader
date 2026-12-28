@@ -5,12 +5,18 @@
 ## Kom igång
 
 1. Installera Firefox eller LibreWolf. På Arch och CachyOS går det också bra med Zen.
-2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.4.0/Fjader-1.4.0-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.4.0/Fjader-1.4.0-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
+2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.5.0/Fjader-1.5.0-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.5.0/Fjader-1.5.0-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
 3. Öppna **Fjäder**, klicka på **+**, ange namn och webbadress och välj **Spara**.
 
 **Bazzite är en instabil testversion.** De första testerna visade problem med tillförlitligheten. Vi rekommenderar den ännu inte för dagligt bruk. Se [testguiden](README.md#bazzite).
 
 ![Fjäders Qt-gränssnitt på svenska med tre exempelappar, deras logotyper och knappar för tillägg och redigering](docs/manager-sv.png)
+
+## Nytt i 1.5.0
+
+- **Välj tillägg i Fjäder.** Tilläggsknappen visar vad du har installerat i Firefox, LibreWolf och Zen. Slå på det som appen ska använda. Samma ruta öppnas när du har skapat en app. Fjäder kopierar bara den signerade tilläggsfilen, aldrig inställningar, inloggningar eller historik. Ett tillägg får de behörigheter det ber om utan en ny fråga.
+- **Ny namnlist** i webbapparna, med ett svagt sken i accentfärgen och rundade knappar. Windows behåller sina egna knappar.
+- **Nya ikoner** i GTK-versionen.
 
 ## Nytt i 1.4.0
 
@@ -33,12 +39,12 @@ Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Va
 
 ## Windows 11 x64
 
-Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.4.0/Fjader-1.4.0-Setup-x64.exe) som vanlig användare. Python och Qt ingår. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.4.0).
+Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.5.0/Fjader-1.5.0-Setup-x64.exe) som vanlig användare. Python och Qt ingår. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.5.0).
 
 ### Alternativ installation med ZIP
 
 1. Stäng Fjäder och webbapparna. Installera Firefox eller LibreWolf om du saknar en webbläsare.
-2. Ladda ner [Fjäder 1.4.0](https://github.com/crowkie/fjader/releases/download/v1.4.0/Fjader-1.4.0.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
+2. Ladda ner [Fjäder 1.5.0](https://github.com/crowkie/fjader/releases/download/v1.5.0/Fjader-1.5.0.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
 3. Öppna Fjäder från Start. För avinstallation, stäng apparna och kör **Uninstall-Windows.cmd**. Profiler och inställningar finns kvar.
 
 Om automatisk installation blockeras fungerar den tidigare metoden med Python 3.13 och `py -3.13 -X utf8 setup_portable.py` i PowerShell.
@@ -57,7 +63,7 @@ Använd **ett** av följande alternativ. Installera Firefox eller LibreWolf som 
 
 ### CachyOS KDE x86-64
 
-Ladda ner [det körbara programmet](https://github.com/crowkie/fjader/releases/download/v1.4.0/Fjader-1.4.0-CachyOS-x86_64), tillåt körning och dubbelklicka i Dolphin. Installationen använder Qt 6, Qt SVG, Konsole, sudo och pacman. Du kan också ladda ner [pacman-paketet](https://github.com/crowkie/fjader/releases/download/v1.4.0/fjader-1.4.0-1-any.pkg.tar.zst) separat.
+Ladda ner [det körbara programmet](https://github.com/crowkie/fjader/releases/download/v1.5.0/Fjader-1.5.0-CachyOS-x86_64), tillåt körning och dubbelklicka i Dolphin. Installationen använder Qt 6, Qt SVG, Konsole, sudo och pacman. Du kan också ladda ner [pacman-paketet](https://github.com/crowkie/fjader/releases/download/v1.5.0/fjader-1.5.0-1-any.pkg.tar.zst) separat.
 
 ### Alternativ installation per användare
 
@@ -70,7 +76,7 @@ Beroenden är python, python-gobject, gtk4, libadwaita 1.5 eller senare, python-
 Kör i katalogen med det färdigbyggda lokala paketet.
 
 ```sh
-sudo pacman -U ./fjader-1.4.0-1-any.pkg.tar.zst
+sudo pacman -U ./fjader-1.5.0-1-any.pkg.tar.zst
 ```
 
 Paketet är osignerat. För att istället bygga från den uppackade källkoden behöver du base-devel. Kör följande i mappen med PKGBUILD som vanlig användare. Alla källfiler ska ligga kvar bredvid PKGBUILD.
@@ -96,11 +102,11 @@ Pennan öppnar redigering och borttagning. Ändringar av fönster eller profil b
 
 ## Tillägg och integritet
 
-LibreWolf innehåller normalt uBlock Origin. I Firefox väljer du **Tillägg → Installera uBlock Origin** bredvid den sparade webbappen när appfönstret är stängt. Bekräfta i Firefox och starta om webbappen. Varje separat profil har egna tillägg. Om tillägget är avstängt, välj **Hantera tillägg** och aktivera det.
+LibreWolf innehåller normalt uBlock Origin. I Firefox och Zen väljer du **Tillägg** bredvid webbappen när appfönstret är stängt och slår på det om du har det i någon av dina webbläsare. Välj annars **Installera uBlock Origin**, bekräfta i webbläsaren och starta om webbappen. Varje separat profil har egna tillägg.
 
 Ett aktivt uBlock Origin används automatiskt i profilen. **Blockera start utan bekräftat skydd** kontrollerar senast sparad status och ändrar inte själva tillägget. Vanlig start öppnar aldrig tilläggsbutiken.
 
-Fjäder använder aldrig din vanliga webbläsarprofil. Delning sker mellan Fjäder-appar. Samma profil innebär samma tillägg, behörigheter, cookies och lagringsval. Endast en app åt gången kan äga profilen. För att ändra datalagring i en delad profil, flytta först övriga appar till egna profiler.
+Fjäder använder aldrig din vanliga webbläsarprofil. Den läser bara listan över installerade tillägg där och kopierar dem du väljer. Delning sker mellan Fjäder-appar. Samma profil innebär samma tillägg, behörigheter, cookies och lagringsval. Endast en app åt gången kan äga profilen. För att ändra datalagring i en delad profil, flytta först övriga appar till egna profiler.
 
 Nya profiler sparar cookies, lokal webbplatsdata och historik som standard. Stäng av **Behåll cookies och historik** för att begära rensning vid avslut. Befintliga profiler behåller sina val. Webbplatser kan fortfarande avsluta sessioner och kräva ny inloggning. Appen öppnar den valda startadressen varje gång. Gamla flikar återställs inte automatiskt.
 

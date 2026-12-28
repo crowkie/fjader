@@ -322,9 +322,21 @@ class TestFjader(unittest.TestCase):
         editor.name.set_text(self.a.name)
         editor.address.set_text(self.a.address)
         editor.address_switch.set_active(True)
-        with patch("fjader.browsers.installed", return_value=True):
+        # The extension screen follows a new app. Never read the real browsers here.
+        from test_extensions import addon, profile
+        from fjader import extensions
+        profile(core.BASE/"everyday/abc", addon("one@test", "One & <only>"))
+        self.enterContext(patch.object(extensions, "roots", return_value=[("firefox", core.BASE/"everyday")]))
+        with patch("fjader.browsers.installed", return_value=True), patch.object(ui, "Extensions", wraps=ui.Extensions) as shown:
             editor.save()
+        shown.assert_called_once()
         self.assertEqual(core.apps()[0].name, self.a.name)
+        screen = ui.Extensions(manager, core.apps()[0])
+        screen.present(manager)
+        screen.switches["one@test"].set_active(True)
+        self.assertTrue(screen.save())
+        self.assertTrue((core.apps()[0].directory/"extensions/one@test.xpi").is_file())
+        self.assertTrue(ui.Extensions(manager, core.apps()[0]).switches["one@test"].get_active())
         self.assertTrue(core.apps()[0].show_address)
         # Regaining focus must not rebuild the list and restart its animations.
         section = manager.section
