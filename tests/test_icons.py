@@ -123,6 +123,17 @@ class SiteIcons(TestCase):
             self.assertEqual(read.call_args.args[0].full_url, "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico")
             self.assertEqual(Image.open(BytesIO(result)).size, (48,48))
 
+    def test_google_apps_use_fixed_assets(self):
+        for address, name in (("https://calendar.google.com/calendar/u/0/r?secret=hidden", "calendar_2020q4"),
+                              ("https://docs.google.com/spreadsheets/d/secret/edit", "sheets_2020q4"),
+                              ("docs.google.com", "docs_2020q4"),
+                              ("https://www.google.com/maps/@57,12", "maps")):
+            asset = icons.google_asset(address)
+            self.assertEqual(asset, icons.GOOGLE_ASSETS.format(name))
+            self.assertNotIn("secret", asset)
+        for address in ("https://www.google.com/", "https://calendar.google.com.example.org/", "https://example.org/maps"):
+            self.assertIsNone(icons.google_asset(address))
+
     def test_dns_failure_does_not_repeat_or_share(self):
         with patch("fjader.icons.build_opener") as opener:
             read = opener.return_value.open

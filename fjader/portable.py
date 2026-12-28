@@ -447,6 +447,8 @@ class Manager(QWidget):
             content = QHBoxLayout(launch)
             content.setContentsMargins(6, 4, 6, 4)
             logo = QLabel()
+            logo.setFixedWidth(38)
+            logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
             logo.setPixmap((QIcon(str(a.icon)) if a.icon.exists() else self.windowIcon()).pixmap(38, 38))
             content.addWidget(logo)
             content.addSpacing(4)

@@ -24,6 +24,8 @@ These features are on the main branch and are not part of the 1.3.3 downloads ye
 - **Export and import apps.** Use the menu to save your app settings and icons to one file and load them on another computer. The file never contains logins, cookies or profiles. It does contain app names and addresses in plain text.
 - **Check for updates.** Use the menu to ask GitHub for the latest version. Fjäder never checks on its own.
 - **Motion.** Buttons, switches, icons and the app list move in a Material 3 inspired style. Turn off animations in your system settings to turn them off here too. On Linux with the Qt version they are always on.
+- **Visible logos.** Dark logos such as GitHub's get a light tile so they stand out against a dark background. Run `fjader --sync` to update logos you already have.
+- **Google logos.** Calendar, Drive, Docs, Sheets, Slides, Meet and other Google apps now get their own logo without signing in.
 - **Readable menus.** Selected entries keep their contrast with KDE themes such as Darkly.
 - **Ctrl+N** adds an app and **Ctrl+F** searches in the manager.
 
@@ -157,4 +159,4 @@ Run `python3 -B -m unittest discover -s tests -v` in a Linux checkout with the G
 
 ### Icon lookup and diagnostics
 
-Gmail uses a fixed Google icon at ssl.gstatic.com. If direct lookup fails, the portable editor offers a separate confirmation before sending the hostname to icons.duckduckgo.com. Skip that option for private sites. Starttest-Windows.cmd offers an optional about:blank comparison using the same profile.
+Gmail and other Google apps use fixed Google icons at ssl.gstatic.com and www.gstatic.com. The rest of the address is never sent. If direct lookup fails, the portable editor offers a separate confirmation before sending the hostname to icons.duckduckgo.com. Skip that option for private sites. Starttest-Windows.cmd offers an optional about:blank comparison using the same profile.
