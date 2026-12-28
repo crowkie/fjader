@@ -291,6 +291,19 @@ class TestFjader(unittest.TestCase):
         ui.load_motion()
         manager = ui.Manager(app)
         manager.present()
+        # A desktop theme may colour a focused button for a highlight it lacks.
+        theme = ui.Gtk.CssProvider()
+        theme.load_from_string("button:focus { color: #010203; }")
+        display = ui.Gdk.Display.get_default()
+        ui.Gtk.StyleContext.add_provider_for_display(display, theme, ui.Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        self.addCleanup(ui.Gtk.StyleContext.remove_provider_for_display, display, theme)
+        # Outside the manager the imitation works, so the check below means something.
+        plain = ui.Gtk.Button()
+        menu = manager.menu.get_first_child()
+        for item, themed in ((plain, True), (menu, False)):
+            item.set_state_flags(ui.Gtk.StateFlags.FOCUSED, False)
+            (self.assertEqual if themed else self.assertNotEqual)(item.get_color().to_string(), "rgb(1,2,3)")
+            item.unset_state_flags(ui.Gtk.StateFlags.FOCUSED)
         from fjader import language
         self.enterContext(patch.object(language, "_active", None))
         manager.languages.set_selected(1)
