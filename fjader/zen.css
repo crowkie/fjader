@@ -12,7 +12,7 @@
   height: 46px !important;
   min-height: 46px !important;
   padding: 0 6px !important;
-  color: CanvasText !important;
+  color: var(--fjader-ink) !important;
   background: var(--fjader-bar) !important;
   -moz-window-dragging: drag !important;
 }

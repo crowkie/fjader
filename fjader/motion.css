@@ -20,8 +20,9 @@
 /* The top bar matches the title bar of the web apps in bar.css: a soft glow in
    the accent colour, and rounded buttons that change shape. */
 .motion .main > .top-bar {
-  background-color: mix(@headerbar_bg_color, @accent_bg_color, 0.05);
-  background-image: radial-gradient(ellipse 420px 90px at 24px 0px, alpha(@accent_bg_color, 0.26), transparent);
+  background-color: @headerbar_bg_color;
+  background-image: radial-gradient(ellipse 420px 90px at 24px 0px, alpha(#7cf0d8, 0.3), transparent),
+                    radial-gradient(ellipse 420px 90px at 100% 0px, alpha(#6fb4ff, 0.24), transparent);
 }
 .motion .main > .top-bar headerbar {
   min-height: 46px;
@@ -72,12 +73,30 @@
 .motion button.glyph > image,
 .motion menubutton.glyph > button image { -gtk-icon-size: 18px; }
 
+/* The main action looks like the logo: its gradient, with the text in the blue of the feather. */
+.motion button.suggested-action {
+  color: #0f3177;
+  background-color: #7cf0d8;
+  background-image: linear-gradient(120deg, #7cf0d8, #6fb4ff);
+  border-color: transparent;
+  box-shadow: none;
+}
+.motion button.suggested-action:hover { background-image: linear-gradient(120deg, #a0f7e5, #94c8ff); }
+.motion button.suggested-action:active { background-image: linear-gradient(120deg, #62dcc3, #589fef); }
+.motion button.suggested-action:disabled { opacity: 0.5; }
+.motion button.suggested-action > * { color: inherit; }
+
 /* The add button is the one main action, so it gets the larger gesture. */
 .motion button.fab { border-radius: 12px; }
 .motion button.fab > image { transition: transform 500ms cubic-bezier(0.42, 1.67, 0.21, 0.9); }
 .motion button.fab:hover { border-radius: 17px; }
 .motion button.fab:hover > image { transform: rotate(90deg); }
 .motion button.fab:active { border-radius: 9px; transform: scale(0.9); }
+
+/* Rounder groups, as on the website */
+.motion list.boxed-list { border-radius: 20px; }
+.motion list.boxed-list > row:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+.motion list.boxed-list > row:last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
 
 /* App rows */
 .motion row.app {
@@ -127,8 +146,8 @@
 
 /* Material's switch. The thumb always fits inside the track, grows as it turns
    on and swells under a press. Every part is set here, because a theme's own
-   thumb and track sizes rarely fit together with this motion. The colours of a
-   switch that is on come from the theme, and the thumb uses its text colour. */
+   thumb and track sizes rarely fit together with this motion. The thumb uses the
+   text colour of the switch. */
 .motion switch {
   min-width: 0;
   min-height: 0;
@@ -147,6 +166,7 @@
   box-shadow: inset 0 0 0 2px alpha(@window_fg_color, 0.5);
 }
 .motion switch:not(:checked):hover { background-color: alpha(@window_fg_color, 0.14); }
+.motion switch:checked { color: @accent_fg_color; background-color: @accent_bg_color; }
 .motion switch:focus-visible { outline: 2px solid @accent_color; outline-offset: 2px; }
 .motion switch:disabled { opacity: 0.5; }
 .motion switch image { color: transparent; }

@@ -146,7 +146,7 @@ def window_styles(app):
     # App names cannot contain control characters. JSON quoting escapes both
     # quotes and backslashes, keeping the whole name inside one CSS string.
     name = json.dumps(app.name, ensure_ascii=False)
-    icon = "linear-gradient(135deg, AccentColor, color-mix(in srgb, AccentColor 60%, Canvas))"
+    icon = "linear-gradient(120deg, #7cf0d8, #6fb4ff)"
     tile, size = "transparent", "contain"
     if app.icon.is_file():
         from PIL import Image

@@ -13,7 +13,7 @@
   align-items: center !important;
   min-height: 46px !important;
   padding: 0 6px !important;
-  color: CanvasText !important;
+  color: var(--fjader-ink) !important;
   background: var(--fjader-bar) !important;
   -moz-window-dragging: drag !important;
 }
@@ -74,3 +74,13 @@
 /* Hide "Waiting for…" and similar loading messages in the corner. The address
    of a link under the pointer uses another type and still shows. */
 #statuspanel[type="status"] { display: none !important; }
+
+/* The address bar continues the title bar. Text and background change together. */
+:root[customtitlebar]:not([customizing]) #nav-bar {
+  background: var(--fjader-page) !important;
+  color: var(--fjader-ink) !important;
+}
+:root[customtitlebar]:not([customizing]) #urlbar { color: var(--fjader-ink) !important; }
+:root[customtitlebar]:not([customizing]) :is(#urlbar-background, .urlbar-background) {
+  background: color-mix(in srgb, var(--fjader-ink) 11%, var(--fjader-page)) !important;
+}

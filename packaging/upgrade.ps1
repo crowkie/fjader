@@ -24,12 +24,15 @@ $programs = (Get-ChildItem $root -Recurse -Filter *.exe).FullName | Where-Object
 if ($programs) { throw "Unsigned programs were left behind: $programs" }
 $shell = New-Object -ComObject WScript.Shell
 $folder = (New-Object -ComObject Shell.Application).Namespace($pins)
-foreach ($path in Get-ChildItem $menu, $pins -Filter *.lnk) {
+# Windows pins its own File Explorer there too.
+$ours = Get-ChildItem $menu, $pins -Filter *.lnk | Where-Object Name -in $links
+if ($ours.Count -ne 2 * $links.Count) { throw 'Shortcuts are missing' }
+foreach ($path in $ours) {
     $shortcut = $shell.CreateShortcut($path.FullName)
     Write-Output "$($path.Name): $($shortcut.TargetPath) $($shortcut.Arguments) | $($shortcut.IconLocation)"
     if ($shortcut.TargetPath -ne "$root\pythonw.exe" -or $shortcut.Arguments -notlike '-B -m fjader_desktop*') { throw 'Shortcut to the old program' }
 }
-foreach ($item in $folder.Items()) {
+foreach ($item in $folder.Items() | Where-Object { "$($_.Name).lnk" -in $links -or $_.Name -in $links }) {
     if ($item.ExtendedProperty('System.AppUserModel.ID') -notlike 'se.fjader.*') { throw "$($item.Name) lost its taskbar identity" }
 }
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"

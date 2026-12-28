@@ -9,7 +9,7 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk, GLib, Gdk, Gio, Graphene, Gsk
-from . import core, icons, wolf, browsers, extensions, transfer, updates
+from . import core, icons, wolf, browsers, extensions, palette, transfer, updates
 
 
 def describe(item, label):
@@ -66,6 +66,17 @@ def load_motion():
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
         display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+    colours = Gtk.CssProvider()
+    style = Adw.StyleManager.get_default()
+
+    def paint(*_):
+        # High contrast is there to be seen better, so leave its colours alone.
+        colours.load_from_string("" if style.get_high_contrast() else palette.css(style.get_dark()))
+    style.connect("notify::dark", paint)
+    style.connect("notify::high-contrast", paint)
+    paint()
+    Gtk.StyleContext.add_provider_for_display(
+        display, colours, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
 
 
 def draw_whole_frames(window):
