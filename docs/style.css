@@ -35,13 +35,7 @@ em{font-style:normal;color:var(--mint)}
 .actions a.primary{background:var(--mint);color:var(--on-mint);gap:18px;font-weight:720}
 .actions a.primary:hover{text-decoration:none;border-radius:18px}
 
-.desktop{overflow:visible;filter:drop-shadow(0 22px 34px #0007)}
-.desktop text{font-family:system-ui,sans-serif;font-weight:650;fill:var(--ink)}
-.desktop .place{transform:translate(168px,122px)}
-.desktop .deg{font-size:22px}
-.desktop .clock text{font-size:46px;font-weight:900;letter-spacing:-1px}
-.desktop .clock text:first-child{fill:#cdbdff}
-.desktop .title{font-size:13px}
+.desk{height:auto;filter:drop-shadow(0 22px 34px #0006)}
 
 .features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .features article{padding:30px 30px 34px;border-radius:32px;background:var(--c)}
@@ -118,18 +112,12 @@ footer{font-size:14px;padding:26px 30px;margin-bottom:24px;background:var(--low)
   .hero>div:first-child>:nth-child(2){animation-delay:.06s}
   .hero>div:first-child>:nth-child(3){animation-delay:.12s}
   .hero>div:first-child>:nth-child(4){animation-delay:.18s}
-  .desktop{animation:rise .8s var(--enter) .1s backwards}
-  .desktop .window,.pins>*{transform-box:fill-box}
-  .desktop .window{transform-origin:0 40%;animation:open .7s var(--enter) .8s backwards}
-  .pins>*{transform-origin:center;animation:pop .55s var(--spring) backwards}
-  .pins>:nth-child(1){animation-delay:.45s}
-  .pins>:nth-child(2){animation-delay:.52s}
-  .pins>:nth-child(3){animation-delay:.59s}
-  .pins>:nth-child(4){animation-delay:.66s}
-  .birds{animation:drift 14s ease-in-out infinite alternate}
-  .clouds{animation:drift 26s ease-in-out infinite alternate}
-  .sun circle:not(:last-child){animation:halo 6s ease-in-out infinite alternate;transform-origin:318px 104px}
-  .glints{animation:glint 4s ease-in-out infinite alternate}
+  .desk{animation:rise .8s var(--enter) .1s backwards}
+  .desk-app,.desk-dock image,.desk-pin{transform-box:fill-box;transform-origin:center}
+  .desk-app{animation:open .7s var(--enter) .5s backwards}
+  .desk-front{animation-delay:.7s}
+  .desk-route{stroke-dasharray:100;animation:route 1.1s var(--ease) 1.3s backwards}
+  .desk-pin{transform-origin:50% 100%;animation:pop .5s var(--spring) 2.1s backwards}
 
   .features article{transition:border-radius .5s var(--spring)}
   .features article:hover{border-radius:48px}
@@ -150,8 +138,6 @@ footer{font-size:14px;padding:26px 30px;margin-bottom:24px;background:var(--low)
   }
 }
 @keyframes rise{from{opacity:0;translate:0 28px}}
-@keyframes open{from{opacity:0;scale:.3}}
-@keyframes pop{from{opacity:0;scale:.4}}
-@keyframes drift{from{transform:translate(-14px,5px)}to{transform:translate(34px,-7px)}}
-@keyframes glint{from{opacity:.35;transform:translateX(-5px)}to{opacity:.9;transform:translateX(5px)}}
-@keyframes halo{from{transform:scale(.93)}to{transform:scale(1.06)}}
+@keyframes open{from{opacity:0;transform:translateY(26px) scale(.86)}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes route{from{stroke-dashoffset:100}}
