@@ -18,6 +18,8 @@ if (!$before -or (Compare-Object $before $after)) { throw 'Web apps changed' }
 if (Compare-Object $links (Get-ChildItem $menu).Name) { throw 'Shortcuts changed' }
 if (Test-Path "$root\PySide6") { throw 'Qt was left behind' }
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+& "$root\python.exe" -X utf8 -B -c "import sys; from pathlib import Path; from io import BytesIO; from PIL import Image; from fjader import icons; p = Image.open(BytesIO(icons.convert(Path(r'$root\se.fjader.Manager.svg').read_bytes()))); assert p.size == (256, 256) and len(set(p.convert('RGB').resize((32, 32)).tobytes())) > 50 and 'PySide6' not in sys.modules; print('SVG icons verified')"
+if ($LASTEXITCODE) { throw 'SVG icons do not work' }
 $app = Start-Process "$root\Fjader.exe" -PassThru
 for ($i=0; $i -lt 60 -and $app.MainWindowTitle -ne 'Fjäder'; $i++) { Start-Sleep -Milliseconds 500; $app.Refresh() }
 $modules = $app.Modules.ModuleName
