@@ -44,10 +44,11 @@ em{font-style:normal;color:var(--mint)}
 .mint{--c:var(--mint-c);--a:var(--mint)}
 .sky{--c:var(--sky-c);--a:var(--sky)}
 .sand{--c:var(--sand-c);--a:var(--sand)}
-.badge{display:grid;width:68px;height:68px;place-items:center}
+.badge{isolation:isolate;display:grid;width:68px;height:68px;place-items:center}
 .badge>*{grid-area:1/1}
 .badge .shape{fill:var(--a);height:100%}
-.badge svg:last-child{width:30px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* A turning shape is painted above its siblings, so lift the icon over it. */
+.badge svg:last-child{position:relative;z-index:1;width:30px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 .look{display:grid;grid-template-columns:5fr 6fr;gap:6%;align-items:center;padding:96px clamp(0px,3vw,40px) 0}
 .look h2{font-size:clamp(28px,3.8vw,40px);letter-spacing:-.04em;line-height:1.12;margin:16px 0}

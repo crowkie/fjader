@@ -27,6 +27,7 @@ These features are on the main branch and are not part of the 1.3.3 downloads ye
 - **Visible logos.** Dark logos such as GitHub's get a light tile so they stand out against a dark background. Run `fjader --sync` to update logos you already have.
 - **Google logos.** Calendar, Drive, Docs, Sheets, Slides, Meet and other Google apps now get their own logo without signing in.
 - **Readable menus.** Selected entries keep their contrast with KDE themes such as Darkly.
+- **Smooth scrolling** with a mouse wheel.
 - **Ctrl+N** adds an app and **Ctrl+F** searches in the manager.
 
 ## Language
