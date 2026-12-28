@@ -108,6 +108,13 @@
 .motion switch:checked > slider { transform: none; }
 .motion switch:active > slider { transform: scale(1.12); }
 
+/* A button keeps the focus after a click, and after its menu closes. Some desktop
+   themes then give it a text colour for a highlight that is not there, which
+   turns its icon black. Buttons with a colour of their own keep it, and so do the
+   plus and minus buttons of a number field, which do get a highlight. */
+.motion button:focus:not(.suggested-action):not(.destructive-action):not(.link):not(.up):not(.down) { color: @window_fg_color; }
+.motion toast button:focus { color: inherit; }
+
 /* The window icon in the corner. GTK draws it at 16 pixels by default. */
 .motion windowcontrols > image.icon {
   -gtk-icon-size: 26px;
