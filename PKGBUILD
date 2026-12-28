@@ -20,6 +20,7 @@ package() {
     cd "$startdir"
     install -Dm755 fjader-app "$pkgdir/usr/lib/fjader/fjader-app"
     install -Dm644 -t "$pkgdir/usr/lib/fjader/fjader" fjader/*.py fjader/*.css
+    install -Dm644 -t "$pkgdir/usr/lib/fjader/fjader/glyphs" fjader/glyphs/*.svg
     install -Dm644 -t "$pkgdir/usr/share/applications" se.fjader.Manager.desktop
     install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/scalable/apps" se.fjader.Manager.svg
     install -Dm644 -t "$pkgdir/usr/share/licenses/fjader" LICENSE

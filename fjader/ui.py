@@ -8,7 +8,7 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk, GLib, Gdk, Gio
-from . import core, icons, wolf, browsers, transfer, updates
+from . import core, icons, wolf, browsers, extensions, transfer, updates
 
 
 def button(label, callback, icon=None, style=None):
@@ -16,6 +16,7 @@ def button(label, callback, icon=None, style=None):
     if icon:
         item.set_icon_name(icon)
         item.add_css_class("flat")
+        item.add_css_class("glyph")
     else:
         item.set_label(label)
     if style:
@@ -36,15 +37,19 @@ def default_icon():
 
 
 def load_motion():
-    """GTK itself ignores the animations when the desktop has turned them off.
+    """Load the manager's icons and motion.
+
+    GTK itself ignores the animations when the desktop has turned them off.
 
     KDE themes are installed as the user's own style sheet, which outranks an
     application's. Go one step above so the menu colours stay readable.
     """
+    display = Gdk.Display.get_default()
+    Gtk.IconTheme.get_for_display(display).add_search_path(str(core.ROOT / "glyphs"))
     provider = Gtk.CssProvider()
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
-        Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
 
 
 def draw_whole_frames(window):
@@ -167,12 +172,12 @@ class Editor(Adw.Dialog):
             self.preview.set_from_file(str(app.icon))
         row = Adw.ActionRow(title=tr("Icon"))
         row.add_prefix(self.preview)
-        self.fetch = button(tr("Fetch from website"), self.download, "folder-download-symbolic")
+        self.fetch = button(tr("Fetch from website"), self.download, "fjader-download-symbolic")
         row.add_suffix(self.fetch)
-        row.add_suffix(button(tr("Choose PNG or SVG"), self.choose, "document-open-symbolic"))
-        row.add_suffix(button(tr("Reset icon"), lambda: self.show_image(b""), "edit-clear-symbolic"))
+        row.add_suffix(button(tr("Choose PNG or SVG"), self.choose, "fjader-image-symbolic"))
+        row.add_suffix(button(tr("Reset icon"), lambda: self.show_image(b""), "fjader-reset-symbolic"))
         group(body, tr("Website"), self.name, self.address, row,
-              note=tr("Use the arrow to fetch an icon or the folder to choose a local image."))
+              note=tr("Use the arrow to fetch an icon or the picture to choose a local image."))
         self.width_row = Adw.SpinRow.new_with_range(360, 7680, 10)
         self.height_row = Adw.SpinRow.new_with_range(320, 4320, 10)
         for spin, title, value in [(self.width_row, tr("Width (px)"), app.width if app else 1200),
@@ -309,6 +314,8 @@ class Editor(Adw.Dialog):
             core.save(app, self.image)
             self.owner.refresh()
             self.close()
+            if not self.app:
+                Extensions(self.owner, app).present(self.owner)
         except Exception as exc:
             alert(self, exc)
 
@@ -338,6 +345,57 @@ class Editor(Adw.Dialog):
         dialog.present(self)
 
 
+class Extensions(Adw.Dialog):
+    """Choose which installed extensions an app uses."""
+    def __init__(self, owner, app):
+        super().__init__(title=tr("Extensions"), content_width=530, content_height=620)
+        self.owner, self.app = owner, app
+        self.add_css_class("motion")
+        body = padded()
+        self.switches = {}
+        rows = []
+        for item in extensions.catalogue(app):
+            row = Adw.SwitchRow(use_markup=False, title=item.name, subtitle=extensions.caption(item),
+                                subtitle_lines=2, active=item.enabled, sensitive=not item.locked)
+            picture = Gtk.Image(pixel_size=32, icon_name="fjader-extension-symbolic")
+            data = extensions.icon(item)
+            if data:
+                picture.set_from_paintable(Gdk.Texture.new_from_bytes(GLib.Bytes.new(data)))
+            row.add_prefix(picture)
+            self.switches[item.id] = row
+            rows.append(row)
+        if not rows:
+            rows.append(Adw.ActionRow(title=tr("No extensions found in your browsers")))
+        group(body, GLib.markup_escape_text(app.name), *rows, note=GLib.markup_escape_text(extensions.note(app)))
+        self.pages = [(tr("Browser's extension page"), tr("Find, update and remove extensions. Opens the app's profile."), False)]
+        if extensions.UBO not in self.switches and wolf.extension_info(app)[1]:
+            self.pages.insert(0, (tr("Install uBlock Origin"), wolf.extension_info(app)[0], True))
+        more = []
+        for title, subtitle, install in self.pages:
+            row = Adw.ActionRow(title=title, subtitle=subtitle, activatable=True)
+            row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+            row.connect("activated", lambda *_, ubo=install: self.browse(ubo))
+            more.append(row)
+        group(body, tr("More"), *more)
+        self.set_child(toolbar(body, self.get_title(), end=button(tr("Done"), self.save, style="suggested-action")))
+
+    def save(self):
+        try:
+            changed = extensions.apply(self.app, {uid for uid, row in self.switches.items() if row.get_active()})
+        except Exception as exc:
+            alert(self, exc)
+            return False
+        self.owner.refresh()
+        self.close()
+        if changed:
+            self.owner.toast.add_toast(Adw.Toast(title=tr("Extensions saved")))
+        return True
+
+    def browse(self, install):
+        if self.save():
+            self.owner.start(self.app, True, install_ubo=install)
+
+
 class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
@@ -365,10 +423,10 @@ class Manager(Adw.ApplicationWindow):
         self.section = None
         self.shown = set()
         self.toast = Adw.ToastOverlay()
-        add = button(tr("New web app"), lambda: Editor(self).present(self), "list-add-symbolic", "suggested-action")
+        add = button(tr("New web app"), lambda: Editor(self).present(self), "fjader-add-symbolic", "suggested-action")
         add.remove_css_class("flat")
         add.add_css_class("fab")
-        link = button(tr("Open copied link…"), lambda: link_dialog(self), "insert-link-symbolic")
+        link = button(tr("Open copied link…"), lambda: link_dialog(self), "fjader-link-symbolic")
         tools = Gtk.Box(spacing=6)
         tools.append(link)
         self.languages = Gtk.DropDown.new_from_strings(language.labels())
@@ -386,7 +444,8 @@ class Manager(Adw.ApplicationWindow):
         menu.append_section(None, about)
         end = Gtk.Box(spacing=6)
         end.append(add)
-        self.menu = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=tr("More"))
+        self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, tooltip_text=tr("More"),
+                                   css_classes=["glyph"])
         end.append(self.menu)
         self.toast.set_child(toolbar(self.body, "Fjäder", tools, end))
         self.set_content(self.toast)
@@ -452,9 +511,8 @@ class Manager(Adw.ApplicationWindow):
             active = wolf.ublock(app) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             row.add_suffix(button(tip, lambda a=app: self.extensions(a),
-                                  "security-high-symbolic" if active else
-                                  themed("application-x-addon-symbolic", "extension-symbolic", "security-low-symbolic")))
-            row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "document-edit-symbolic"))
+                                  "fjader-protected-symbolic" if active else "fjader-extension-symbolic"))
+            row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "fjader-edit-symbolic"))
             self.section.add(row)
 
     def pick(self, save, done):
@@ -504,19 +562,7 @@ class Manager(Adw.ApplicationWindow):
         threading.Thread(target=worker, daemon=True).start()
 
     def extensions(self, app):
-        message, offer = wolf.extension_info(app)
-        dialog = Adw.AlertDialog(heading="uBlock Origin", body=message)
-        dialog.add_response("close", tr("Close"))
-        dialog.add_response("manage", tr("Manage extensions"))
-        if offer:
-            dialog.add_response("install", tr("Install uBlock Origin"))
-            dialog.set_response_appearance("install", Adw.ResponseAppearance.SUGGESTED)
-        dialog.set_close_response("close")
-        def respond(_, answer):
-            if answer in ("manage", "install"):
-                self.start(app, True, install_ubo=answer == "install")
-        dialog.connect("response", respond)
-        dialog.present(self)
+        Extensions(self, app).present(self)
 
     def bounce(self, app, row):
         def settle():

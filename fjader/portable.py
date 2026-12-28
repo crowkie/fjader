@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 )
 from .design import Selector, dark_theme, card, icon, label, row, style, tool
 from .motion import Button, Glide, Switch, enter
-from . import browsers, core, icons, transfer, updates, wolf
+from . import browsers, core, extensions, icons, transfer, updates, wolf
 
 
 def external(address):
@@ -281,6 +281,72 @@ class Editor(QDialog):
             if not browsers.installed(app.browser):
                 raise ValueError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
             core.save(app, self.image)
+            self.saved = app
+            self.accept()
+        except Exception as exc:
+            report(self, exc)
+
+
+class Extensions(QDialog):
+    """Choose which installed extensions an app uses."""
+    def __init__(self, parent, app):
+        super().__init__(parent)
+        self.app, self.page = app, None
+        self.setWindowTitle(tr("Extensions"))
+        self.setObjectName("surface")
+        style(self)
+        self.resize(500, min(620, self.screen().availableGeometry().height()-80))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 4, 12, 14)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        body.setObjectName("body")
+        scroll.setWidget(body)
+        Glide(scroll)
+        layout.addWidget(scroll)
+        stack = QVBoxLayout(body)
+        stack.setContentsMargins(14, 4, 14, 14)
+        stack.setSpacing(9)
+        box = card(stack, app.name)
+        box.addWidget(label(extensions.note(app), "muted"))
+        self.switches = {}
+        for item in extensions.catalogue(app):
+            switch = Switch()
+            switch.setChecked(item.enabled)
+            switch.setEnabled(not item.locked)
+            picture = QLabel()
+            picture.setFixedSize(32, 32)
+            pixmap = QPixmap()
+            if pixmap.loadFromData(extensions.icon(item)):
+                picture.setPixmap(QIcon(pixmap).pixmap(32, 32))
+            else:
+                picture.setPixmap(icon("extensions", self.palette().windowText().color().name()).pixmap(28, 28))
+            row(box, item.name, switch, extensions.caption(item))
+            box.itemAt(box.count() - 1).layout().insertWidget(0, picture)
+            self.switches[item.id] = switch
+        if not self.switches:
+            box.addWidget(label(tr("No extensions found in your browsers")))
+        more = card(stack, tr("More"))
+        message, offer = wolf.extension_info(app)
+        if offer and extensions.UBO not in self.switches:
+            more.addWidget(label(message, "muted"))
+            more.addWidget(button(tr("Install uBlock Origin"), lambda: self.save("Install")))
+        more.addWidget(button(tr("Browser's extension page"), lambda: self.save("Extensions")))
+        stack.addStretch()
+        actions = QHBoxLayout()
+        actions.addStretch()
+        actions.addWidget(button(tr("Cancel"), self.reject))
+        done = button(tr("Done"), self.save)
+        done.setObjectName("primary")
+        done.setDefault(True)
+        actions.addWidget(done)
+        layout.addLayout(actions)
+
+    def save(self, page=None):
+        try:
+            extensions.apply(self.app, {uid for uid, switch in self.switches.items() if switch.isChecked()})
+            self.page = page
             self.accept()
         except Exception as exc:
             report(self, exc)
@@ -487,23 +553,17 @@ class Manager(QWidget):
         if dialog.exec():
             self.search.clear()
             self.refresh()
+            if app is None:
+                self.extensions(dialog.saved)
         dialog.deleteLater()
 
     def extensions(self, app):
-        message, offer = wolf.extension_info(app)
-        box = QMessageBox(self)
-        box.setWindowTitle(tr("Extensions"))
-        box.setTextFormat(Qt.PlainText)
-        box.setText(app.name + " · uBlock Origin")
-        box.setInformativeText(message)
-        manage = box.addButton(tr("Manage extensions"), QMessageBox.ActionRole)
-        install = box.addButton(tr("Install uBlock Origin"), QMessageBox.ActionRole) if offer else None
-        box.setDefaultButton(box.addButton(tr("Close"), QMessageBox.RejectRole))
-        box.exec()
-        if install is not None and box.clickedButton() == install:
-            self.action("Install", app)
-        elif box.clickedButton() == manage:
-            self.action("Extensions", app)
+        dialog = Extensions(self, app)
+        if dialog.exec():
+            self.refresh()
+            if dialog.page:
+                self.action(dialog.page, app)
+        dialog.deleteLater()
 
     def action(self, mode, app):
         try:
