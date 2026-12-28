@@ -15,6 +15,16 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 
 [Installation](#installation) · [First launch](#first-launch) · [Troubleshooting](#troubleshooting) · [Svenska](README.sv.md)
 
+## New in the next release
+
+These features are on the main branch and are not part of the 1.3.3 downloads yet.
+
+- **Zen Browser.** Choose **Zen** or **Zen (Flatpak)** in the editor. Fjäder skips Zen's welcome tour, hides its sidebar and shows the app name in Zen's top bar. Its shortcuts for new windows, split view and the sidebar are cleared in app profiles. Tested with Zen 1.28b on CachyOS. The Flatpak and Windows versions are untested. Zen does not include uBlock Origin, so install it the same way as in Firefox.
+- **Always show the address.** Turn this on in the editor to keep the address bar visible. It is a good choice for banking, email and other apps where you sign in, because links can lead to other sites.
+- **Export and import apps.** Use the menu to save your app settings and icons to one file and load them on another computer. The file never contains logins, cookies or profiles. It does contain app names and addresses in plain text.
+- **Check for updates.** Use the menu to ask GitHub for the latest version. Fjäder never checks on its own.
+- **Ctrl+N** adds an app and **Ctrl+F** searches in the manager.
+
 ## Language
 
 Choose **System default**, **Svenska** or **English** at the top of the manager. Changes apply immediately and are stored locally in `language.txt`. System default follows Swedish or English and uses English for other languages. System file pickers and desktop menus follow the operating system. Website and browser languages do not change.

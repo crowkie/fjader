@@ -12,6 +12,16 @@
 
 ![Fjäders Qt-gränssnitt på svenska med tre exempelappar och knappar för tillägg och redigering](docs/manager-sv.png)
 
+## Nytt i nästa version
+
+Funktionerna finns i källkoden men ingår ännu inte i filerna för 1.3.3.
+
+- **Zen Browser.** Välj **Zen** eller **Zen (Flatpak)** i redigeraren. Fjäder hoppar över Zens välkomstguide, döljer sidopanelen och visar appens namn i Zens övre list. Testat med Zen 1.28b på CachyOS. Flatpak och Windows är otestade. Zen innehåller inte uBlock Origin. Installera det på samma sätt som i Firefox.
+- **Visa alltid adressen.** Slå på reglaget i redigeraren för att hålla adressfältet synligt. Det passar bra för bank, e-post och andra appar där du loggar in, eftersom länkar kan leda till andra webbplatser.
+- **Exportera och importera appar.** Spara appinställningar och ikoner i en fil via menyn och läs in dem på en annan dator. Filen innehåller aldrig inloggningar, cookies eller profiler. Appnamn och adresser sparas i klartext.
+- **Sök efter uppdateringar.** Fråga GitHub efter senaste versionen via menyn. Fjäder söker aldrig på egen hand.
+- **Ctrl+N** lägger till en app och **Ctrl+F** söker i hanteraren.
+
 ## Språk
 
 Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Valet sparas lokalt i `language.txt`. Systemstandard följer svenska eller engelska och väljer engelska för andra språk. Systemets filväljare och menyer kan ha systemets eget språk. Valet påverkar inte webbläsaren eller webbplatserna.
