@@ -32,6 +32,8 @@ jobs:
         run: |
           try { Set-DisplayResolution -Width 1600 -Height 900 -Force } catch { Write-Output $_ }
           ./packaging/smoke.ps1 -Pictures pictures
+      - name: Check the upgrade from the Qt version
+        run: ./packaging/upgrade.ps1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

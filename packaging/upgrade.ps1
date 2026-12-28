@@ -1,0 +1,28 @@
+# Install the last Qt release, then this build on top of it. The web apps must stay.
+$ErrorActionPreference = 'Stop'
+$root = "$env:LOCALAPPDATA\fjader\desktop-x64"
+$apps = "$env:LOCALAPPDATA\fjader\apps"
+$menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Fjäder"
+$old = "$env:RUNNER_TEMP\old.exe"
+Invoke-WebRequest https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-Setup-x64.exe -OutFile $old
+if ((Get-FileHash $old).Hash -ne 'AB7E2CDBAF54554FE72DE56B40F32B4A6B94117FEC02001E7C26C7D9656405F4') { throw 'Old installer changed' }
+if ((Start-Process $old -ArgumentList '/S' -Wait -PassThru).ExitCode) { throw 'Old setup failed' }
+if (!(Test-Path "$root\PySide6")) { throw 'Not the Qt version' }
+& "$root\python.exe" -X utf8 -B -c "from fjader import core; core.save(core.App(core.new_id(), 'Uppgradering', 'https://example.org/', core.new_id(), browser='firefox'))"
+$before = Get-ChildItem $apps -Filter *.json | Get-FileHash | ForEach-Object Hash
+$links = (Get-ChildItem $menu).Name
+$version = python -c "from fjader import __version__; print(__version__)"
+if ((Start-Process ".\Fjader-$version-Setup-x64.exe" -ArgumentList '/S' -Wait -PassThru).ExitCode) { throw 'Upgrade failed' }
+$after = Get-ChildItem $apps -Filter *.json | Get-FileHash | ForEach-Object Hash
+if (!$before -or (Compare-Object $before $after)) { throw 'Web apps changed' }
+if (Compare-Object $links (Get-ChildItem $menu).Name) { throw 'Shortcuts changed' }
+if (Test-Path "$root\PySide6") { throw 'Qt was left behind' }
+$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+$app = Start-Process "$root\Fjader.exe" -PassThru
+for ($i=0; $i -lt 60 -and $app.MainWindowTitle -ne 'Fjäder'; $i++) { Start-Sleep -Milliseconds 500; $app.Refresh() }
+$modules = $app.Modules.ModuleName
+if ($app.MainWindowTitle -ne 'Fjäder' -or $modules -notcontains 'gtk-4-1.dll') { throw 'The GTK manager did not start' }
+$foreign = $app.Modules.FileName | Where-Object { $_ -notlike "$root\*" -and $_ -notlike "$env:SystemRoot\*" }
+Write-Output "Upgrade verified. $($before.Count) web apps kept. Libraries from elsewhere: $foreign"
+$null = $app.CloseMainWindow()
+if (!$app.WaitForExit(10000)) { $app.Kill(); throw 'Window did not close' }
