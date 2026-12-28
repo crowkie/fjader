@@ -46,6 +46,53 @@ def load_motion():
         Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
 
 
+class Scroller(Gtk.ScrolledWindow):
+    """Glide to a new position when a mouse wheel is turned.
+
+    GTK already follows a finger on a touchpad, but jumps for each wheel step.
+    """
+    def __init__(self, **options):
+        super().__init__(**options)
+        self.goal = 0
+        adjustment = self.get_vadjustment()
+        self.motion = Adw.SpringAnimation.new(
+            self, 0, 0, Adw.SpringParams.new(1, 1, 420),
+            Adw.PropertyAnimationTarget.new(adjustment, "value"))
+        self.motion.set_clamp(True)
+        wheel = Gtk.EventControllerScroll(
+            flags=Gtk.EventControllerScrollFlags.VERTICAL,
+            propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self.turned)
+        self.add_controller(wheel)
+
+    def turned(self, wheel, _, steps):
+        event = wheel.get_current_event()
+        # A menu that opens from this page scrolls by itself.
+        inside = event and event.get_surface() == self.get_native().get_surface()
+        if not inside or wheel.get_unit() != Gdk.ScrollUnit.WHEEL or wheel.get_current_event_state() & (
+                Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK):
+            self.motion.pause()
+            return False
+        return self.glide(steps)
+
+    def glide(self, steps):
+        adjustment = self.get_vadjustment()
+        end = adjustment.get_upper() - adjustment.get_page_size()
+        if end <= 0:
+            return False
+        moving = self.motion.get_state() == Adw.AnimationState.PLAYING
+        start = self.goal if moving else adjustment.get_value()
+        self.goal = min(end, max(0, start + steps * adjustment.get_page_size() ** (2 / 3) * 1.4))
+        # Keep the current speed, so quick turns feel like one movement.
+        speed = self.motion.get_velocity() if moving else 0
+        self.motion.pause()
+        self.motion.set_value_from(adjustment.get_value())
+        self.motion.set_value_to(self.goal)
+        self.motion.set_initial_velocity(speed)
+        self.motion.play()
+        return True
+
+
 def padded():
     return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20,
                    margin_top=16, margin_bottom=28, margin_start=18, margin_end=18)
@@ -60,8 +107,8 @@ def toolbar(body, title, start=None, end=None, width=680):
     view = Adw.ToolbarView()
     view.add_top_bar(bar)
     clamp = Adw.Clamp(maximum_size=width, child=body)
-    view.set_content(Gtk.ScrolledWindow(child=clamp, vexpand=True,
-                                       hscrollbar_policy=Gtk.PolicyType.NEVER))
+    view.set_content(Scroller(child=clamp, vexpand=True,
+                              hscrollbar_policy=Gtk.PolicyType.NEVER))
     return view
 
 
