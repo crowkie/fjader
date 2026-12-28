@@ -187,15 +187,39 @@ ANILIST = """/* Fjäder: AniList */
 /* End Fjäder: AniList */
 """
 
+# Miruro shows an open hand over its banner, poster rows and menu, since they can
+# be dragged. Use the normal pointers there, and keep the closed hand for a drag.
+MIRURO = r"""/* Fjäder: Miruro */
+@-moz-document regexp("https://([^/]+\\.)?miruro\\.[a-z]+(/.*)?") {
+  .hero:not(.dragging),
+  .inertia-rail:not(.dragging),
+  [data-pill-axis]:not([data-pill-dragging], [data-pill-dragging] *) { cursor: default !important; }
+  :is(.hero, .inertia-rail):not(.dragging) :is(a[href], button, [role="button"]),
+  :is(a[href], button, [role="button"])[data-pill-axis]:not([data-pill-dragging], [data-pill-dragging] *) { cursor: pointer !important; }
+}
+/* End Fjäder: Miruro */
+"""
+
+
+def site_style(address):
+    host = core.urlsplit(address).hostname or ""
+    if host == "anilist.co" or host.endswith(".anilist.co"):
+        return ANILIST
+    # The site moves between top-level domains, such as .tv and .cx.
+    if host.split(".")[-2:-1] == ["miruro"]:
+        return MIRURO
+    return ""
+
 
 def content_style(directory, address):
     path = directory / "chrome/userContent.css"
     original = path.read_bytes() if path.exists() else b""
-    block = ("\n" + ANILIST).encode()
-    existing = original.removesuffix(block)
-    host = core.urlsplit(address).hostname
-    if host == "anilist.co" or host.endswith(".anilist.co"):
-        existing += block
+    existing = original
+    for style in (ANILIST, MIRURO):
+        existing = existing.removesuffix(("\n" + style).encode())
+    style = site_style(address)
+    if style:
+        existing += ("\n" + style).encode()
     if original != existing:
         core.write(path, existing)
 
