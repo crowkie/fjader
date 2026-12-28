@@ -338,6 +338,50 @@ class TestFjader(unittest.TestCase):
         self.assertTrue((core.apps()[0].directory/"extensions/one@test.xpi").is_file())
         self.assertTrue(ui.Extensions(manager, core.apps()[0]).switches["one@test"].get_active())
         self.assertTrue(core.apps()[0].show_address)
+        # The dialogs are drawn once out of sight, and leave nothing behind.
+        def rehearse():
+            rehearsal = ui.Rehearsal(manager)
+            ui.GLib.source_remove(rehearsal.timer)
+            return rehearsal
+
+        def finished(rehearsal):
+            self.assertIsNone(manager.stack.get_child())
+            self.assertFalse(manager.cover.has_css_class("rehearsing"))
+            self.assertIsNone(rehearsal.stage)
+        before = sorted(core.BASE.rglob("*"))
+        with patch.object(manager, "get_visible_dialog", return_value=None):
+            for apps in (core.apps(), []):
+                with patch.object(core, "apps", return_value=apps):
+                    rehearsal, pages = rehearse(), set()
+                    for _ in range(40):
+                        if not rehearsal.step():
+                            break
+                        pages.add(type(rehearsal.stage).__name__)
+                        self.assertTrue(manager.cover.has_css_class("rehearsing"))
+                    self.assertEqual((pages, rehearsal.pages, rehearsal.steps), ({"Echo", "Stage"}, [], []))
+                    finished(rehearsal)
+            # It waits for the mouse and keyboard.
+            rehearsal = rehearse()
+            rehearsal.touch()
+            self.assertTrue(rehearsal.step())
+            self.assertIsNone(rehearsal.stage)
+            # A new language replaces the page halfway through.
+            rehearsal.touched = 0
+            rehearsal.step()
+            manager.languages.set_selected(1)
+            manager.languages.set_selected(2)
+            self.assertFalse(rehearsal.step())
+            finished(rehearsal)
+        # A real dialog stops it.
+        rehearsal = rehearse()
+        with patch.object(manager, "get_visible_dialog", return_value=screen):
+            self.assertFalse(rehearsal.step())
+        finished(rehearsal)
+        self.assertEqual(sorted(core.BASE.rglob("*")), before)
+        # A finished entrance is not left behind for GTK to replay.
+        manager.section.add_css_class("enter")
+        manager.settle(manager.section)
+        self.assertFalse(manager.section.has_css_class("enter"))
         # Regaining focus must not rebuild the list and restart its animations.
         section = manager.section
         manager.refresh()
