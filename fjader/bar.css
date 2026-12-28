@@ -1,0 +1,57 @@
+
+/* The look of the title bar, shared by every browser. It follows the manager:
+   a soft glow in the accent colour, and rounded buttons that change shape. */
+:root {
+  --fjader-bar: radial-gradient(420px 90px at 24px 0, color-mix(in srgb, AccentColor 26%, transparent), transparent),
+                color-mix(in srgb, Canvas 93%, AccentColor);
+  --fjader-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+}
+
+/* Windows draws its own buttons, and its snap menu depends on their size. */
+@media (-moz-platform: linux) {
+  :root[customtitlebar]:not([customizing]) .titlebar-buttonbox {
+    --titlebar-button-size: 30px !important;
+    --titlebar-button-spacing: 3px !important;
+    --titlebar-button-end-spacing: 5px !important;
+  }
+  :root[customtitlebar]:not([customizing]) .titlebar-button {
+    background: none !important;
+
+    > .toolbarbutton-icon {
+      width: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+      border-radius: 10px !important;
+      background-color: color-mix(in srgb, currentColor 9%, transparent) !important;
+      background-size: 16px !important;
+      color: CanvasText !important;
+      stroke: CanvasText !important;
+      opacity: 1 !important;
+    }
+    &:hover > .toolbarbutton-icon {
+      border-radius: 15px !important;
+      background-color: color-mix(in srgb, AccentColor 34%, transparent) !important;
+    }
+    &:active > .toolbarbutton-icon {
+      border-radius: 8px !important;
+      background-color: color-mix(in srgb, AccentColor 50%, transparent) !important;
+      transform: scale(0.9);
+    }
+    &.titlebar-close:hover > .toolbarbutton-icon {
+      color: AccentColorText !important;
+      stroke: AccentColorText !important;
+      background-color: AccentColor !important;
+    }
+  }
+  :root[customtitlebar]:-moz-window-inactive .titlebar-button:not(:hover) > .toolbarbutton-icon {
+    background-color: color-mix(in srgb, currentColor 5%, transparent) !important;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[customtitlebar] .titlebar-button > .toolbarbutton-icon {
+      transition: border-radius 350ms var(--fjader-spring), transform 350ms var(--fjader-spring),
+                  background-color 200ms cubic-bezier(0.2, 0, 0, 1) !important;
+    }
+    :root[customtitlebar] .titlebar-close:hover:not(:active) > .toolbarbutton-icon { transform: rotate(90deg); }
+  }
+}
