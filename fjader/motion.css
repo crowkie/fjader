@@ -1,0 +1,94 @@
+/* Motion for the GTK manager, inspired by Material 3 Expressive. Shapes morph
+   while pressed, state layers fade, and new content settles with a small spring.
+   GTK skips all of it when animations are turned off in the system settings. */
+
+/* The overshooting curves stand in for Material's spatial springs. Colour and
+   opacity use a plain curve, since an overshoot there reads as a flicker. */
+.motion button,
+.motion menubutton > button,
+.motion dropdown > button {
+  transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+              transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+              background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.motion button { border-radius: 17px; }
+.motion button:active,
+.motion button:checked { border-radius: 9px; }
+.motion button:active { transform: scale(0.94); }
+.motion windowcontrols > button { border-radius: 9999px; }
+.motion windowcontrols > button:active { transform: none; }
+
+/* The add button is the one main action, so it gets the larger gesture. */
+.motion button.fab { border-radius: 12px; }
+.motion button.fab > image { transition: transform 500ms cubic-bezier(0.42, 1.67, 0.21, 0.9); }
+.motion button.fab:hover { border-radius: 17px; }
+.motion button.fab:hover > image { transform: rotate(90deg); }
+.motion button.fab:active { border-radius: 9px; transform: scale(0.9); }
+
+/* App rows */
+.motion row.app {
+  transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.motion row.app image.logo {
+  transition: transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+}
+.motion row.app:hover image.logo,
+.motion row.app:focus-visible image.logo { transform: scale(1.1); }
+.motion row.app:active image.logo { transform: scale(0.9); }
+
+@keyframes fjader-enter {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fjader-launch {
+  0% { transform: none; }
+  25% { transform: translateY(3px) scale(0.76); }
+  55% { transform: translateY(-7px) scale(1.3) rotate(-6deg); }
+  80% { transform: translateY(1px) scale(0.94) rotate(2deg); }
+  100% { transform: none; }
+}
+@keyframes fjader-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.motion .enter { animation: fjader-enter 450ms cubic-bezier(0.05, 0.7, 0.1, 1) backwards; }
+.motion .enter-1 { animation-delay: 35ms; }
+.motion .enter-2 { animation-delay: 70ms; }
+.motion .enter-3 { animation-delay: 105ms; }
+.motion .enter-4 { animation-delay: 140ms; }
+.motion .enter-5 { animation-delay: 175ms; }
+.motion .enter-6 { animation-delay: 210ms; }
+.motion .enter-7 { animation-delay: 245ms; }
+.motion row.launching image.logo { animation: fjader-launch 700ms cubic-bezier(0.2, 0, 0, 1) 2; }
+.motion image.pop { animation: fjader-pop 450ms cubic-bezier(0.42, 1.67, 0.21, 0.9); }
+
+/* Material's switch thumb grows as it turns on and stretches under a press. */
+.motion switch > slider {
+  transition: transform 300ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+              background-color 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.motion switch:not(:checked) > slider { transform: scale(0.78); }
+.motion switch:checked > slider { transform: none; }
+.motion switch:active > slider { transform: scale(1.1); }
+
+/* Some desktop themes give the selected entry a text colour for a highlight
+   that another of their rules removes. Always set the text and its background
+   together so that every state stays readable. */
+.motion popover listview > row,
+.motion popover modelbutton {
+  color: @popover_fg_color;
+  transition: background-color 200ms cubic-bezier(0.2, 0, 0, 1),
+              border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+}
+.motion popover listview > row label,
+.motion popover listview > row image,
+.motion popover modelbutton label { color: inherit; }
+.motion popover listview > row:hover,
+.motion popover modelbutton:hover,
+.motion popover modelbutton:selected { background-color: alpha(@popover_fg_color, 0.1); }
+.motion popover listview > row:selected { background-color: alpha(@accent_bg_color, 0.3); border-radius: 12px; }
+.motion popover listview > row:selected:hover { background-color: alpha(@accent_bg_color, 0.42); }
+.motion popover listview > row:active,
+.motion popover modelbutton:active { background-color: alpha(@popover_fg_color, 0.16); border-radius: 16px; }

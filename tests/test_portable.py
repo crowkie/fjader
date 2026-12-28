@@ -75,7 +75,7 @@ class PortableTests(unittest.TestCase):
                 window.resize(410, 500)
                 qt.processEvents()
                 row = window.rows.itemWidget(window.rows.item(0))
-                buttons = row.findChildren(portable.QPushButton)
+                buttons = row.findChildren(portable.Button)
                 self.assertEqual(len(buttons), 3)
                 self.assertLess(buttons[-1].geometry().right(), window.rows.viewport().width())
                 with patch("fjader.wolf.launch", return_value=(None, False)) as launch:
@@ -86,6 +86,34 @@ class PortableTests(unittest.TestCase):
                 self.assertEqual(core.apps()[0].browser, "firefox")
                 window.close()
                 qt.processEvents()
+
+    def test_motion(self):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from fjader import motion, portable
+        from PySide6.QtTest import QTest
+        qt = portable.QApplication.instance() or portable.QApplication([])
+        for enabled in (True, False):
+            with patch.object(motion, "enabled", return_value=enabled):
+                switch = motion.Switch()
+                switch.setChecked(True)
+                self.assertEqual(switch.place, 1)
+                switch.show()
+                switch.click()
+                button = motion.Button("Save")
+                button.show()
+                button.click()
+                box = portable.QWidget()
+                portable.QVBoxLayout(box)
+                motion.enter(box, 1)
+                self.assertEqual(box.graphicsEffect() is not None, enabled)
+                box.show()
+                QTest.qWait(900 if enabled else 0)
+                self.assertAlmostEqual(switch.place, 0)
+                self.assertEqual(button.strength, 0)
+                self.assertIsNone(box.graphicsEffect())
+                for widget in (switch, button, box):
+                    widget.close()
+        qt.processEvents()
 
     def test_live_language(self):
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
