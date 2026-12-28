@@ -1,4 +1,4 @@
-"""Firefox and LibreWolf profile preparation and startup."""
+"""Firefox, LibreWolf and Zen profile preparation and startup."""
 from .language import tr
 import base64
 from enum import Enum
@@ -81,8 +81,8 @@ def extension_info(app):
         return tr("On automatically in this profile"), False
     if state == ExtensionState.DISABLED:
         return tr("Disabled in this profile. Enable it in Manage extensions."), False
-    if app.browser.startswith("firefox"):
-        return tr("Not confirmed in this Firefox profile. Installation is optional."), True
+    if not browsers.bundles_ublock(app.browser):
+        return tr("Not confirmed in this profile. Installation is optional."), True
     return tr("LibreWolf normally includes uBlock Origin. Check this profile after first launch."), False
 
 
@@ -97,7 +97,32 @@ WINDOW_SHORTCUTS = (
 )
 
 
-def configure_shortcuts(directory):
+# Zen reads the same file but adds commands for windows, spaces, split view
+# and its sidebar. None of them have a visible way back in an app window.
+ZEN_SHORTCUTS = (
+    "zen-new-unsynced-window", "zen-new-little-window", "zen-new-empty-split-view",
+    "zen-split-view-grid", "zen-split-view-vertical", "zen-split-view-horizontal",
+    "zen-compact-mode-toggle", "zen-compact-mode-show-sidebar", "zen-toggle-sidebar",
+    "zen-library-toggle", "zen-workspace-forward", "zen-workspace-backward",
+)
+
+# Skip the welcome tour, keep one toolbar at the top for the app name and
+# address, and never mirror or restore tabs between app windows.
+ZEN_PREFS = {
+    "zen.welcome-screen.seen": True,
+    "zen.watermark.enabled": False,
+    "zen.view.use-single-toolbar": False,
+    "zen.view.hide-window-controls": False,
+    "zen.theme.content-element-separation": 0,
+    "zen.urlbar.open-on-startup": False,
+    "zen.window-sync.enabled": False,
+    "zen.session-store.restore-unsynced-windows": False,
+    "zen.workspaces.continue-where-left-off": False,
+    "zen.updates.show-update-notification": False,
+}
+
+
+def configure_shortcuts(directory, shortcuts=WINDOW_SHORTCUTS):
     # Gecko CustomKeys uses an empty object to clear a built-in shortcut.
     path = directory / "customKeys.json"
     try:
@@ -106,9 +131,14 @@ def configure_shortcuts(directory):
         keys = {}
     if not isinstance(keys, dict):
         raise ValueError(tr("The profile has an invalid customKeys.json. The file was left unchanged."))
-    if any(keys.get(key) != {} for key in WINDOW_SHORTCUTS):
-        keys.update({key: {} for key in WINDOW_SHORTCUTS})
+    if any(keys.get(key) != {} for key in shortcuts):
+        keys.update({key: {} for key in shortcuts})
         core.write(path, json.dumps(keys, ensure_ascii=False, indent=2))
+
+
+def stylesheet(app):
+    # Zen keeps its tabs and address bar in other containers than Firefox.
+    return core.ROOT / ("zen.css" if browsers.family(app.browser) == "zen" else "window.css")
 
 
 def window_styles(app):
@@ -133,7 +163,7 @@ def window_styles(app):
             pass  # A damaged icon should not prevent the app from opening.
     variables = (f":root {{ --fjader-name: {name}; --fjader-icon: {icon}; "
                  f"--fjader-tile: {tile}; --fjader-size: {size}; }}\n")
-    return variables + (core.ROOT / "window.css").read_text(encoding="utf-8")
+    return variables + stylesheet(app).read_text(encoding="utf-8")
 
 
 # AniList has its own theme switch, independent of prefers-color-scheme.
@@ -176,7 +206,7 @@ def update_chrome(app):
     path = app.directory / "chrome/userChrome.css"
     icon = app.icon.read_bytes() if app.icon.is_file() else b""
     prefix = sha256(b"v1" + json.dumps(app.name).encode() + b"\0" +
-                    (core.ROOT / "window.css").read_bytes() + b"\0" + icon)
+                    stylesheet(app).read_bytes() + b"\0" + icon)
     def tagged(css):
         digest = prefix.copy()
         digest.update(css)
@@ -193,8 +223,11 @@ def prepare(app, addons=False):
     directory = app.directory
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     available(directory)
-    configure_shortcuts(directory)
+    zen = browsers.family(app.browser) == "zen"
+    configure_shortcuts(directory, WINDOW_SHORTCUTS + (ZEN_SHORTCUTS if zen else ()))
     prefs = {
+        # Read by the generated stylesheet through a -moz-pref media query.
+        "fjader.show-address": app.show_address,
         "toolkit.legacyUserProfileCustomizations.stylesheets": not addons,
         "browser.tabs.inTitlebar": int(app.modern_header and not addons),
         "sidebar.verticalTabs": False,
@@ -226,6 +259,8 @@ def prepare(app, addons=False):
         "privacy.clearOnShutdown.cookies": not app.keep,
         "browser.sessionstore.privacy_level": 0 if app.keep else 2,
     }
+    if zen:
+        prefs.update(ZEN_PREFS)
     content = "".join(f'user_pref("{k}", {json.dumps(v)});\n' for k, v in prefs.items())
     prefs_path = directory / "user.js"
     if not prefs_path.is_file() or prefs_path.read_bytes() != content.encode():
@@ -247,7 +282,7 @@ def launch(uid, addons=False, measure=None, *, diagnostic_blank=False, install_u
         app = core.load(uid)
         status = ublock(app) if app.require_ubo and not addons else ExtensionState.ACTIVE
         # Only a deliberate click in the extension dialog may open Mozilla Add-ons.
-        install = install_ubo and app.browser.startswith("firefox") and ublock(app) == ExtensionState.UNKNOWN
+        install = install_ubo and not browsers.bundles_ublock(app.browser) and ublock(app) == ExtensionState.UNKNOWN
         addons = addons or install_ubo or status != ExtensionState.ACTIVE
         if app.browser in browsers.FLATPAKS and not browsers.installed(app.browser):
             raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
@@ -260,8 +295,11 @@ def launch(uid, addons=False, measure=None, *, diagnostic_blank=False, install_u
             args[-1] = "about:blank"
         if measure:
             measure(tr("Profile ready, starting browser"))
-        child = subprocess.Popen(args, env=env,
-                                 start_new_session=not core.WINDOWS)
+        try:
+            child = subprocess.Popen(args, env=env, start_new_session=not core.WINDOWS)
+        except FileNotFoundError as exc:
+            raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(
+                browser=browsers.LABELS[app.browser])) from exc
         if measure:
             measure(tr("Browser process created"))
         core.write(app.directory / "fjader.pid", str(child.pid))

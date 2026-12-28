@@ -5,14 +5,14 @@ import threading
 import webbrowser
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal, QTimer, QSize, Slot
-from PySide6.QtGui import QIcon, QPixmap
+from PySide6.QtGui import QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QScrollArea, QDialog, QFileDialog, QSizePolicy,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QMenu, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 from .design import Selector, dark_theme, Switch, card, icon, label, row, style, tool
-from . import browsers, core, icons, wolf
+from . import browsers, core, icons, transfer, updates, wolf
 
 
 def external(address):
@@ -103,6 +103,10 @@ class Editor(QDialog):
         self.header = Switch()
         self.header.setChecked(app.modern_header if app else True)
         row(window, tr("Compact title bar"), self.header, tr("Show the app icon and name."))
+        self.show_address = Switch()
+        self.show_address.setChecked(app.show_address if app else False)
+        row(window, tr("Always show the address"), self.show_address,
+            tr("Shows which site you are on. Otherwise press Ctrl+L to see it."))
         self.width_box, self.height_box = QSpinBox(), QSpinBox()
         for title, spin, low, high, value in (
                 (tr("Width (px)"), self.width_box, 360, 7680, app.width if app else 1200),
@@ -268,7 +272,8 @@ class Editor(QDialog):
             app = core.App(self.uid, self.name.text().strip(), core.site_address(self.address.text()),
                            self.profile.currentData(), self.width_box.value(), self.height_box.value(),
                            self.keep.isChecked(), self.require.isChecked(), self.header.isChecked(),
-                           self.engine.currentData(), auto_icon=self.pending_icon == self.address.text().strip())
+                           self.engine.currentData(), auto_icon=self.pending_icon == self.address.text().strip(),
+                           show_address=self.show_address.isChecked())
             if not browsers.installed(app.browser):
                 raise ValueError(tr("Install {browser} or choose another browser.").format(browser=browsers.LABELS[app.browser]))
             core.save(app, self.image)
@@ -284,6 +289,8 @@ class AppList(QListWidget):
 
 
 class Manager(QWidget):
+    checked = Signal(object, str)
+
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"Fjäder {__version__}")
@@ -308,6 +315,11 @@ class Manager(QWidget):
         layout.addLayout(top)
         self.add = add
         top.addWidget(add)
+        self.more = tool("menu", tr("More"), self.show_menu, self.fg)
+        top.addWidget(self.more)
+        self.checked.connect(self.finish_check, Qt.QueuedConnection)
+        QShortcut(QKeySequence("Ctrl+N"), self, lambda: self.edit(None))
+        QShortcut(QKeySequence("Ctrl+F"), self, self.search.setFocus)
         layout.addSpacing(5)
         header = QHBoxLayout()
         self.heading = label("", "heading")
@@ -347,10 +359,62 @@ class Manager(QWidget):
         self.hint.setText(tr("Click to launch. Close the app before managing extensions."))
         self.languages.setItemText(0, tr("System default"))
         for control, title in ((self.languages, tr("Language")), (self.add, tr("New app")),
-                               (self.open_link, tr("Open link in default browser"))):
+                               (self.open_link, tr("Open link in default browser")), (self.more, tr("More"))):
             control.setToolTip(title)
             control.setAccessibleName(title)
         self.refresh()
+
+    def show_menu(self):
+        menu = QMenu(self)
+        menu.addAction(tr("Export apps…"), self.export)
+        menu.addAction(tr("Import apps…"), self.restore)
+        menu.addSeparator()
+        menu.addAction(tr("Check for updates"), self.check_updates)
+        menu.exec(self.more.mapToGlobal(self.more.rect().bottomLeft()))
+        menu.deleteLater()
+
+    def export(self):
+        name, _ = QFileDialog.getSaveFileName(self, tr("Export apps"), "fjader-apps.json", "JSON (*.json)")
+        if name:
+            try:
+                report(self, tr("Exported apps: {count}.").format(count=transfer.export_apps(Path(name))))
+            except Exception as exc:
+                report(self, exc)
+
+    def restore(self):
+        name, _ = QFileDialog.getOpenFileName(self, tr("Import apps"), "", "JSON (*.json)")
+        if name:
+            try:
+                report(self, transfer.summary(transfer.import_apps(Path(name))))
+            except Exception as exc:
+                report(self, exc)
+            self.refresh()
+
+    def check_updates(self):
+        self.more.setEnabled(False)
+
+        def worker():
+            try:
+                version, error = updates.newer(), ""
+            except Exception as exc:
+                version, error = None, str(exc)
+            try:
+                self.checked.emit(version, error)
+            except RuntimeError:
+                pass  # The manager was closed.
+        threading.Thread(target=worker, daemon=True).start()
+
+    @Slot(object, str)
+    def finish_check(self, version, error):
+        self.more.setEnabled(True)
+        if error or not version:
+            report(self, error or updates.message(None))
+        elif question(self, tr("Check for updates"), updates.message(version) + "\n" + tr("Open the download page?"),
+                      QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes:
+            try:
+                external(updates.PAGE)
+            except Exception as exc:
+                report(self, exc)
 
     def resizeEvent(self, event):
         margin = max(18, min(64, (self.width()-400)//4))

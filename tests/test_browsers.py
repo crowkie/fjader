@@ -22,7 +22,7 @@ class BrowserTests(unittest.TestCase):
         a = self.a
         self.assertEqual(a.directory, core.PROFILES/a.profile)
         apps = [replace(a, browser=b) for b in browsers.LABELS]
-        self.assertEqual(len({app.directory for app in apps}), 4)
+        self.assertEqual(len({app.directory for app in apps}), len(browsers.LABELS))
         with self.assertRaises(ValueError):
             replace(a, browser="../any")
 
@@ -36,6 +36,41 @@ class BrowserTests(unittest.TestCase):
                                  [f"--filesystem={a.directory}"])
                 self.assertEqual(args[args.index(appid)+1], "--new-instance")
                 self.assertEqual(args[args.index("--profile")+1], str(a.directory))
+
+    def test_zen_profile(self):
+        a = replace(self.a, browser="zen")
+        wolf.prepare(a)
+        prefs = (a.directory / "user.js").read_text()
+        self.assertIn('user_pref("zen.welcome-screen.seen", true)', prefs)
+        self.assertIn('user_pref("zen.view.use-single-toolbar", false)', prefs)
+        self.assertIn("#zen-appcontent-navbar-container", (a.directory / "chrome/userChrome.css").read_text())
+        self.assertIn("zen-new-little-window", (a.directory / "customKeys.json").read_text())
+        for browser in ("firefox", "librewolf"):
+            other = replace(self.a, browser=browser)
+            wolf.prepare(other)
+            for name in ("user.js", "customKeys.json", "chrome/userChrome.css"):
+                self.assertNotIn("zen", (other.directory / name).read_text())
+
+    @unittest.skipIf(core.WINDOWS, "Linux commands")
+    def test_zen_command(self):
+        for available, expected in ((("zen-browser", "zen"), "zen-browser"), (("zen",), "zen"), ((), "zen-browser")):
+            with patch("fjader.browsers.shutil.which", side_effect=lambda name, found=available: name if name in found else None):
+                self.assertEqual(browsers.prefix(replace(self.a, browser="zen")), [expected])
+                self.assertEqual(browsers.installed("zen"), bool(available))
+
+    def test_show_address(self):
+        for value in (False, True):
+            wolf.prepare(replace(self.a, show_address=value))
+            self.assertIn(f'"fjader.show-address", {str(value).lower()}', (self.a.directory / "user.js").read_text())
+
+    @unittest.skipIf(core.WINDOWS, "Linux launcher")
+    def test_missing_browser_and_app(self):
+        core.save(replace(self.a, browser="firefox"))
+        with patch("fjader.wolf.subprocess.Popen", side_effect=FileNotFoundError(2, "firefox")):
+            with self.assertRaisesRegex(FileNotFoundError, "Firefox"):
+                wolf.launch(self.a.id)
+        with self.assertRaisesRegex(ValueError, "no longer|finns inte"):
+            core.load(core.new_id())
 
     def test_windows_args(self):
         a = replace(self.a, browser="firefox", name="One: test?")
@@ -186,7 +221,7 @@ class BrowserTests(unittest.TestCase):
             a.directory.mkdir(parents=True, exist_ok=True)
             data = a.directory / "extensions.json"
             data.write_text('{"addons":[]}')
-            self.assertEqual(wolf.extension_info(a)[1], browser.startswith("firefox"))
+            self.assertEqual(wolf.extension_info(a)[1], not browser.startswith("librewolf"))
             addon = {"id": "uBlock0@raymondhill.net", "active": True}
             for disabled in (True, False):
                 addon["userDisabled"] = disabled

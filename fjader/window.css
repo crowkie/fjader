@@ -57,13 +57,16 @@
   unicode-bidi: isolate;
 }
 
-/* Ctrl+L reveals the actual origin. Never collapse the notification area. */
-:root:not([customizing]) #nav-bar:not(:focus-within):not([open]):not(:has([open="true"])) {
-  min-height: 0 !important;
-  height: 0 !important;
-  overflow: clip !important;
-  padding-block: 0 !important;
-  border: none !important;
-  opacity: 0 !important;
+/* Without the address bar option, Ctrl+L reveals the actual origin.
+   Never collapse the notification area. */
+@media not -moz-pref("fjader.show-address") {
+  :root:not([customizing]) #nav-bar:not(:focus-within):not([open]):not(:has([open="true"])) {
+    min-height: 0 !important;
+    height: 0 !important;
+    overflow: clip !important;
+    padding-block: 0 !important;
+    border: none !important;
+    opacity: 0 !important;
+  }
 }
 #navigator-toolbox { border-bottom: none !important; }

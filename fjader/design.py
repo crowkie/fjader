@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt, QByteArray
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QPalette, QPen
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (QComboBox, QCheckBox, QHBoxLayout, QLabel, QPushButton,
-                               QVBoxLayout, QWidget, QSizePolicy)
+                               QVBoxLayout, QWidget)
 
 PATHS = {
     "add": "M5 12h14M12 5v14",
@@ -11,6 +11,7 @@ PATHS = {
     "edit": "M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M5 15l4 4",
     "extensions": "M12 2l8 3v6q0 7-8 11Q4 18 4 11V5zM8 8l8 8",
     "reset": "M3 12l6-7h12v14H9zM11 9l6 6M11 15l6-6",
+    "menu": "M5 7h14M5 12h14M5 17h14",
     "search": "M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0M15 15l6 6",
 }
 
@@ -87,6 +88,9 @@ def style(window):
         QComboBox::down-arrow {{image:none;width:0px;height:0px}}
         QComboBox QAbstractItemView {{background:{card};color:{fg};outline:none;
             border:1px solid {edge};padding:4px;selection-background-color:{hover};selection-color:{fg}}}
+        QMenu {{background:{card};border:1px solid {edge};padding:4px}}
+        QMenu::item {{padding:6px 18px;border-radius:5px}}
+        QMenu::item:selected {{background:{hover}}}
         QComboBox QAbstractItemView::item {{min-height:28px;padding:2px 6px}}
     """)
     return fg
