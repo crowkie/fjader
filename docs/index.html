@@ -29,35 +29,81 @@
       <p class="intro">Turn a site into a desktop app with Firefox or LibreWolf. Give it a name, an icon and a profile of its own.</p>
       <div class="actions"><a class="primary" href="#install">Get Fjäder <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/tag/v1.3.3">Release notes ↗</a></div>
     </div>
-    <div class="art" role="img" aria-label="Illustration of a web app with its own compact window header, icon and no tab strip">
-      <div class="window">
-        <div class="bar"><span class="symbol">◒</span> Atlas <span class="controls">−　□　×</span></div>
-        <div class="lake">
-          <svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <div class="art">
+      <svg class="desktop" viewBox="0 0 640 400" role="img" aria-label="Illustration of a desktop with Fjäder in the side bar and a web app open in its own window, without browser tabs">
+        <defs>
+          <clipPath id="screen"><rect width="640" height="400" rx="24"/></clipPath>
+          <clipPath id="page"><path d="M0 32h350v200a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z"/></clipPath>
+        </defs>
+        <g clip-path="url(#screen)">
+          <image href="wallpaper.svg" width="640" height="400"/>
+          <g class="widgets">
+            <g fill="#17103ab8" stroke="#cdbdff" stroke-width="1.200">
+              <rect x="58" y="14" width="84" height="54" rx="13"/>
+              <rect x="58" y="78" width="84" height="98" rx="13"/>
+              <rect x="152" y="14" width="96" height="54" rx="13"/>
+              <rect x="526" y="14" width="100" height="136" rx="16"/>
+            </g>
+            <g fill="none" stroke="#cdbdff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M90 31h20a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H90a3 3 0 0 1-3-3V34a3 3 0 0 1 3-3zM93 37l4 4-4 4M101 45h6"/>
+              <path d="M172 45a6 6 0 0 1 1-12 9 9 0 0 1 17 2 5 5 0 0 1 0 10zM175 51l-1 3M182 51l-1 3M189 51l-1 3"/>
+            </g>
+            <text x="204" y="46" class="deg">6°</text>
+            <g fill="none" stroke="#cdbdff" stroke-width="4" stroke-linecap="round"><circle cx="82" cy="105" r="14" stroke="#ffffff26"/><circle cx="82" cy="105" r="14" pathLength="100" stroke-dasharray="22 100" transform="rotate(-90 82 105)"/><circle cx="119" cy="105" r="11" stroke="#ffffff26"/><circle cx="119" cy="105" r="11" pathLength="100" stroke-dasharray="26 100" transform="rotate(-90 119 105)"/><circle cx="82" cy="146" r="14" stroke="#ffffff26"/><circle cx="82" cy="146" r="14" pathLength="100" stroke-dasharray="38 100" transform="rotate(-90 82 146)"/><circle cx="119" cy="146" r="11" stroke="#ffffff26"/><circle cx="119" cy="146" r="11" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 119 146)"/></g>
+            <g class="clock" text-anchor="middle"><text x="576" y="68" fill="#cdbdff">02</text><text x="576" y="112" fill="#e9e1f7">04</text></g>
+            <rect x="548" y="124" width="56" height="12" rx="6" fill="#ffffff1f"/><path stroke="#cdbdff" stroke-width="3" stroke-linecap="round" d="M557 130h38"/>
+          </g>
+          <g class="side">
+            <rect x="10" y="14" width="36" height="372" rx="18" fill="#110d22"/>
+            <g fill="#cdbdff"><circle cx="28" cy="34" r="6"/><rect x="21" y="52" width="14" height="46" rx="7"/><circle cx="28" cy="108" r="3" opacity=".5"/><circle cx="28" cy="120" r="3" opacity=".5"/></g>
+            <g class="pins">
+              <image href="icon.svg" x="12" y="142" width="32" height="32"/>
+              <g transform="translate(15 180)"><rect width="26" height="26" rx="8" fill="#a5ecde"/><circle cx="17" cy="9" r="3" fill="#fff6d8"/><path fill="#123f4c" d="M4 19.500 10 10.500q.8-1.200 1.600 0L15 15l1.400-1.900q.7-.9 1.400 0L22 19.500q-9 3-18 0z"/></g>
+              <g transform="translate(15 216)"><rect width="26" height="26" rx="8" fill="#ffdc8f"/><path fill="none" stroke="#483616" stroke-width="2.200" stroke-linecap="round" d="M8 9h10M8 13h10M8 17h6"/></g>
+              <g transform="translate(15 252)"><rect width="26" height="26" rx="8" fill="#ff8fab"/><path fill="none" stroke="#5a1230" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M10 18V8l8-1.500v10"/><g fill="#5a1230"><circle cx="8.500" cy="18" r="2.300"/><circle cx="16.500" cy="16.500" r="2.300"/></g></g>
+            </g>
+            <rect x="11.500" y="187" width="2.500" height="12" rx="1.250" fill="#cdbdff"/>
+            <g fill="none" stroke="#cdbdff" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M22 312h12v11H22zM22 316h12M25 310v3M31 310v3M23 337h3l4-3v10l-4-3h-3zM33 336q2 3 0 6"/><path stroke="#ffb4ab" d="M25 358a5 5 0 1 0 6 0M28 355v5"/></g>
+          </g>
+          <g class="place"><g class="window">
+            <rect y="6" width="350" height="248" rx="18" fill="#0a0620" opacity=".35"/>
+            <rect width="350" height="248" rx="16" fill="#162630"/>
+            <g transform="translate(9 5) scale(.85)"><rect width="26" height="26" rx="8" fill="#a5ecde"/><circle cx="17" cy="9" r="3" fill="#fff6d8"/><path fill="#123f4c" d="M4 19.500 10 10.500q.8-1.200 1.600 0L15 15l1.400-1.900q.7-.9 1.400 0L22 19.500q-9 3-18 0z"/></g>
+            <text x="38" y="21" class="title">Atlas</text>
+            <path fill="none" stroke="#afc0c7" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" d="M285 16h8M305 12h8v8h-8zM325 12l8 8m0-8-8 8"/>
+            <g clip-path="url(#page)"><svg y="32" width="350" height="216" viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice">
             <defs>
-              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#87d4c8"/><stop offset=".7" stop-color="#fff0cd"/></linearGradient>
-              <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#94d5ca"/><stop offset="1" stop-color="#33808b"/></linearGradient>
+            <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6cc5c4"/><stop offset=".38" stop-color="#b9e3cb"/><stop offset=".66" stop-color="#ffe9c0"/></linearGradient>
+            <linearGradient id="far" x2="0" y2="1"><stop stop-color="#7fb6bf"/><stop offset="1" stop-color="#b5d6c9"/></linearGradient>
+            <linearGradient id="mid" x2="0" y2="1"><stop stop-color="#3f8693"/><stop offset="1" stop-color="#74aeb0"/></linearGradient>
+            <linearGradient id="near" x2="0" y2="1"><stop stop-color="#1f5d70"/><stop offset="1" stop-color="#2f7381"/></linearGradient>
+            <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#bfe3cd"/><stop offset=".4" stop-color="#6fbcbb"/><stop offset="1" stop-color="#2b7583"/></linearGradient>
+            <path id="pine" d="M0-34C3-27 6-23 9-20Q6-19 5-20 8-13 13-9 9-8 7-9 10-4 15 0H-15Q-10-4-7-9-9-8-13-9-8-13-5-20-6-19-9-20-6-23 0-34z"/>
             </defs>
-            <path fill="url(#sky)" d="M0 0h500v300H0z"/>
-            <circle cx="335" cy="99" r="44" fill="#fff9db"/>
-            <path fill="#8bbec1" d="M0 90l64 36 62-34 74 40 56-23 96 40 98-59 50 14v125H0z"/>
-            <path fill="#5799a3" d="M0 72l94 50 43 2 76 41 59-18 25 8 44 14 95-58 64-12v101H0z"/>
-            <path fill="#26647a" d="M0 80l69 45 93 47 35 12 50 9H0zm500 23-63 25-42 33-95 34h200z"/>
-            <path fill="url(#sea)" d="M0 191h500v109H0z"/>
-            <path stroke="#eff9da" stroke-width="2" opacity=".8" d="M312 197h45m-26 7h30m-50 9h43m-24 13h39m-70 11h49m-22 14h25"/>
-            <path fill="#163e53" d="M0 137l108 54 17 10 54 17-92 6 94 27 35 49H0zm500 21-84 31-21 11 67 5 38 14z"/>
-            <path fill="#0d2b3c" d="M0 179l35 49 69 22 46 50H0zm500 32-27-4-24 21-104 34-32 38h187z"/>
-            <path fill="none" stroke="#1b6171" stroke-width="2" stroke-linecap="round" d="M217 72q6-2 11 4 2-6 10-7m-39 16q5-1 8 3 2-5 7-5"/>
-          </svg>
-        </div>
-      </div>
-      <div class="dock"><img src="icon.svg" alt="" width="34" height="34"><span class="symbol">◒</span><span class="notes">≡</span></div>
+            <path fill="url(#sky)" d="M0 0h500v320H0z"/>
+            <g class="sun" fill="#fff8dc"><circle cx="318" cy="104" r="74" opacity=".16"/><circle cx="318" cy="104" r="56" opacity=".28"/><circle cx="318" cy="104" r="38"/></g>
+            <g class="clouds" fill="#fff" opacity=".5"><path d="M62 66a9 9 0 0 1 9-9h7a16 16 0 0 1 30-3 12 12 0 0 1 17 3h9a9 9 0 0 1 0 18H71a9 9 0 0 1-9-9z"/><path d="M404 50a6 6 0 0 1 6-6h6a11 11 0 0 1 20-1h10a6.500 6.500 0 0 1 0 13h-36a6 6 0 0 1-6-6z"/></g>
+            <path fill="url(#far)" d="M0 150C32 138 58 104 84 92q8-4 16 3c22 20 38 42 60 46 24 2 42-28 62-38q8-4 15 3c22 22 40 46 66 46 30 0 56-44 82-56q9-4 17 3c24 22 58 42 98 48v73H0z"/>
+            <path fill="url(#mid)" d="M0 128c28 4 52 34 88 46 34 12 56 2 86 8s54 22 88 20c44-2 70-26 104-42 40-20 88-38 134-40v90H0z"/>
+            <path fill="url(#near)" d="M0 164c40 4 76 26 116 36 28 7 54 8 78 10H0zm500-14c-38 6-74 30-112 44-26 10-52 14-76 16h188z"/>
+            <path fill="url(#sea)" d="M0 208h500v112H0z"/>
+            <path class="glints" fill="none" stroke="#fff8dc" stroke-width="3.500" stroke-linecap="round" opacity=".85" d="M290 216h56M300 225h42M284 234h48M306 243h34M292 253h42M308 264h22"/>
+            <g fill="#17485a"><path d="M0 222c44 0 92 6 134 20 6 2 4 6-2 6-46 4-90 4-132 4zm500-2c-40 2-78 8-112 20-6 2-5 6 1 6 38 4 74 5 111 5z"/><use href="#pine" transform="translate(18 232) scale(0.62)"/><use href="#pine" transform="translate(38 236) scale(0.8)"/><use href="#pine" transform="translate(58 235) scale(0.6)"/><use href="#pine" transform="translate(76 238) scale(0.72)"/><use href="#pine" transform="translate(96 240) scale(0.5)"/><use href="#pine" transform="translate(428 236) scale(0.55)"/><use href="#pine" transform="translate(446 234) scale(0.78)"/><use href="#pine" transform="translate(466 232) scale(0.62)"/><use href="#pine" transform="translate(486 229) scale(0.85)"/></g>
+            <path class="birds" fill="none" stroke="#1c6070" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M196 72q7-6 12 2 5-8 12-2M174 86q5-4 9 1 4-5 9-1"/>
+            <g fill="#0b2937"><path d="M0 286c52-2 104 6 150 34H0zm500 0c-48-2-92 8-130 34h130z"/><use href="#pine" transform="translate(14 300) scale(1.45)"/><use href="#pine" transform="translate(50 306) scale(1.8)"/><use href="#pine" transform="translate(88 310) scale(1.25)"/><use href="#pine" transform="translate(424 312) scale(1.2)"/><use href="#pine" transform="translate(458 307) scale(1.7)"/><use href="#pine" transform="translate(492 300) scale(1.4)"/></g>
+            </svg></g>
+            <rect x=".5" y=".5" width="349" height="247" rx="15.500" fill="none" stroke="#fff" stroke-opacity=".18"/>
+          </g></g>
+        </g>
+        <rect x=".75" y=".75" width="638.500" height="398.500" rx="23.250" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.500"/>
+      </svg>
     </div>
   </section>
+  <svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="cookie" viewBox="0 0 100 100"><path d="M98.0 50.0L96.9 54.1L94.3 57.8L91.4 61.1L89.5 64.4L88.9 68.1L89.0 72.5L88.6 77.0L86.8 80.9L83.3 83.3L78.9 84.5L74.6 85.1L71.0 86.4L68.1 88.9L65.4 92.3L62.2 95.5L58.3 97.3L54.1 96.9L50.0 95.0L46.3 92.7L42.7 91.4L38.9 91.4L34.6 92.3L30.1 92.7L26.0 91.6L23.0 88.6L21.1 84.5L19.7 80.3L17.8 77.0L14.9 74.6L11.0 72.5L7.3 69.9L4.9 66.4L4.5 62.2L5.7 57.8L7.3 53.7L8.0 50.0L7.3 46.3L5.7 42.2L4.5 37.8L4.9 33.6L7.3 30.1L11.0 27.5L14.9 25.4L17.8 23.0L19.7 19.7L21.1 15.5L23.0 11.4L26.0 8.4L30.1 7.3L34.6 7.7L38.9 8.6L42.7 8.6L46.3 7.3L50.0 5.0L54.1 3.1L58.3 2.7L62.2 4.5L65.4 7.7L68.1 11.1L71.0 13.6L74.6 14.9L78.9 15.5L83.3 16.7L86.8 19.1L88.6 23.0L89.0 27.5L88.9 31.9L89.5 35.6L91.4 38.9L94.3 42.2L96.9 45.9z"/></symbol></svg>
   <section class="features" id="guide" aria-label="Features">
-    <article><b>01</b><h2>One launch away</h2><p>Open each app from your desktop menu, with browser tabs and toolbars tucked away.</p></article>
-    <article><b>02</b><h2>Separate sign-ins</h2><p>Keep work and personal accounts apart, or share a profile across apps you use one at a time.</p></article>
-    <article><b>03</b><h2>Real extensions</h2><p>Use the full uBlock Origin extension. You can choose to require it for individual apps.</p></article>
+    <article class="mint"><span class="badge"><svg class="shape" aria-hidden="true"><use href="#cookie"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg></span><h2>One launch away</h2><p>Open each app from your desktop menu, with browser tabs and toolbars tucked away.</p></article>
+    <article class="sky"><span class="badge"><svg class="shape" aria-hidden="true"><use href="#cookie"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 20q0-5 6-5t6 5M15 5.8a3.5 3.5 0 0 1 0 6.4M18 15.6q3 1 3 4.4"/></svg></span><h2>Separate sign-ins</h2><p>Keep work and personal accounts apart, or share a profile across apps you use one at a time.</p></article>
+    <article class="sand"><span class="badge"><svg class="shape" aria-hidden="true"><use href="#cookie"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.5V11q0 6-7 10-7-4-7-10V5.500zM9 12l2.200 2.200L15.500 10"/></svg></span><h2>Real extensions</h2><p>Use the full uBlock Origin extension. You can choose to require it for individual apps.</p></article>
   </section>
   <section class="look" aria-labelledby="look">
     <div>
@@ -75,13 +121,18 @@
         <div><dt><kbd>Ctrl</kbd> <kbd>R</kbd></dt><dd>Reload</dd></div>
       </dl>
     </div>
-    <img src="manager-en.png" width="650" height="345" loading="lazy" alt="The Fjäder manager with a search field and three example web apps, each with extension and edit buttons">
+    <img src="manager-en.png" width="650" height="360" loading="lazy" alt="The Fjäder manager with a search field and three example web apps with their own logos, each with extension and edit buttons">
   </section>
   <section id="install">
     <p class="eyebrow">Install · v1.3.3</p>
     <h2>Choose your desktop</h2>
     <p id="source">Install Firefox or LibreWolf first. Choose one installer below. Both downloads are unsigned. You can compare the SHA-256 checksums on the <a href="https://github.com/crowkie/fjader/releases/tag/v1.3.3">release page</a>.</p>
-    <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-Setup-x64.exe">Windows x64 ↓</a><a class="primary" href="https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-CachyOS-x86_64">CachyOS KDE ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.3/fjader-1.3.3-1-any.pkg.tar.zst">Arch package ↓</a><a href="https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3.zip">Source ZIP ↓</a></div>
+    <div class="downloads">
+      <a class="main" href="https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-Setup-x64.exe"><strong>Windows 11</strong><span>Installer for 64-bit PCs</span><i aria-hidden="true">↓</i></a>
+      <a class="main" href="https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-CachyOS-x86_64"><strong>CachyOS KDE</strong><span>Double-click installer</span><i aria-hidden="true">↓</i></a>
+      <a href="https://github.com/crowkie/fjader/releases/download/v1.3.3/fjader-1.3.3-1-any.pkg.tar.zst"><strong>Arch package</strong><span>Install with pacman</span><i aria-hidden="true">↓</i></a>
+      <a href="https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3.zip"><strong>Source ZIP</strong><span>Build it yourself</span><i aria-hidden="true">↓</i></a>
+    </div>
     <details open id="windows"><summary>Windows 11 <small>64-bit</small></summary>
       <ol>
         <li>Close Fjäder and its web apps. Use a standard desktop installation of <a href="https://librewolf.net/installation/windows/">LibreWolf</a> or <a href="https://www.firefox.com/">Firefox</a>.</li>

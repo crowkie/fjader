@@ -34,6 +34,18 @@ def default_icon():
     return themed("se.fjader.Manager", "web-browser-symbolic", "applications-internet")
 
 
+def load_motion():
+    """GTK itself ignores the animations when the desktop has turned them off.
+
+    KDE themes are installed as the user's own style sheet, which outranks an
+    application's. Go one step above so the menu colours stay readable.
+    """
+    provider = Gtk.CssProvider()
+    provider.load_from_path(str(core.ROOT / "motion.css"))
+    Gtk.StyleContext.add_provider_for_display(
+        Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+
+
 def padded():
     return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20,
                    margin_top=16, margin_bottom=28, margin_start=18, margin_end=18)
@@ -82,6 +94,7 @@ class Editor(Adw.Dialog):
         body = padded()
         self.name = Adw.EntryRow(title=tr("Name"), text=app.name if app else "")
         self.address = Adw.EntryRow(title=tr("Web address"), text=app.address if app else "https://")
+        self.add_css_class("motion")
         self.preview = Gtk.Image(pixel_size=36, icon_name=default_icon())
         if app and app.icon.exists():
             self.preview.set_from_file(str(app.icon))
@@ -168,6 +181,9 @@ class Editor(Adw.Dialog):
         else:
             self.preview.set_from_icon_name(default_icon())
         self.image = image
+        # Drop the class for one frame so a second icon animates as well.
+        self.preview.remove_css_class("pop")
+        GLib.idle_add(self.preview.add_css_class, "pop")
 
     def choose(self):
         def selected(dialog, result):
@@ -258,6 +274,8 @@ class Editor(Adw.Dialog):
 class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
+        self.add_css_class("motion")
+        self.shown, self.launching, self.state = set(), None, None
         for name, callback in (("new", lambda: Editor(self).present(self)), ("find", lambda: self.search.grab_focus()),
                                ("export", self.export), ("import", self.restore), ("updates", self.check_updates)):
             action = Gio.SimpleAction.new(name, None)
@@ -277,9 +295,11 @@ class Manager(Adw.ApplicationWindow):
         self.search.connect("search-changed", lambda *_: self.refresh())
         self.body.append(self.search)
         self.section = None
+        self.shown = set()
         self.toast = Adw.ToastOverlay()
         add = button(tr("New web app"), lambda: Editor(self).present(self), "list-add-symbolic", "suggested-action")
         add.remove_css_class("flat")
+        add.add_css_class("fab")
         link = button(tr("Open copied link…"), lambda: link_dialog(self), "insert-link-symbolic")
         tools = Gtk.Box(spacing=6)
         tools.append(link)
@@ -314,10 +334,17 @@ class Manager(Adw.ApplicationWindow):
         self.build(self.search.get_text())
 
     def refresh(self):
-        if self.section:
-            self.body.remove(self.section)
         query = self.search.get_text().casefold()
         items = [a for a in core.apps() if query in (a.name + " " + a.address).casefold()]
+        # Focus changes land here too. Keep the list, its scroll position and
+        # any running animation unless something visible is different.
+        state = (bool(query), [(a, wolf.ublock(a), a.icon.stat().st_mtime_ns if a.icon.exists() else None)
+                               for a in items])
+        if self.section and state == self.state:
+            return
+        self.state = state
+        if self.section:
+            self.body.remove(self.section)
         if not items:
             self.section = Adw.StatusPage(icon_name=default_icon(),
                                          title=tr("No matches") if query else tr("Your web apps"),
@@ -327,20 +354,32 @@ class Manager(Adw.ApplicationWindow):
                 create = button(tr("Create web app"), lambda: Editor(self).present(self), style="suggested-action")
                 create.set_halign(Gtk.Align.CENTER)
                 self.section.set_child(create)
+            if self.shown != {None}:
+                self.section.add_css_class("enter")
+            self.shown = {None}
             self.body.append(self.section)
             return
         self.section = group(self.body, tr("Web apps"), note=tr("Click to launch. Close the app before managing extensions."))
+        # Only animate rows that were not on screen before.
+        fresh = [app.id for app in items if app.id not in self.shown]
+        self.shown = {app.id for app in items}
         for app in items:
             subtitle = browsers.LABELS[app.browser] + " · " + core.urlsplit(app.address).netloc
             if app.require_ubo and wolf.ublock(app) != wolf.ExtensionState.ACTIVE:
                 subtitle += tr(" · Check uBlock Origin")
             row = Adw.ActionRow(title=app.name, subtitle=subtitle,
                                 use_markup=False, activatable=True, title_lines=1, subtitle_lines=1)
-            icon = Gtk.Image(icon_name=default_icon(), pixel_size=40)
+            row.add_css_class("app")
+            if app.id in fresh:
+                row.add_css_class("enter")
+                row.add_css_class(f"enter-{min(fresh.index(app.id), 7)}")
+            if app.id == self.launching:
+                row.add_css_class("launching")
+            icon = Gtk.Image(icon_name=default_icon(), pixel_size=40, css_classes=["logo"])
             if app.icon.exists():
                 icon.set_from_file(str(app.icon))
             row.add_prefix(icon)
-            row.connect("activated", lambda _, a=app: self.start(a))
+            row.connect("activated", lambda r, a=app: self.start(a, row=r))
             active = wolf.ublock(app) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             row.add_suffix(button(tip, lambda a=app: self.extensions(a),
@@ -410,9 +449,21 @@ class Manager(Adw.ApplicationWindow):
         dialog.connect("response", respond)
         dialog.present(self)
 
-    def start(self, app, addons=False, *, install_ubo=False):
+    def bounce(self, app, row):
+        def settle():
+            if self.launching == app.id:
+                self.launching = None
+            row.remove_css_class("launching")
+            return False
+        self.launching = app.id
+        row.add_css_class("launching")
+        GLib.timeout_add(1500, settle)
+
+    def start(self, app, addons=False, *, install_ubo=False, row=None):
         try:
             _, settings = wolf.launch(app.id, addons, install_ubo=install_ubo)
+            if row:
+                self.bounce(app, row)
             if settings and not addons:
                 info = Adw.AlertDialog(heading=tr("Check uBlock Origin"),
                     body=tr("Install or enable uBlock Origin by Raymond Hill. Close all windows for this profile, then open the app again."))
@@ -466,6 +517,7 @@ def run(message=None, link=False):
     app = Adw.Application(application_id="se.fjader.Manager", flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def activate(application):
+        load_motion()
         window = Manager(application)
         window.present()
         if message:

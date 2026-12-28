@@ -9,7 +9,7 @@ Turn a website into a desktop app using Firefox or LibreWolf. Give it a name, an
 2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.3.3/fjader-1.3.3-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.3.3/Fjader-1.3.3.zip)
 3. Open **Fjäder**, click **+**, enter a name and a website address, then choose **Save**.
 
-![Fjäder’s Qt manager in English with three example web apps and their extension and edit buttons](docs/manager-en.png)
+![Fjäder’s Qt manager in English with three example web apps, their logos and their extension and edit buttons](docs/manager-en.png)
 
 Fjäder stores settings locally. The manager can close while apps run. There is no Fjäder background service, browser fork or telemetry collector.
 
@@ -23,6 +23,8 @@ These features are on the main branch and are not part of the 1.3.3 downloads ye
 - **Always show the address.** Turn this on in the editor to keep the address bar visible. It is a good choice for banking, email and other apps where you sign in, because links can lead to other sites.
 - **Export and import apps.** Use the menu to save your app settings and icons to one file and load them on another computer. The file never contains logins, cookies or profiles. It does contain app names and addresses in plain text.
 - **Check for updates.** Use the menu to ask GitHub for the latest version. Fjäder never checks on its own.
+- **Motion.** Buttons, switches, icons and the app list move in a Material 3 inspired style. Turn off animations in your system settings to turn them off here too. On Linux with the Qt version they are always on.
+- **Readable menus.** Selected entries keep their contrast with KDE themes such as Darkly.
 - **Ctrl+N** adds an app and **Ctrl+F** searches in the manager.
 
 ## Language

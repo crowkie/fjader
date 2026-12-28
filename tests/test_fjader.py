@@ -257,6 +257,12 @@ class TestFjader(unittest.TestCase):
         ui.Adw.init()
         app = ui.Adw.Application(application_id="se.fjader.Test", flags=ui.Gio.ApplicationFlags.NON_UNIQUE)
         app.register(None)
+        errors = []
+        provider = ui.Gtk.CssProvider()
+        provider.connect("parsing-error", lambda _, section, error: errors.append(error.message))
+        provider.load_from_path(str(core.ROOT / "motion.css"))
+        self.assertEqual(errors, [])
+        ui.load_motion()
         manager = ui.Manager(app)
         manager.present()
         from fjader import language
@@ -274,6 +280,14 @@ class TestFjader(unittest.TestCase):
             editor.save()
         self.assertEqual(core.apps()[0].name, self.a.name)
         self.assertTrue(core.apps()[0].show_address)
+        # Regaining focus must not rebuild the list and restart its animations.
+        section = manager.section
+        manager.refresh()
+        self.assertIs(manager.section, section)
+        core.save(replace(core.apps()[0], width=900))
+        manager.refresh()
+        self.assertIsNot(manager.section, section)
+        self.assertEqual(manager.shown, {core.apps()[0].id})
         # Fetch reads the icon the browser already has before it uses the network.
         editor = ui.Editor(manager, core.apps()[0])
         with patch("fjader.icons.fetch", side_effect=ValueError) as fetch, patch.object(ui.threading, "Thread") as thread:
