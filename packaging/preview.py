@@ -6,7 +6,8 @@ import sys
 import time
 import traceback
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if not os.environ.get("FJADER_INSTALLED"):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fjader import browsers, core, icons, language, ui
 from fjader.ui import Adw, GLib, Gtk
 from PIL import ImageGrab

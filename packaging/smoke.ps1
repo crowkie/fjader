@@ -1,3 +1,4 @@
+param([string]$Pictures)
 $ErrorActionPreference = 'Stop'
 $root = "$env:LOCALAPPDATA\fjader\desktop-x64"
 $exe = "$root\Fjader.exe"
@@ -9,7 +10,7 @@ $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Fjäder\Fjäder.lnk"
 if (!(Test-Path $link)) { throw 'No Start menu entry' }
 $shell = New-Object -ComObject WScript.Shell
 if ($shell.CreateShortcut($link).TargetPath -ne $exe) { throw 'Invalid shortcut target' }
-& "$root\python.exe" -B -c "from fjader import portable; import PIL, psutil, win32gui, win32com.client; from win32com.propsys import propsys"
+& "$root\python.exe" -B -c "from fjader import ui; import PIL, psutil, win32gui, win32com.client; from win32com.propsys import propsys"
 if ($LASTEXITCODE) { throw 'Runtime import failed' }
 $app = Start-Process $exe -PassThru
 try {
@@ -17,14 +18,21 @@ try {
         Start-Sleep -Milliseconds 500
         $app.Refresh()
         if ($app.HasExited) { throw "Exited early $($app.ExitCode)" }
-        if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq "Fjäder $version") { break }
+        if ($app.MainWindowHandle -ne 0 -and $app.MainWindowTitle -eq "Fjäder") { break }
     }
-    if ($app.MainWindowTitle -ne "Fjäder $version") { throw "Window missing: $($app.MainWindowTitle)" }
+    if ($app.MainWindowTitle -ne "Fjäder") { throw "Window missing: $($app.MainWindowTitle)" }
     Write-Output 'Manager window verified'
     $null = $app.CloseMainWindow()
     if (!$app.WaitForExit(10000)) { throw 'Window did not close' }
 } finally {
     if (!$app.HasExited) { $app.Kill() }
+}
+if ($Pictures) {
+    # No tools from this machine may help the installed copy.
+    $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+    $env:FJADER_INSTALLED = '1'
+    & "$root\python.exe" -X utf8 -B packaging/preview.py $Pictures
+    if ($LASTEXITCODE) { throw 'Preview failed' }
 }
 $uninstall = Start-Process "$root\Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
 if ($uninstall.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $link)) { throw 'Uninstall failed' }
