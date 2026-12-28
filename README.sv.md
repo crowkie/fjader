@@ -25,6 +25,7 @@ Funktionerna finns i källkoden men ingår ännu inte i filerna för 1.3.3.
 - **Googles logotyper.** Kalender, Drive, Dokument, Kalkylark, Presentationer, Meet och andra Google-appar får nu sin egen logotyp utan inloggning.
 - **Läsbara menyer.** Valda alternativ behåller sin kontrast med KDE-teman som Darkly.
 - **Mjuk rullning** med mushjulet.
+- **Inga laddningsmeddelanden** i hörnet av webbapparna. Adressen till en länk visas fortfarande när du pekar på den.
 - **Ctrl+N** lägger till en app och **Ctrl+F** söker i hanteraren.
 
 ## Språk

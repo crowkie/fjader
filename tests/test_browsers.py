@@ -18,6 +18,12 @@ class BrowserTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, XDG_CURRENT_DESKTOP="Test"))
         self.a = core.App(core.new_id(), "App", "https://example.org/", core.new_id())
 
+    def test_loading_messages_are_hidden(self):
+        # Every family needs the rule. Link addresses use the type "overLink".
+        for name in ("window.css", "zen.css"):
+            css = (core.ROOT / name).read_text(encoding="utf-8")
+            self.assertIn('#statuspanel[type="status"] { display: none !important; }', css, name)
+
     def test_isolation(self):
         a = self.a
         self.assertEqual(a.directory, core.PROFILES/a.profile)
