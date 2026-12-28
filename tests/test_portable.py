@@ -53,8 +53,19 @@ class PortableTests(unittest.TestCase):
                 self.assertIsNone(editor.pending_icon)
                 self.assertFalse(editor.feedback.isVisible())
                 self.assertFalse(editor.preview.pixmap().isNull())
+                editor.show_address.setChecked(True)
                 editor.save()
                 saved = core.apps()[0]
+                self.assertTrue(saved.show_address)
+                backup = base / "backup.json"
+                with patch.object(portable, "report") as report:
+                    with patch.object(portable.QFileDialog, "getSaveFileName", return_value=(str(backup), "")):
+                        window.export()
+                    with patch.object(portable.QFileDialog, "getOpenFileName", return_value=(str(backup), "")):
+                        window.restore()
+                    window.finish_check(None, "offline")
+                    self.assertEqual(report.call_count, 3)
+                self.assertTrue(backup.is_file())
                 self.assertTrue(saved.icon.is_file())
                 if core.WINDOWS:
                     self.assertTrue(saved.icon.with_suffix(".ico").is_file())

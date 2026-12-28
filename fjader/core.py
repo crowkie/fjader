@@ -113,6 +113,7 @@ class App:
     modern_header: bool = True
     browser: str = "librewolf"
     auto_icon: bool = False
+    show_address: bool = False
 
     def __post_init__(self):
         if self.browser not in browsers.LABELS:
@@ -146,7 +147,7 @@ class App:
     def entry(self, duplicate=False):
         cmd = quote(LAUNCHER)
         name = self.name.replace("\\", "\\\\")
-        icon = str(self.icon).replace("\\", "\\\\") if self.icon.exists() else "web-browser"
+        icon = str(self.icon).replace("\\", "\\\\") if self.icon.exists() else "se.fjader.Manager"
         return f"""[Desktop Entry]
 Type=Application
 Name={name}{" (Fjäder)" if duplicate else ""}
@@ -187,6 +188,8 @@ def read_config(uid):
     path = APPS / (identifier(uid) + ".json")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise ValueError(tr("This app no longer exists. Remove its old shortcut.")) from exc
     except RecursionError as exc:
         raise ValueError(tr("Invalid app settings.")) from exc
     if not isinstance(data, dict) or data.get("id") != uid:
@@ -313,7 +316,7 @@ def sync_entries(force=False, remove=False):
         refresh_menu(full=force)
 
 
-def save(app, image=None):
+def save(app, image=None, *, refresh=True):
     with locked():
         path = APPS / (app.id + ".json")
         # Retain fields written by a newer release during a downgrade.
@@ -336,4 +339,5 @@ def save(app, image=None):
         else:
             write(app.desktop, app.entry(app.name.casefold() in other_names()))
         write(path, payload)
-    refresh_menu()
+    if refresh:
+        refresh_menu()
