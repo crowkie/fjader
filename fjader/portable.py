@@ -9,9 +9,10 @@ from PySide6.QtGui import QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QScrollArea, QDialog, QFileDialog, QSizePolicy,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QMenu, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QMenu, QMessageBox, QSpinBox, QVBoxLayout, QWidget,
 )
-from .design import Selector, dark_theme, Switch, card, icon, label, row, style, tool
+from .design import Selector, dark_theme, card, icon, label, row, style, tool
+from .motion import Button, Switch, enter
 from . import browsers, core, icons, transfer, updates, wolf
 
 
@@ -38,7 +39,7 @@ def question(parent, title, text, buttons, default):
 
 
 def button(text, callback):
-    widget = QPushButton(text)
+    widget = Button(text)
     widget.clicked.connect(lambda checked=False: callback())
     return widget
 
@@ -160,6 +161,8 @@ class Editor(QDialog):
         self.profile.currentIndexChanged.connect(self.profile_changed)
         self.fetched.connect(self.finish_download, Qt.QueuedConnection)
         self.profiles()
+        for index, section in enumerate(body.findChildren(QWidget, "card")):
+            enter(section, index)
 
     def remove(self):
         if self.parent().action("Remove", self.app):
@@ -297,6 +300,7 @@ class Manager(QWidget):
         self.setWindowIcon(QApplication.windowIcon() if not QApplication.windowIcon().isNull()
                            else QIcon(str(core.ROOT.parent / "se.fjader.Manager.svg")))
         self.setObjectName("surface")
+        self.shown = set()
         self.fg = style(self)
         self.resize(690, 590)
         self.setMinimumWidth(390)
@@ -424,6 +428,8 @@ class Manager(QWidget):
     def refresh(self):
         query = self.search.text().casefold()
         self.rows.clear()
+        before, self.shown = self.shown, set()
+        entering = 0
         for a in core.apps():
             if query not in (a.name + " " + a.address).casefold():
                 continue
@@ -460,6 +466,10 @@ class Manager(QWidget):
                                 "#80cbb2" if active else self.fg))
             line.addWidget(tool("edit", tr("Edit"), lambda app=a: self.edit(app), self.fg))
             self.rows.setItemWidget(item, widget)
+            self.shown.add(a.id)
+            if a.id not in before:
+                enter(widget, entering)
+                entering += 1
         count = self.rows.count()
         self.rows.setMaximumHeight(count * 60 + 2)
         self.rows.setVisible(bool(count))
