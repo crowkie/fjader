@@ -43,12 +43,15 @@ def steps(app):
     frames = []
 
     def tick(_, clock):
-        frames.append(clock.get_frame_time() / 1000)
+        frames.append(time.perf_counter() * 1000)
         return True
 
     def smooth(name):
-        gaps = [b - a for a, b in zip(frames, frames[1:])]
-        log("animation", name, "frames", len(frames), "longest pause", round(max(gaps, default=0)), "ms")
+        """Report the real time between frames. The clock's own time is evened out."""
+        gaps = sorted(b - a for a, b in zip(frames, frames[1:]))
+        if gaps:
+            log("animation", name, "frames", len(frames), "typical", round(gaps[len(gaps) // 2], 1), "slow",
+                round(gaps[int(len(gaps) * .9)], 1), "longest", round(gaps[-1], 1), "ms")
         frames.clear()
     window.add_tick_callback(tick)
     for turn in (1, 2):

@@ -106,6 +106,14 @@
   to { transform: none; opacity: 1; }
 }
 
+/* Linux desktops fade menus in themselves. Windows shows them at once. GTK plays
+   an animation once, so the class comes and goes with the menu. */
+@keyframes fjader-menu {
+  from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.motion popover.opening > contents { animation: fjader-menu 260ms cubic-bezier(0.05, 0.7, 0.1, 1); }
+
 .motion .enter { animation: fjader-enter 450ms cubic-bezier(0.05, 0.7, 0.1, 1) backwards; }
 .motion .enter-1 { animation-delay: 35ms; }
 .motion .enter-2 { animation-delay: 70ms; }
@@ -209,3 +217,13 @@
 .motion popover listview > row:selected:hover { background-color: alpha(@accent_bg_color, 0.42); }
 .motion popover listview > row:active,
 .motion popover modelbutton:active { background-color: alpha(@popover_fg_color, 0.16); border-radius: 16px; }
+
+/* GTK draws with the processor on Windows. Blurred shadows and the shade behind a
+   dialog took almost half the time of each frame, so use plain outlines there. */
+.motion.windows .card,
+.motion.windows list.boxed-list { box-shadow: 0 0 0 1px alpha(@window_fg_color, 0.08); }
+.motion.windows popover > contents { box-shadow: 0 0 0 1px alpha(@window_fg_color, 0.16); }
+.motion.windows floating-sheet > dimming { background: none; }
+.motion.windows floating-sheet > sheet {
+  box-shadow: 0 0 0 1px alpha(@window_fg_color, 0.28), 0 0 0 7px alpha(black, 0.16);
+}

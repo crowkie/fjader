@@ -33,6 +33,8 @@ if ($Pictures) {
     $env:FJADER_INSTALLED = '1'
     & "$root\python.exe" -X utf8 -B packaging/preview.py $Pictures
     if ($LASTEXITCODE) { throw 'Preview failed' }
+    & "$root\python.exe" -X utf8 -B packaging/bar.py $Pictures
+    if ($LASTEXITCODE) { throw 'The title bar of a web app failed' }
 }
 $uninstall = Start-Process "$root\Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
 if ($uninstall.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $link)) { throw 'Uninstall failed' }
