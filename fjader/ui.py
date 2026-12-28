@@ -16,6 +16,7 @@ def button(label, callback, icon=None, style=None):
     if icon:
         item.set_icon_name(icon)
         item.add_css_class("flat")
+        item.add_css_class("glyph")
     else:
         item.set_label(label)
     if style:
@@ -36,15 +37,19 @@ def default_icon():
 
 
 def load_motion():
-    """GTK itself ignores the animations when the desktop has turned them off.
+    """Load the manager's icons and motion.
+
+    GTK itself ignores the animations when the desktop has turned them off.
 
     KDE themes are installed as the user's own style sheet, which outranks an
     application's. Go one step above so the menu colours stay readable.
     """
+    display = Gdk.Display.get_default()
+    Gtk.IconTheme.get_for_display(display).add_search_path(str(core.ROOT / "glyphs"))
     provider = Gtk.CssProvider()
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
-        Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
 
 
 def draw_whole_frames(window):
@@ -167,12 +172,12 @@ class Editor(Adw.Dialog):
             self.preview.set_from_file(str(app.icon))
         row = Adw.ActionRow(title=tr("Icon"))
         row.add_prefix(self.preview)
-        self.fetch = button(tr("Fetch from website"), self.download, "folder-download-symbolic")
+        self.fetch = button(tr("Fetch from website"), self.download, "fjader-download-symbolic")
         row.add_suffix(self.fetch)
-        row.add_suffix(button(tr("Choose PNG or SVG"), self.choose, "document-open-symbolic"))
-        row.add_suffix(button(tr("Reset icon"), lambda: self.show_image(b""), "edit-clear-symbolic"))
+        row.add_suffix(button(tr("Choose PNG or SVG"), self.choose, "fjader-image-symbolic"))
+        row.add_suffix(button(tr("Reset icon"), lambda: self.show_image(b""), "fjader-reset-symbolic"))
         group(body, tr("Website"), self.name, self.address, row,
-              note=tr("Use the arrow to fetch an icon or the folder to choose a local image."))
+              note=tr("Use the arrow to fetch an icon or the picture to choose a local image."))
         self.width_row = Adw.SpinRow.new_with_range(360, 7680, 10)
         self.height_row = Adw.SpinRow.new_with_range(320, 4320, 10)
         for spin, title, value in [(self.width_row, tr("Width (px)"), app.width if app else 1200),
@@ -365,10 +370,10 @@ class Manager(Adw.ApplicationWindow):
         self.section = None
         self.shown = set()
         self.toast = Adw.ToastOverlay()
-        add = button(tr("New web app"), lambda: Editor(self).present(self), "list-add-symbolic", "suggested-action")
+        add = button(tr("New web app"), lambda: Editor(self).present(self), "fjader-add-symbolic", "suggested-action")
         add.remove_css_class("flat")
         add.add_css_class("fab")
-        link = button(tr("Open copied link…"), lambda: link_dialog(self), "insert-link-symbolic")
+        link = button(tr("Open copied link…"), lambda: link_dialog(self), "fjader-link-symbolic")
         tools = Gtk.Box(spacing=6)
         tools.append(link)
         self.languages = Gtk.DropDown.new_from_strings(language.labels())
@@ -386,7 +391,8 @@ class Manager(Adw.ApplicationWindow):
         menu.append_section(None, about)
         end = Gtk.Box(spacing=6)
         end.append(add)
-        self.menu = Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=tr("More"))
+        self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, tooltip_text=tr("More"),
+                                   css_classes=["glyph"])
         end.append(self.menu)
         self.toast.set_child(toolbar(self.body, "Fjäder", tools, end))
         self.set_content(self.toast)
@@ -452,9 +458,8 @@ class Manager(Adw.ApplicationWindow):
             active = wolf.ublock(app) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             row.add_suffix(button(tip, lambda a=app: self.extensions(a),
-                                  "security-high-symbolic" if active else
-                                  themed("application-x-addon-symbolic", "extension-symbolic", "security-low-symbolic")))
-            row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "document-edit-symbolic"))
+                                  "fjader-protected-symbolic" if active else "fjader-extension-symbolic"))
+            row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "fjader-edit-symbolic"))
             self.section.add(row)
 
     def pick(self, save, done):

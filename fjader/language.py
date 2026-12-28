@@ -105,7 +105,7 @@ SV = {
     'Choose PNG or SVG': 'Välj PNG eller SVG',
     'Reset icon': 'Använd standardikon',
     'Website': 'Webbplats',
-    'Use the arrow to fetch an icon or the folder to choose a local image.': 'Hämta ikonen med pilen eller välj en lokal bild med mappen.',
+    'Use the arrow to fetch an icon or the picture to choose a local image.': 'Hämta ikonen med pilen eller välj en egen bild med bildknappen.',
     'Width (px)': 'Bredd (px)',
     'Height (px)': 'Höjd (px)',
     'Compact title bar': 'Kompakt namnlist',

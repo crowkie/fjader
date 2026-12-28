@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -269,6 +270,7 @@ class TestFjader(unittest.TestCase):
         subprocess.run(["./Installera", "--no-launch"], env=env, check=True)
         target = core.BASE/"fjader/program/fjader-app"
         subprocess.run([target, "--help"], env=env, check=True, stdout=subprocess.PIPE)
+        self.assertTrue((target.parent/"fjader/glyphs/fjader-add-symbolic.svg").is_file())
         subprocess.run(["./Installera", "--remove"], env=env, check=True)
         self.assertFalse(target.exists())
 
@@ -289,6 +291,11 @@ class TestFjader(unittest.TestCase):
         provider.load_from_path(str(core.ROOT / "motion.css"))
         self.assertEqual(errors, [])
         ui.load_motion()
+        # A misspelled icon would only show up as a placeholder.
+        theme = ui.Gtk.IconTheme.get_for_display(ui.Gdk.Display.get_default())
+        used = set(re.findall(r'"(fjader-\w+-symbolic)"', (core.ROOT / "ui.py").read_text(encoding="utf-8")))
+        self.assertEqual(used, {path.stem for path in (core.ROOT / "glyphs").glob("*.svg")})
+        self.assertEqual([name for name in used if not theme.has_icon(name)], [])
         manager = ui.Manager(app)
         manager.present()
         # A desktop theme may colour a focused button for a highlight it lacks.
