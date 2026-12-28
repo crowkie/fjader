@@ -29,11 +29,15 @@ jobs:
           Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize AppsUseLightTheme 0 -Type DWord -Force
           try { Set-DisplayResolution -Width 1600 -Height 900 -Force } catch { Write-Output $_ }
       - name: Run Fjäder and take pictures
-        run: python -X utf8 -B packaging/preview.py pictures
+        run: env -u MSYSTEM python -X utf8 -B packaging/preview.py pictures
+      - name: Run it again with OpenGL
+        run: |
+          pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-mesa
+          env -u MSYSTEM GSK_RENDERER=gl python -X utf8 -B packaging/preview.py pictures/opengl
       - name: Tests
         if: always()
         continue-on-error: true
-        run: python -X utf8 -B -m unittest tests.test_fjader tests.test_extensions tests.test_browsers
+        run: env -u MSYSTEM python -X utf8 -B -m unittest discover -s tests
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

@@ -52,7 +52,10 @@ def load_motion():
         # Nothing installs the app's own icon there, and the bar follows the desktop.
         theme.add_search_path(str(core.ROOT.parent))
         Gtk.Window.set_default_icon_name("se.fjader.Manager")
-        Gtk.Settings.get_default().set_property("gtk-decoration-layout", "icon:minimize,maximize,close")
+        settings = Gtk.Settings.get_default()
+        settings.set_property("gtk-decoration-layout", "icon:minimize,maximize,close")
+        # GTK reads the old 9 point size. Windows 11 uses 14 pixels.
+        settings.set_property("gtk-font-name", "Segoe UI 10.5")
     provider = Gtk.CssProvider()
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
@@ -787,6 +790,8 @@ def run(message=None, link=False):
         load_motion()
         window = Manager(application)
         window.present()
+        if core.WINDOWS:
+            windows.mark_manager()
         # The list has settled by then.
         GLib.timeout_add(1100, rehearse, window)
         if message:
