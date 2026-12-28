@@ -10,6 +10,8 @@ from . import core
 
 APP_ID = "se.fjader.Manager"
 MANAGER_ICON = core.ROOT.parent / "se.fjader.Manager.ico"
+INSTALLED = ["-B", "-m", "fjader_desktop"]
+OLD_PROGRAM = core.ROOT.parent / "Fjader.exe"
 
 
 def identify_manager():
@@ -57,9 +59,10 @@ def shortcut_identity(path, identity):
 
 
 def launch_args(args):
-    exe = core.ROOT.parent / "Fjader.exe"
-    if exe.is_file():
-        return [str(exe), *args]
+    # Python's own program is signed. One made for Fjäder would not be, and Windows Defender has
+    # taken such a program for a virus.
+    if (core.ROOT.parent / "fjader_desktop.py").is_file():
+        return [str(core.ROOT.parent / "pythonw.exe"), *INSTALLED, *args]
     return [str(Path(sys.executable).with_name("pythonw.exe")), str(core.LAUNCHER), *args]
 
 
@@ -95,10 +98,10 @@ def owns(path, app):
     from pywintypes import com_error
     try:
         link = Dispatch("WScript.Shell").CreateShortcut(str(path))
-        if Path(link.TargetPath) == core.ROOT.parent / "Fjader.exe":
+        if Path(link.TargetPath) == OLD_PROGRAM:
             return link.Arguments == subprocess.list2cmdline(["--run", app.id])
-        return any(link.Arguments == subprocess.list2cmdline([str(script), "--run", app.id])
-                   for script in (core.LAUNCHER, core.BASE / "portable" / "fjader-app"))
+        return any(link.Arguments == subprocess.list2cmdline([*start, "--run", app.id])
+                   for start in (INSTALLED, [str(core.LAUNCHER)], [str(core.BASE / "portable" / "fjader-app")]))
     except (com_error, OSError):
         return False
 
@@ -162,6 +165,28 @@ def current_link(app):
     return ico.is_file() and path.stat().st_mtime_ns >= ico.stat().st_mtime_ns >= app.icon.stat().st_mtime_ns
 
 
+def update_pins():
+    """Shortcuts that were pinned or copied while Fjäder had a program of its own still ask for it."""
+    from win32com.client import Dispatch
+    from pywintypes import com_error
+    shell = Dispatch("WScript.Shell")
+    pins = Path(shell.SpecialFolders("AppData"), "Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar")
+    for path in [*pins.glob("*.lnk"), *Path(shell.SpecialFolders("Desktop")).glob("*.lnk")]:
+        try:
+            link = shell.CreateShortcut(str(path))
+            if Path(link.TargetPath) != OLD_PROGRAM:
+                continue
+            exe, *params = launch_args([])
+            link.TargetPath = exe
+            link.Arguments = f"{subprocess.list2cmdline(params)} {link.Arguments}".strip()
+            if link.IconLocation.startswith(",") or "fjader.exe" in link.IconLocation.lower():
+                link.IconLocation = f"{MANAGER_ICON},0"
+            link.Save()
+        except (com_error, OSError) as exc:
+            if sys.stderr:
+                print(f"Could not update {path.name}: {exc}", file=sys.stderr)
+
+
 def sync(remove, force=False):
     manager = core.MENU / "Fjäder.lnk"
     if remove:
@@ -169,6 +194,8 @@ def sync(remove, force=False):
     elif force or not manager.is_file():
         shortcut(manager, [], MANAGER_ICON)
         shortcut_identity(manager, APP_ID)
+    if force and not remove:
+        update_pins()
     for app in core.apps():
         if remove:
             remove_links(app)
