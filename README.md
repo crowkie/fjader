@@ -28,6 +28,8 @@ These features are on the main branch and are not part of the 1.3.3 downloads ye
 - **Google logos.** Calendar, Drive, Docs, Sheets, Slides, Meet and other Google apps now get their own logo without signing in.
 - **Readable menus.** Selected entries keep their contrast with KDE themes such as Darkly.
 - **Smooth scrolling** with a mouse wheel.
+- **Normal mouse pointer on Miruro**, which shows a grabbing hand over most of its start page.
+- **No loading messages** in the corner of web apps. The address of a link still shows when you point at it.
 - **Ctrl+N** adds an app and **Ctrl+F** searches in the manager.
 
 ## Language
