@@ -30,10 +30,11 @@ jobs:
           try { Set-DisplayResolution -Width 1600 -Height 900 -Force } catch { Write-Output $_ }
       - name: Run Fjäder and take pictures
         run: env -u MSYSTEM python -X utf8 -B packaging/preview.py pictures
-      - name: Run it again with OpenGL
-        run: |
-          pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-mesa
-          env -u MSYSTEM GSK_RENDERER=gl python -X utf8 -B packaging/preview.py pictures/opengl
+      - name: Light mode
+        shell: powershell
+        run: Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize AppsUseLightTheme 1 -Type DWord -Force
+      - name: Run it again in light mode and English
+        run: env -u MSYSTEM python -X utf8 -B packaging/preview.py pictures/light en
       - name: Tests
         if: always()
         continue-on-error: true

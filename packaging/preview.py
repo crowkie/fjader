@@ -39,9 +39,36 @@ def steps(app):
     shot("2-language")
     window.languages.get_first_child().emit("clicked")
     yield 500
+    frames = []
+
+    def tick(_, clock):
+        frames.append(clock.get_frame_time() / 1000)
+        return True
+
+    def smooth(name):
+        gaps = [b - a for a, b in zip(frames, frames[1:])]
+        log("animation", name, "frames", len(frames), "longest pause", round(max(gaps, default=0)), "ms")
+        frames.clear()
+    window.add_tick_callback(tick)
+    for turn in (1, 2):
+        frames.clear()
+        editor = ui.Editor(window)
+        editor.present(window)
+        yield 500
+        smooth(f"editor {turn}")
+        editor.force_close()
+        yield 600
+    frames.clear()
+    window.menu.popup()
+    yield 400
+    smooth("menu")
+    window.menu.popdown()
+    yield 400
     editor = ui.Editor(window)
     editor.present(window)
-    yield 1200
+    yield 130
+    shot("3-animation")
+    yield 1000
     shot("3-editor")
     editor.name.set_text("Example")
     editor.address.set_text("https://example.org/")
@@ -89,7 +116,7 @@ def drive(app, running):
 
 if __name__ == "__main__":
     os.umask(0o077)
-    language.select("sv")
+    language.select(sys.argv[2] if len(sys.argv) > 2 else "sv")
     from win32com.client import Dispatch
     Dispatch("Shell.Application").MinimizeAll()
     for name, address in () if core.apps() else (("GitHub", "https://github.com/"), ("Wikipedia", "https://sv.wikipedia.org/"),
