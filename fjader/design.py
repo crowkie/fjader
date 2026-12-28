@@ -2,8 +2,8 @@
 from PySide6.QtCore import Qt, QByteArray
 from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QPalette, QPen
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import (QComboBox, QCheckBox, QHBoxLayout, QLabel, QPushButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from .motion import Button
 
 PATHS = {
     "add": "M5 12h14M12 5v14",
@@ -97,7 +97,7 @@ def style(window):
 
 
 def tool(key, label, callback, color):
-    w = QPushButton()
+    w = Button()
     w.setObjectName("tool")
     w.setIcon(icon(key, color))
     w.setAccessibleName(label)
@@ -139,24 +139,3 @@ def row(box, title, control, hint=None):
     control.setAccessibleName(title)
     line.addWidget(control)
     box.addLayout(line)
-
-
-class Switch(QCheckBox):
-    def __init__(self):
-        super().__init__()
-        self.setFixedSize(48, 28)
-
-    def hitButton(self, pos):
-        return self.rect().contains(pos)
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        if not self.isEnabled():
-            p.setOpacity(.48)
-        p.setPen(QColor("#548e8e") if self.hasFocus() else Qt.NoPen)
-        p.setBrush(QColor("#aed3ce" if self.isChecked() else "#808685"))
-        p.drawRoundedRect(2, 4, 44, 20, 10, 10)
-        p.setBrush(QColor("#243131" if self.isChecked() else "#eeeeee"))
-        p.drawEllipse(25 if self.isChecked() else 5, 6, 16, 16)
-        p.end()

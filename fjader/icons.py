@@ -20,13 +20,109 @@ from io import BytesIO
 from urllib.parse import urljoin, urlsplit, quote
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
-from PIL import Image
-from .core import site_address, url
+from PIL import Image, ImageDraw
+from .core import site_address, url, write
 
 LIMIT = 2 * 1024 * 1024
 
 
+def too_dark(image):
+    """Tell whether a logo would disappear against a dark list or taskbar."""
+    small = image.copy()
+    small.thumbnail((64, 64))
+    total = light = solid = 0
+    for r, g, b, alpha in zip(*[iter(small.tobytes())] * 4):
+        total += alpha
+        solid += alpha > 200
+        # Relative luminance. This is a contrast of about 1.7:1 with the list.
+        if .2126 * (r / 255) ** 2.2 + .7152 * (g / 255) ** 2.2 + .0722 * (b / 255) ** 2.2 > .05:
+            light += alpha
+    if not total:
+        return False
+    # A logo that fills its square brings its own background, so a small light
+    # symbol is enough there. A transparent one needs more of it to show.
+    needed = .03 if solid > .8 * small.width * small.height else .3
+    return light < needed * total
+
+
+def readable(data):
+    """Put a light rounded tile behind a logo that is too dark to see."""
+    with Image.open(BytesIO(data), formats=["PNG"]) as source:
+        image = source.convert("RGBA")
+    if not too_dark(image):
+        return data
+    image = image.crop(image.getchannel("A").getbbox())
+    side = max(32, round(max(image.size) / .7))
+    mask = Image.new("L", (side * 4, side * 4))
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, side * 4 - 1, side * 4 - 1), side * .9, fill=255)
+    tile = Image.new("RGBA", (side, side), "#eff3fa")
+    tile.alpha_composite(image, ((side - image.width) // 2, (side - image.height) // 2))
+    tile.putalpha(mask.resize((side, side), Image.Resampling.LANCZOS))
+    tile.thumbnail((256, 256), Image.Resampling.LANCZOS)
+    out = BytesIO()
+    tile.save(out, "PNG")
+    return out.getvalue()
+
+
+def improve(app):
+    """Give an icon saved by an older version the same treatment."""
+    try:
+        old = app.icon.read_bytes()
+        new = readable(old)
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return False
+    if new != old:
+        write(app.icon, new)
+    return new != old
+
+
+# Google's apps send visitors without a login to a sign-in page. Their logos are
+# public files on a separate host, so nothing about the user's address is sent.
+GOOGLE_ASSETS = "https://www.gstatic.com/images/branding/product/2x/{}_96dp.png"
+GOOGLE = {
+    "calendar.google.com": "calendar_2020q4",
+    "drive.google.com": "drive_2020q4",
+    "docs.google.com": "docs_2020q4",
+    "docs.google.com/document": "docs_2020q4",
+    "docs.google.com/spreadsheets": "sheets_2020q4",
+    "docs.google.com/presentation": "slides_2020q4",
+    "docs.google.com/forms": "forms_2020q4",
+    "sheets.google.com": "sheets_2020q4",
+    "slides.google.com": "slides_2020q4",
+    "forms.google.com": "forms_2020q4",
+    "meet.google.com": "meet_2020q4",
+    "chat.google.com": "chat_2020q4",
+    "keep.google.com": "keep_2020q4",
+    "contacts.google.com": "contacts_2022",
+    "photos.google.com": "photos",
+    "classroom.google.com": "classroom",
+    "groups.google.com": "groups",
+    "sites.google.com": "sites_2020q4",
+    "voice.google.com": "voice_2020q4",
+    "admin.google.com": "admin_2020q4",
+    "maps.google.com": "maps",
+    "www.google.com/maps": "maps",
+    "mail.google.com/chat": "chat_2020q4",
+}
+
+
+def google_asset(address):
+    """Find the fixed logo for a Google app. The address stays on this computer."""
+    address = address.strip()
+    parts = urlsplit(address if "://" in address else "https://" + address)
+    host = (parts.hostname or "").lower()
+    first = parts.path.strip("/").split("/")[0].lower()
+    name = GOOGLE.get(f"{host}/{first}") or GOOGLE.get(host)
+    if name:
+        return GOOGLE_ASSETS.format(name)
+    return "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" if host == "mail.google.com" else None
+
+
 def convert(data, svg=False):
+    return readable(render(data, svg))
+
+
+def render(data, svg=False):
     if len(data) > LIMIT:
         raise ValueError(tr("Icons must be at most 2 MiB."))
     if svg or data.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
@@ -222,11 +318,10 @@ def fetch(address, directory=None):
     parser = Links()
     page = origin
     errors = (OSError, EOFError, ValueError, HTTPException, Image.DecompressionBombError)
-    # Google's mail root often redirects to a separate sign-in domain.
-    # Only use a fixed Google asset, never forward the user's path or query.
-    if origin.lower() == "https://mail.google.com/":
+    asset = google_asset(address)
+    if asset:
         try:
-            data, _ = read("https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico", LIMIT + 1)
+            data, _ = read(asset, LIMIT + 1)
             return convert(data)
         except errors:
             pass

@@ -295,6 +295,10 @@ def reindex(entries):
 def sync_entries(force=False, remove=False):
     changed = False
     with locked():
+        if force and not remove:
+            from . import icons
+            for item in apps():
+                icons.improve(item)
         if WINDOWS:
             from . import windows
             return windows.sync(remove, force=force)

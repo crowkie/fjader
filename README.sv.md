@@ -10,7 +10,7 @@
 
 **Bazzite är en instabil testversion.** De första testerna visade problem med tillförlitligheten. Vi rekommenderar den ännu inte för dagligt bruk. Se [testguiden](README.md#bazzite).
 
-![Fjäders Qt-gränssnitt på svenska med tre exempelappar och knappar för tillägg och redigering](docs/manager-sv.png)
+![Fjäders Qt-gränssnitt på svenska med tre exempelappar, deras logotyper och knappar för tillägg och redigering](docs/manager-sv.png)
 
 ## Nytt i nästa version
 
@@ -20,6 +20,10 @@ Funktionerna finns i källkoden men ingår ännu inte i filerna för 1.3.3.
 - **Visa alltid adressen.** Slå på reglaget i redigeraren för att hålla adressfältet synligt. Det passar bra för bank, e-post och andra appar där du loggar in, eftersom länkar kan leda till andra webbplatser.
 - **Exportera och importera appar.** Spara appinställningar och ikoner i en fil via menyn och läs in dem på en annan dator. Filen innehåller aldrig inloggningar, cookies eller profiler. Appnamn och adresser sparas i klartext.
 - **Sök efter uppdateringar.** Fråga GitHub efter senaste versionen via menyn. Fjäder söker aldrig på egen hand.
+- **Rörelser.** Knappar, reglage, ikoner och applistan rör sig i en stil inspirerad av Material 3. Stäng av animationer i systemets inställningar för att stänga av dem även här. I Qt-versionen på Linux är de alltid på.
+- **Synliga logotyper.** Mörka logotyper som GitHubs får en ljus platta så att de syns mot en mörk bakgrund. Kör `fjader --sync` för att uppdatera logotyper du redan har.
+- **Googles logotyper.** Kalender, Drive, Dokument, Kalkylark, Presentationer, Meet och andra Google-appar får nu sin egen logotyp utan inloggning.
+- **Läsbara menyer.** Valda alternativ behåller sin kontrast med KDE-teman som Darkly.
 - **Ctrl+N** lägger till en app och **Ctrl+F** söker i hanteraren.
 
 ## Språk
@@ -161,4 +165,4 @@ Kör en gång med Enter för webbplatsen och en gång med J för en tom sida i s
 
 ### Ikoner i Windows
 
-För Gmail hämtar Fetch en fast ikon från ssl.gstatic.com. Om vanlig hämtning misslyckas kan du välja Try DuckDuckGo och godkänna att värdnamnet skickas till icons.duckduckgo.com. Undvik detta för privata portaler. Utan godkännande används ingen sådan tjänst. Du kan även spara appen och låta Fjäder leta lokalt i appens ikoncache vid start.
+För Gmail och andra Google-appar hämtar Fetch fasta ikoner från ssl.gstatic.com och www.gstatic.com. Resten av adressen skickas aldrig. Om vanlig hämtning misslyckas kan du välja Try DuckDuckGo och godkänna att värdnamnet skickas till icons.duckduckgo.com. Undvik detta för privata portaler. Utan godkännande används ingen sådan tjänst. Du kan även spara appen och låta Fjäder leta lokalt i appens ikoncache vid start.
