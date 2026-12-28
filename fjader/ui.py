@@ -3,6 +3,7 @@ from . import language
 from .language import tr
 import os
 import threading
+import webbrowser
 from pathlib import Path
 import gi
 gi.require_version("Adw", "1")
@@ -45,7 +46,13 @@ def load_motion():
     application's. Go one step above so the menu colours stay readable.
     """
     display = Gdk.Display.get_default()
-    Gtk.IconTheme.get_for_display(display).add_search_path(str(core.ROOT / "glyphs"))
+    theme = Gtk.IconTheme.get_for_display(display)
+    theme.add_search_path(str(core.ROOT / "glyphs"))
+    if core.WINDOWS:
+        # Nothing installs the app's own icon there, and the bar follows the desktop.
+        theme.add_search_path(str(core.ROOT.parent))
+        Gtk.Window.set_default_icon_name("se.fjader.Manager")
+        Gtk.Settings.get_default().set_property("gtk-decoration-layout", "icon:minimize,maximize,close")
     provider = Gtk.CssProvider()
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
@@ -154,7 +161,10 @@ def group(box, title, *rows, note=None):
 
 
 def external(address):
-    Gio.AppInfo.launch_default_for_uri(core.url(address), None)
+    if core.WINDOWS:
+        webbrowser.open(core.url(address))
+    else:
+        Gio.AppInfo.launch_default_for_uri(core.url(address), None)
 
 
 class Editor(Adw.Dialog):
@@ -768,6 +778,9 @@ def link_dialog(parent, done=None):
 
 
 def run(message=None, link=False):
+    if core.WINDOWS:
+        from . import windows
+        windows.identify_manager()
     app = Adw.Application(application_id="se.fjader.Manager", flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def activate(application):
