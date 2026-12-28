@@ -224,6 +224,32 @@ class TestFjader(unittest.TestCase):
         core.save(self.a, b"")
         self.assertFalse(self.a.icon.exists())
 
+    def test_dark_logos(self):
+        def png(color, box, background=(0, 0, 0, 0)):
+            image = Image.new("RGBA", (64, 64), background)
+            image.paste(color, box)
+            out = BytesIO()
+            image.save(out, "PNG")
+            return out.getvalue()
+        dark = png((31, 35, 40, 255), (8, 8, 56, 56))
+        tiled = icons.convert(dark)
+        with Image.open(BytesIO(tiled)) as image:
+            self.assertEqual(image.getpixel((image.width // 2, image.height // 2)), (31, 35, 40, 255))
+            self.assertGreater(min(image.getpixel((image.width // 2, 2))), 200)
+            self.assertEqual(image.getpixel((0, 0))[3], 0)
+        # Converting twice must not add a second tile.
+        self.assertEqual(icons.readable(tiled), tiled)
+        for other in (png((30, 215, 96, 255), (8, 8, 56, 56)), png((0, 0, 255, 255), (8, 8, 56, 56)),
+                      png((255,) * 4, (8, 8, 56, 56)),
+                      png((255,) * 4, (24, 24, 40, 40), (0, 0, 0, 255)), png((0,) * 4, (0, 0, 64, 64))):
+            self.assertEqual(icons.readable(other), other)
+        # fjader --sync repairs logos that an older version saved.
+        core.save(self.a, dark)
+        core.sync_entries()
+        self.assertEqual(self.a.icon.read_bytes(), dark)
+        core.sync_entries(force=True)
+        self.assertEqual(self.a.icon.read_bytes(), tiled)
+
     def test_fetch(self):
         calls = []
         def read(request, timeout):
