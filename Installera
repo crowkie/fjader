@@ -22,10 +22,11 @@ def install():
         raise RuntimeError(tr("Install Firefox, LibreWolf or Zen first."))
     DEST.mkdir(parents=True, exist_ok=True)
     for path in [SOURCE/"fjader-app", SOURCE/"Installera", SOURCE/"README.md",
-                 *SOURCE.glob("fjader/*.py"), *SOURCE.glob("fjader/*.css")]:
+                 *SOURCE.glob("fjader/*.py"), *SOURCE.glob("fjader/*.css"),
+                 *SOURCE.glob("fjader/glyphs/*.svg")]:
         target = DEST / path.relative_to(SOURCE)
         if path != target:
-            target.parent.mkdir(exist_ok=True)
+            target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)
             if path.name in ("fjader-app", "Installera"):
                 target.chmod(0o700)
