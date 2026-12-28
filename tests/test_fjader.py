@@ -269,8 +269,18 @@ class TestFjader(unittest.TestCase):
         editor.present(manager)
         editor.name.set_text(self.a.name)
         editor.address.set_text(self.a.address)
+        editor.address_switch.set_active(True)
         with patch("fjader.browsers.installed", return_value=True):
             editor.save()
         self.assertEqual(core.apps()[0].name, self.a.name)
+        self.assertTrue(core.apps()[0].show_address)
+        # Fetch reads the icon the browser already has before it uses the network.
+        editor = ui.Editor(manager, core.apps()[0])
+        with patch("fjader.icons.fetch", side_effect=ValueError) as fetch, patch.object(ui.threading, "Thread") as thread:
+            editor.download()
+            thread.call_args.kwargs["target"]()
+        fetch.assert_called_once_with(self.a.address, core.apps()[0].directory)
+        for name in ("new", "find", "export", "import", "updates"):
+            self.assertIsNotNone(manager.lookup_action(name))
         ui.Editor(manager, core.apps()[0]).present(manager)
         manager.destroy()

@@ -7,7 +7,7 @@ import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk, GLib, Gdk, Gio
-from . import core, icons, wolf, browsers
+from . import core, icons, wolf, browsers, transfer, updates
 
 
 def button(label, callback, icon=None, style=None):
@@ -21,6 +21,17 @@ def button(label, callback, icon=None, style=None):
         item.add_css_class(style)
     item.connect("clicked", lambda *_: callback())
     return item
+
+
+def themed(*names):
+    """Pick the first icon the desktop theme has. Breeze lacks some Adwaita names."""
+    display = Gdk.Display.get_default()
+    theme = Gtk.IconTheme.get_for_display(display) if display else None
+    return next((name for name in names if theme and theme.has_icon(name)), names[-1])
+
+
+def default_icon():
+    return themed("se.fjader.Manager", "web-browser-symbolic", "applications-internet")
 
 
 def padded():
@@ -71,7 +82,7 @@ class Editor(Adw.Dialog):
         body = padded()
         self.name = Adw.EntryRow(title=tr("Name"), text=app.name if app else "")
         self.address = Adw.EntryRow(title=tr("Web address"), text=app.address if app else "https://")
-        self.preview = Gtk.Image(pixel_size=36, icon_name="web-browser-symbolic")
+        self.preview = Gtk.Image(pixel_size=36, icon_name=default_icon())
         if app and app.icon.exists():
             self.preview.set_from_file(str(app.icon))
         row = Adw.ActionRow(title=tr("Icon"))
@@ -92,7 +103,11 @@ class Editor(Adw.Dialog):
             title=tr("Compact title bar"),
             subtitle=tr("Show the app icon and name. Turn off to use the system title bar."),
             active=app.modern_header if app else True)
-        group(body, tr("Window"), self.header_switch, self.width_row, self.height_row)
+        self.address_switch = Adw.SwitchRow(
+            title=tr("Always show the address"),
+            subtitle=tr("Shows which site you are on. Otherwise press Ctrl+L to see it."),
+            active=app.show_address if app else False)
+        group(body, tr("Window"), self.header_switch, self.address_switch, self.width_row, self.height_row)
 
         self.all_apps = core.apps()
         self.browser_ids = browsers.options()
@@ -151,7 +166,7 @@ class Editor(Adw.Dialog):
         if image:
             self.preview.set_from_paintable(Gdk.Texture.new_from_bytes(GLib.Bytes.new(image)))
         else:
-            self.preview.set_from_icon_name("web-browser-symbolic")
+            self.preview.set_from_icon_name(default_icon())
         self.image = image
 
     def choose(self):
@@ -168,11 +183,15 @@ class Editor(Adw.Dialog):
         filt = Gtk.FileFilter()
         filt.add_mime_type("image/png")
         filt.add_mime_type("image/svg+xml")
+        filt.add_mime_type("image/vnd.microsoft.icon")
         dialog = Gtk.FileDialog(title=tr("Select an icon"), default_filter=filt)
         dialog.open(self.owner, None, selected)
 
     def download(self):
         address = self.address.get_text().strip()
+        pid = self.profiles[self.combo.get_selected()]
+        directory = next((a.directory for a in self.all_apps
+                          if a.profile == pid and a.browser == self.engine), None)
         self.fetch.set_sensitive(False)
         self.commit.set_sensitive(False)
 
@@ -188,7 +207,7 @@ class Editor(Adw.Dialog):
 
         def worker():
             try:
-                GLib.idle_add(finish, icons.fetch(address), None)
+                GLib.idle_add(finish, icons.fetch(address, directory), None)
             except Exception as exc:
                 GLib.idle_add(finish, None, str(exc))
         threading.Thread(target=worker, daemon=True).start()
@@ -201,7 +220,9 @@ class Editor(Adw.Dialog):
                            self.profiles[self.combo.get_selected()], int(self.width_row.get_value()),
                            int(self.height_row.get_value()), self.keep.get_active(),
                            self.require_ubo.get_active(), modern_header=self.header_switch.get_active(),
-                           browser=self.engine)
+                           browser=self.engine, show_address=self.address_switch.get_active(),
+                           auto_icon=bool(self.app and self.app.auto_icon and self.image is None
+                                          and self.app.address == self.address.get_text().strip()))
             core.save(app, self.image)
             self.owner.refresh()
             self.close()
@@ -237,6 +258,15 @@ class Editor(Adw.Dialog):
 class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
+        for name, callback in (("new", lambda: Editor(self).present(self)), ("find", lambda: self.search.grab_focus()),
+                               ("export", self.export), ("import", self.restore), ("updates", self.check_updates)):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", lambda *_, run=callback: run())
+            self.add_action(action)
+        shortcuts = Gtk.ShortcutController(scope=Gtk.ShortcutScope.MANAGED)
+        for keys, name in (("<Control>n", "win.new"), ("<Control>f", "win.find")):
+            shortcuts.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string(keys), Gtk.NamedAction.new(name)))
+        self.add_controller(shortcuts)
         self.build()
         self.connect("notify::is-active", lambda *_: self.refresh() if self.is_active() else None)
 
@@ -258,7 +288,18 @@ class Manager(Adw.ApplicationWindow):
         self.languages.set_selected(language.OPTIONS.index(language.preference()))
         self.languages.connect("notify::selected", self.change_language)
         tools.append(self.languages)
-        self.toast.set_child(toolbar(self.body, "Fjäder", tools, add))
+        menu = Gio.Menu()
+        backup = Gio.Menu()
+        backup.append(tr("Export apps…"), "win.export")
+        backup.append(tr("Import apps…"), "win.import")
+        menu.append_section(None, backup)
+        about = Gio.Menu()
+        about.append(tr("Check for updates"), "win.updates")
+        menu.append_section(None, about)
+        end = Gtk.Box(spacing=6)
+        end.append(add)
+        end.append(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=tr("More")))
+        self.toast.set_child(toolbar(self.body, "Fjäder", tools, end))
         self.set_content(self.toast)
         self.refresh()
 
@@ -278,10 +319,10 @@ class Manager(Adw.ApplicationWindow):
         query = self.search.get_text().casefold()
         items = [a for a in core.apps() if query in (a.name + " " + a.address).casefold()]
         if not items:
-            self.section = Adw.StatusPage(icon_name="web-browser-symbolic",
+            self.section = Adw.StatusPage(icon_name=default_icon(),
                                          title=tr("No matches") if query else tr("Your web apps"),
                                          description=tr("Try another search.") if query else
-                                         tr("Create a separate window for a website with Firefox or LibreWolf."))
+                                         tr("Create a separate window for a website with Firefox, LibreWolf or Zen."))
             if not query:
                 create = button(tr("Create web app"), lambda: Editor(self).present(self), style="suggested-action")
                 create.set_halign(Gtk.Align.CENTER)
@@ -295,7 +336,7 @@ class Manager(Adw.ApplicationWindow):
                 subtitle += tr(" · Check uBlock Origin")
             row = Adw.ActionRow(title=app.name, subtitle=subtitle,
                                 use_markup=False, activatable=True, title_lines=1, subtitle_lines=1)
-            icon = Gtk.Image(icon_name="web-browser-symbolic", pixel_size=40)
+            icon = Gtk.Image(icon_name=default_icon(), pixel_size=40)
             if app.icon.exists():
                 icon.set_from_file(str(app.icon))
             row.add_prefix(icon)
@@ -303,9 +344,56 @@ class Manager(Adw.ApplicationWindow):
             active = wolf.ublock(app) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             row.add_suffix(button(tip, lambda a=app: self.extensions(a),
-                                  "security-high-symbolic" if active else "application-x-addon-symbolic"))
+                                  "security-high-symbolic" if active else
+                                  themed("application-x-addon-symbolic", "extension-symbolic", "security-low-symbolic")))
             row.add_suffix(button(tr("Edit"), lambda a=app: Editor(self, a).present(self), "document-edit-symbolic"))
             self.section.add(row)
+
+    def pick(self, save, done):
+        """Choose a backup file. Errors and results are shown in this window."""
+        def selected(dialog, result):
+            try:
+                file = (dialog.save_finish if save else dialog.open_finish)(result)
+                self.toast.add_toast(Adw.Toast(title=done(Path(file.get_path())), timeout=8))
+            except GLib.Error as exc:
+                if not exc.matches(Gtk.dialog_error_quark(), Gtk.DialogError.DISMISSED):
+                    alert(self, exc)
+            except Exception as exc:
+                alert(self, exc)
+            self.refresh()
+        filt = Gtk.FileFilter()
+        filt.add_pattern("*.json")
+        dialog = Gtk.FileDialog(title=tr("Export apps") if save else tr("Import apps"), default_filter=filt)
+        if save:
+            dialog.set_initial_name("fjader-apps.json")
+            dialog.save(self, None, selected)
+        else:
+            dialog.open(self, None, selected)
+
+    def export(self):
+        self.pick(True, lambda path: tr("Exported apps: {count}.").format(count=transfer.export_apps(path)))
+
+    def restore(self):
+        self.pick(False, lambda path: transfer.summary(transfer.import_apps(path)))
+
+    def check_updates(self):
+        self.lookup_action("updates").set_enabled(False)
+
+        def finish(version, error):
+            self.lookup_action("updates").set_enabled(True)
+            toast = Adw.Toast(title=error or updates.message(version), timeout=8)
+            if version:
+                toast.set_button_label(tr("Open"))
+                toast.connect("button-clicked", lambda _: external(updates.PAGE))
+            self.toast.add_toast(toast)
+            return False
+
+        def worker():
+            try:
+                GLib.idle_add(finish, updates.newer(), None)
+            except Exception as exc:
+                GLib.idle_add(finish, None, str(exc))
+        threading.Thread(target=worker, daemon=True).start()
 
     def extensions(self, app):
         message, offer = wolf.extension_info(app)

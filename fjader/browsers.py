@@ -5,19 +5,33 @@ from pathlib import Path
 import shutil
 import subprocess
 
-FLATPAKS = {"firefox-flatpak": "org.mozilla.firefox", "librewolf-flatpak": "io.gitlab.librewolf-community"}
+FLATPAKS = {"firefox-flatpak": "org.mozilla.firefox", "librewolf-flatpak": "io.gitlab.librewolf-community",
+            "zen-flatpak": "app.zen_browser.zen"}
 LABELS = {"librewolf": "LibreWolf", "firefox": "Firefox",
-          "librewolf-flatpak": "LibreWolf (Flatpak)", "firefox-flatpak": "Firefox (Flatpak)"}
+          "librewolf-flatpak": "LibreWolf (Flatpak)", "firefox-flatpak": "Firefox (Flatpak)",
+          "zen": "Zen", "zen-flatpak": "Zen (Flatpak)"}
+# Distribution packages name the Zen command zen-browser, its own archive uses zen.
+COMMANDS = {"zen": ("zen-browser", "zen")}
+FOLDERS = {"firefox": "Mozilla Firefox", "librewolf": "LibreWolf", "zen": "Zen Browser"}
 UBO = "https://addons.mozilla.org/firefox/addon/ublock-origin/"
 
 
 def options():
-    return ["librewolf", "firefox"] if os.name == "nt" else list(LABELS)
+    return ["librewolf", "firefox", "zen"] if os.name == "nt" else list(LABELS)
+
+
+def family(browser):
+    return browser.removesuffix("-flatpak")
+
+
+def bundles_ublock(browser):
+    """Only LibreWolf ships uBlock Origin. Other browsers need a separate install."""
+    return family(browser) == "librewolf"
 
 
 def native(browser):
     if os.name != "nt":
-        return shutil.which(browser)
+        return next(filter(None, map(shutil.which, COMMANDS.get(browser, (browser,)))), None)
     import winreg
     exe = browser + ".exe"
     for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
@@ -29,7 +43,7 @@ def native(browser):
                     return str(candidate)
         except OSError:
             pass
-    folder = "Mozilla Firefox" if browser == "firefox" else "LibreWolf"
+    folder = FOLDERS[browser]
     for base in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
         if base in os.environ:
             for parent in (Path(os.environ[base]), Path(os.environ[base])/"Programs"):
@@ -70,4 +84,5 @@ def prefix(app):
         if not path:
             raise FileNotFoundError(tr("Install {browser} or choose another browser.").format(browser=LABELS[browser]))
         return [path]
-    return [browser]
+    names = COMMANDS.get(browser, (browser,))
+    return [next(filter(shutil.which, names), names[0])]
