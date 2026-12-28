@@ -77,6 +77,10 @@ class SiteIcons(TestCase):
             """)
             buf = BytesIO()
             Image.new("RGB", (24, 24), "purple").save(buf, "PNG")
+            small = BytesIO()
+            Image.new("RGB", (16, 16), "purple").save(small, "PNG")
+            db.execute("INSERT INTO moz_icons_to_pages VALUES(1, 6)")
+            db.execute("INSERT INTO moz_icons VALUES(6, ?, 'https://cdn.example/small')", (small.getvalue(),))
             db.execute("INSERT INTO moz_icons VALUES(7, ?, 'https://cdn.example/icon')", (buf.getvalue(),))
             db.commit()
             db.execute("BEGIN EXCLUSIVE")
@@ -85,9 +89,13 @@ class SiteIcons(TestCase):
                     icons.cached_icon("https://example.org", directory)
             finally:
                 db.close()
-            with patch("fjader.icons.build_opener") as mock:
-                result = icons.fetch('example.org', directory)
-                mock.assert_not_called()
+            # The site's own icon wins. The largest one in the profile is the fallback.
+            with patch("fjader.icons.site_icon", return_value=b"site"):
+                self.assertEqual(icons.fetch("example.org", directory), b"site")
+            with patch("fjader.icons.site_icon", side_effect=ValueError("no icon")):
+                result = icons.fetch("example.org", directory)
+                with self.assertRaises(ValueError):
+                    icons.fetch("https://different.example", directory)
             self.assertEqual(Image.open(BytesIO(result)).size, (24, 24))
             self.assertIsNone(icons.cached_icon("https://different.example", directory))
 

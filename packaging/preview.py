@@ -93,8 +93,9 @@ def steps(app):
     window.unmaximize()
     yield 700
     shot("6-list")
-    window.start(new)
-    yield 12000
+    miruro = next(a for a in core.apps() if a.name == "Miruro")
+    window.start(miruro)
+    yield 25000
     shot("7-launched")
     log("dialog after launch", type(window.get_visible_dialog()).__name__)
 
@@ -119,7 +120,7 @@ if __name__ == "__main__":
     language.select(sys.argv[2] if len(sys.argv) > 2 else "sv")
     from win32com.client import Dispatch
     Dispatch("Shell.Application").MinimizeAll()
-    for name, address in () if core.apps() else (("GitHub", "https://github.com/"), ("Wikipedia", "https://sv.wikipedia.org/"),
+    for name, address in () if core.apps() else (("GitHub", "https://github.com/"), ("Wikipedia", "https://sv.wikipedia.org/"), ("Miruro", "https://miruro.cx/"),
                           ("OpenStreetMap", "https://www.openstreetmap.org/")):
         item = core.App(core.new_id(), name, address, core.new_id(), browser=browsers.default())
         try:
@@ -128,6 +129,8 @@ if __name__ == "__main__":
             log("no icon", name, exc)
             picture = None
         core.save(item, picture)
+        if picture and name == "Miruro":
+            (OUT / "miruro-logo.png").write_bytes(picture)
     log("browser", browsers.default(), browsers.native(browsers.default()))
     activate = Adw.Application.run
 
