@@ -146,7 +146,7 @@ def render(data, svg=False):
                     raise ValueError(tr("External resource"))
 
         try:
-            if "PySide6.QtWidgets" in sys.modules or sys.platform == "win32":
+            if "PySide6.QtWidgets" in sys.modules:
                 raise ImportError
             import cairo
         except ImportError:
