@@ -37,7 +37,8 @@ def shortcut_identity(path, identity):
     import pythoncom
     try:
         store = propsys.SHGetPropertyStoreFromParsingName(
-            str(path), None, 2, propsys.IID_IPropertyStore)  # GPS_READWRITE
+            # Python from MSYS2 writes paths with forward slashes, which Windows rejects here.
+            str(path).replace("/", "\\"), None, 2, propsys.IID_IPropertyStore)  # GPS_READWRITE
         store.SetValue(pscon.PKEY_AppUserModel_ID,
                        propsys.PROPVARIANTType(identity, pythoncom.VT_LPWSTR))
         store.Commit()
