@@ -77,17 +77,18 @@ kbd{font:600 12px/1 ui-monospace,monospace;color:var(--ink);background:var(--hig
 .downloads .main:hover{background:#9bf0dc}
 .downloads .main:hover i{background:var(--on-mint);border-radius:14px}
 details{background:var(--low);border-radius:28px;margin-top:10px;padding:0 24px}
-summary{font-size:19px;font-weight:640;line-height:1.8;cursor:pointer;margin:0 -24px;padding:17px 24px;border-radius:28px;list-style:none;display:flex;align-items:center;gap:12px}
+summary{user-select:none;font-size:19px;font-weight:640;line-height:1.8;cursor:pointer;margin:0 -24px;padding:17px 24px;border-radius:28px;list-style:none;display:flex;align-items:center;gap:12px}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;rotate:45deg;translate:-3px -3px}
 details[open] summary::after{rotate:225deg;translate:-3px 2px}
 summary:hover{background:var(--mid)}
 details[open]>summary{color:var(--mint)}
-details>:last-child{margin-bottom:0;padding-bottom:26px}
+.fold{display:flow-root}
+.fold>:last-child{margin-bottom:0;padding-bottom:26px}
 details p,.after{margin:13px 0}
 small{font-size:12px;font-weight:600;background:var(--high);color:var(--mint);border-radius:99px;padding:2px 11px;white-space:nowrap}
 pre{background:var(--mid);padding:18px 22px;border-radius:18px;overflow:auto;color:#cff9ef;font-size:14px}
-details>pre:last-child{padding-bottom:18px;margin-bottom:26px}
+.fold>pre:last-child{padding-bottom:18px;margin-bottom:26px}
 #install ol{padding-left:1.55em;color:var(--sub)}
 #install li{padding-left:.35em;margin:12px 0}
 #install li::marker{color:var(--mint);font-weight:650}
@@ -125,14 +126,11 @@ footer{font-size:14px;padding:26px 30px;margin-bottom:24px;background:var(--low)
   .badge .shape{transition:rotate .9s var(--spring)}
   .features article:hover .shape{rotate:80deg}
 
-  @supports(interpolate-size:allow-keywords){
-    details{interpolate-size:allow-keywords}
-    details::details-content{height:0;overflow:clip;opacity:0;transition:height .45s var(--enter),opacity .25s var(--ease),content-visibility .45s allow-discrete}
-    details[open]::details-content{height:auto;opacity:1}
-  }
-  @supports not (interpolate-size:allow-keywords){
-    details[open]>:not(summary){animation:rise .45s var(--enter)}
-  }
+  /* A grid row can grow from nothing to the height of its content, also in
+     browsers that cannot animate to height:auto. */
+  details::details-content{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s var(--ease),opacity .3s var(--ease),content-visibility .4s allow-discrete}
+  details[open]::details-content{grid-template-rows:1fr;opacity:1}
+  .fold{min-height:0;overflow:hidden}
   /* Browsers without scroll timelines show the content straight away. */
   @supports(animation-timeline:view()){
     .features article,.look>*,.downloads a{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
