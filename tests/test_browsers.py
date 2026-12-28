@@ -180,8 +180,13 @@ class BrowserTests(unittest.TestCase):
         for _ in range(2):
             wolf.content_style(self.a.directory, "https://anilist.co/")
         self.assertEqual(path.read_text().count("@-moz-document"), 1)
-        wolf.content_style(self.a.directory, "https://notanilist.co/")
-        self.assertEqual(path.read_text(), "/* personal */")
+        # Moving the app to another site swaps the style.
+        for address in ("https://miruro.cx/", "https://www.miruro.tv/watch"):
+            wolf.content_style(self.a.directory, address)
+            self.assertEqual(path.read_text(), "/* personal */\n" + wolf.MIRURO)
+        for address in ("https://notanilist.co/", "https://notmiruro.cx/", "https://miruro.example.org/"):
+            wolf.content_style(self.a.directory, address)
+            self.assertEqual(path.read_text(), "/* personal */")
 
     def test_auto_icon_respects_manual_selection(self):
         a = replace(self.a, auto_icon=True)
