@@ -9,7 +9,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
-from fjader import browsers, core, icons, wolf
+from fjader import browsers, core, icons, palette, wolf
 
 
 class TestFjader(unittest.TestCase):
@@ -274,6 +274,18 @@ class TestFjader(unittest.TestCase):
         subprocess.run(["./Installera", "--remove"], env=env, check=True)
         self.assertFalse(target.exists())
 
+    def test_palette_is_readable(self):
+        def light(colour):
+            parts = [int(colour[i:i+2], 16) / 255 for i in (1, 3, 5)]
+            parts = [p / 12.92 if p <= .04045 else ((p + .055) / 1.055) ** 2.4 for p in parts]
+            return sum(p * w for p, w in zip(parts, (.2126, .7152, .0722))) + .05
+        for colours in (palette.DARK, palette.LIGHT):
+            for front, backs in (("text", "page field bar card menu select"), ("link", "page field card menu"),
+                                 ("danger", "page card"), ("on_accent", "accent")):
+                for back in backs.split():
+                    pair = sorted((light(colours[front]), light(colours[back])))
+                    self.assertGreater(pair[1] / pair[0], 4.5, (front, back))
+
     def test_ui(self):
         try:
             from fjader import ui
@@ -289,6 +301,8 @@ class TestFjader(unittest.TestCase):
         provider = ui.Gtk.CssProvider()
         provider.connect("parsing-error", lambda _, section, error: errors.append(error.message))
         provider.load_from_path(str(core.ROOT / "motion.css"))
+        for dark in (True, False):
+            provider.load_from_string(palette.css(dark))
         self.assertEqual(errors, [])
         ui.load_motion()
         # A misspelled icon would only show up as a placeholder.
