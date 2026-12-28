@@ -3,17 +3,24 @@ from . import language
 from .language import tr
 import os
 import threading
+import webbrowser
 from pathlib import Path
 import gi
 gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk, GLib, Gdk, Gio, Graphene, Gsk
-from . import core, icons, wolf, browsers, extensions, transfer, updates
+from . import core, icons, wolf, browsers, extensions, palette, transfer, updates
+
+
+def describe(item, label):
+    """Name a control for screen readers. A tooltip would cover what is below it."""
+    item.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
 
 def button(label, callback, icon=None, style=None):
-    item = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=label)
+    item = Gtk.Button(valign=Gtk.Align.CENTER)
     if icon:
+        describe(item, label)
         item.set_icon_name(icon)
         item.add_css_class("flat")
         item.add_css_class("glyph")
@@ -45,11 +52,31 @@ def load_motion():
     application's. Go one step above so the menu colours stay readable.
     """
     display = Gdk.Display.get_default()
-    Gtk.IconTheme.get_for_display(display).add_search_path(str(core.ROOT / "glyphs"))
+    theme = Gtk.IconTheme.get_for_display(display)
+    theme.add_search_path(str(core.ROOT / "glyphs"))
+    if core.WINDOWS:
+        # Nothing installs the app's own icon there, and the bar follows the desktop.
+        theme.add_search_path(str(core.ROOT.parent))
+        Gtk.Window.set_default_icon_name("se.fjader.Manager")
+        settings = Gtk.Settings.get_default()
+        settings.set_property("gtk-decoration-layout", "icon:minimize,maximize,close")
+        # GTK reads the old 9 point size. Windows 11 uses 14 pixels.
+        settings.set_property("gtk-font-name", "Segoe UI 10.5")
     provider = Gtk.CssProvider()
     provider.load_from_path(str(core.ROOT / "motion.css"))
     Gtk.StyleContext.add_provider_for_display(
         display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+    colours = Gtk.CssProvider()
+    style = Adw.StyleManager.get_default()
+
+    def paint(*_):
+        # High contrast is there to be seen better, so leave its colours alone.
+        colours.load_from_string("" if style.get_high_contrast() else palette.css(style.get_dark()))
+    style.connect("notify::dark", paint)
+    style.connect("notify::high-contrast", paint)
+    paint()
+    Gtk.StyleContext.add_provider_for_display(
+        display, colours, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
 
 
 def draw_whole_frames(window):
@@ -60,6 +87,11 @@ def draw_whole_frames(window):
     window gets its renderer. Restore the environment right after, to keep the
     option away from the browsers that Fjäder starts.
     """
+    if core.WINDOWS:
+        # GTK 4.24 always draws with the processor there, so leave out what stays the
+        # same. Its GDK_DEBUG=dcomp uses the graphics card, but frames menus in black.
+        window.realize()
+        return
     before = os.environ.get("GSK_DEBUG")
     os.environ["GSK_DEBUG"] = f"{before},full-redraw" if before else "full-redraw"
     try:
@@ -118,6 +150,19 @@ class Scroller(Gtk.ScrolledWindow):
         return True
 
 
+def animate_menus(widget):
+    """Let every menu inside a widget grow into place where the desktop does not."""
+    if not core.WINDOWS:
+        return
+    if isinstance(widget, Gtk.Popover):
+        widget.connect("show", lambda menu: menu.add_css_class("opening"))
+        widget.connect("closed", lambda menu: menu.remove_css_class("opening"))
+    child = widget.get_first_child()
+    while child:
+        animate_menus(child)
+        child = child.get_next_sibling()
+
+
 def padded():
     return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20,
                    margin_top=16, margin_bottom=28, margin_start=18, margin_end=18)
@@ -154,7 +199,10 @@ def group(box, title, *rows, note=None):
 
 
 def external(address):
-    Gio.AppInfo.launch_default_for_uri(core.url(address), None)
+    if core.WINDOWS:
+        webbrowser.open(core.url(address))
+    else:
+        Gio.AppInfo.launch_default_for_uri(core.url(address), None)
 
 
 class Editor(Adw.Dialog):
@@ -214,6 +262,7 @@ class Editor(Adw.Dialog):
         if app:
             body.append(button(tr("Remove web app…"), self.confirm, style="destructive-action"))
         self.commit = button(tr("Save") if app else tr("Create"), self.save, style="suggested-action")
+        animate_menus(body)
         self.set_child(toolbar(body, self.get_title(), end=self.commit))
 
     def change_browser(self, *_):
@@ -514,6 +563,8 @@ class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
         self.add_css_class("motion")
+        if core.WINDOWS:
+            self.add_css_class("windows")
         self.shown, self.launching, self.state = set(), None, None
         for name, callback in (("new", lambda: Editor(self).present(self)), ("find", lambda: self.search.grab_focus()),
                                ("export", self.export), ("import", self.restore), ("updates", self.check_updates)):
@@ -544,7 +595,7 @@ class Manager(Adw.ApplicationWindow):
         tools = Gtk.Box(spacing=6)
         tools.append(link)
         self.languages = Gtk.DropDown.new_from_strings(language.labels())
-        self.languages.set_tooltip_text(tr("Language"))
+        describe(self.languages, tr("Language"))
         self.languages.set_valign(Gtk.Align.CENTER)
         self.languages.set_selected(language.OPTIONS.index(language.preference()))
         self.languages.connect("notify::selected", self.change_language)
@@ -559,8 +610,9 @@ class Manager(Adw.ApplicationWindow):
         menu.append_section(None, about)
         end = Gtk.Box(spacing=6)
         end.append(add)
-        self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, tooltip_text=tr("More"),
-                                   css_classes=["glyph"], valign=Gtk.Align.CENTER)
+        self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, css_classes=["glyph"],
+                                   valign=Gtk.Align.CENTER)
+        describe(self.menu, tr("More"))
         end.append(self.menu)
         view = toolbar(self.body, "Fjäder", tools, end)
         view.add_css_class("main")
@@ -573,6 +625,7 @@ class Manager(Adw.ApplicationWindow):
         self.stack.add_overlay(self.toast)
         self.stack.set_measure_overlay(self.toast, True)
         self.set_content(self.stack)
+        animate_menus(view)
         self.refresh()
 
     def change_language(self, combo, _):
@@ -768,12 +821,17 @@ def link_dialog(parent, done=None):
 
 
 def run(message=None, link=False):
+    if core.WINDOWS:
+        from . import windows
+        windows.identify_manager()
     app = Adw.Application(application_id="se.fjader.Manager", flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def activate(application):
         load_motion()
         window = Manager(application)
         window.present()
+        if core.WINDOWS:
+            windows.mark_manager()
         # The list has settled by then.
         GLib.timeout_add(1100, rehearse, window)
         if message:

@@ -146,7 +146,7 @@ def render(data, svg=False):
                     raise ValueError(tr("External resource"))
 
         try:
-            if "PySide6.QtWidgets" in sys.modules or sys.platform == "win32":
+            if "PySide6.QtWidgets" in sys.modules:
                 raise ImportError
             import cairo
         except ImportError:
@@ -249,12 +249,15 @@ def cached_icon(address, directory):
                 WHERE p.page_url LIKE ? AND length(i.data) BETWEEN 1 AND ?
                 UNION ALL SELECT ?,data FROM moz_icons WHERE icon_url=? AND length(data) BETWEEN 1 AND ?
                 LIMIT 8""", (root+"%", LIMIT, root, root+"favicon.ico", LIMIT))
+            found = []
             for page, data in rows:
                 try:
                     if allowed(address, page):
-                        return convert(data)
+                        found.append(convert(data))
                 except (ValueError, OSError, Image.DecompressionBombError):
                     continue
+            if found:
+                return max(found, key=lambda data: Image.open(BytesIO(data)).width)
 
 
 def public_host(address):
@@ -291,13 +294,21 @@ def network_error(exc):
 
 
 def fetch(address, directory=None):
-    if directory:
-        try:
-            cached = cached_icon(site_address(address), directory)
-            if cached:
-                return cached
-        except sqlite3.Error:
-            pass
+    """Ask the site first. The browser often keeps only a small variant."""
+    try:
+        return site_icon(address)
+    except ValueError:
+        if directory:
+            try:
+                cached = cached_icon(site_address(address), directory)
+                if cached:
+                    return cached
+            except sqlite3.Error:
+                pass
+        raise
+
+
+def site_icon(address):
     parts = urlsplit(site_address(address))
     origin = f"{parts.scheme}://{parts.netloc}/"
     opener = build_opener(SiteRedirect())

@@ -8,14 +8,23 @@ Fjäder is made with the help of the AI assistants Codex and Claude. See [Contri
 ## Quick start
 
 1. Install Firefox or LibreWolf. On Arch and CachyOS you can also use Zen.
-2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.5.1/fjader-1.5.1-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1.zip)
+2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.6.0/fjader-1.6.0-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip)
 3. Open **Fjäder**, click **+**, enter a name and a website address, then choose **Save**.
 
-![Fjäder’s Qt manager in English with three example web apps, their logos and their extension and edit buttons](docs/manager-en.png)
+![The Fjäder manager in English with three example web apps, their logos and their extension and edit buttons](docs/manager-en.png)
 
 Fjäder stores settings locally. The manager can close while apps run. There is no Fjäder background service, browser fork or telemetry collector.
 
 [Installation](#installation) · [First launch](#first-launch) · [Troubleshooting](#troubleshooting) · [Svenska](README.sv.md)
+
+## New in 1.6.0
+
+- **The same Fjäder on Windows and Linux.** The Windows installer now has the GTK manager with its look, menus, extension screen and animations. Python, GTK and everything else are included, so nothing is downloaded during installation. Your web apps, shortcuts and pinned icons are kept.
+- **No unsigned start program on Windows.** Windows Defender reported `Fjader.exe` from a test version as a trojan. Fjäder now starts with Python's own program, which is signed by the Python Software Foundation. Task Manager may list Fjäder as Python. The installer itself is still unsigned.
+- **Web apps on Windows** get the same rounded title bar buttons as on Linux, and a maximized window closes from the very corner of the screen. The yellow button tips are gone, and with them the hover texts of websites.
+- **New logo and colours.** The feather is now dark blue on mint and sky blue. Fjäder and the title bars of web apps follow it, in light and dark. With high contrast turned on, the system's own colours are used.
+- **No tooltips** that cover the buttons in Fjäder.
+- **Better icons.** Fetch prefers the site's own logo over the small copy in the browser.
 
 ## New in 1.5.1
 
@@ -53,21 +62,21 @@ Choose **System default**, **Svenska** or **English** at the top of the manager.
 | --- | --- | --- | --- |
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish / English | Native Firefox, LibreWolf and Zen, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, Swedish / English | Firefox and LibreWolf Flatpaks or native packages. Zen is untested | Unstable in early testing. Not recommended for daily use |
-| Windows 11 x64 | Qt 6, Swedish / English | Standard Firefox or LibreWolf desktop installations. Zen is untested | Supported · EXE includes Python and Qt |
+| Windows 11 x64 | GTK 4 and libadwaita, Swedish / English | Standard Firefox, LibreWolf or Zen desktop installations | Supported · EXE includes Python and GTK. The ZIP installation still uses Qt 6 |
 
 Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the editor to get separate data. Fjäder never copies your everyday browser profile. It only reads the list of installed extensions there and copies those you choose. Firefox and LibreWolf 162 were used for Linux testing. Older releases, ESR and future versions may differ in shortcut and title bar behavior.
 
 ## Installation
 
-Use one installation method. The executables are unsigned. [Release notes and checksums](https://github.com/crowkie/fjader/releases/tag/v1.5.1).
+Use one installation method. The executables are unsigned. [Release notes and checksums](https://github.com/crowkie/fjader/releases/tag/v1.6.0).
 
 ### CachyOS and Arch Linux
 
-On CachyOS KDE x86-64, download the [native installer](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-CachyOS-x86_64). In Dolphin, select **Properties → Permissions → Allow executing**, then double-click it and confirm in Konsole. Requires Qt 6, Qt SVG, Konsole, sudo and pacman.
+On CachyOS KDE x86-64, download the [native installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64). In Dolphin, select **Properties → Permissions → Allow executing**, then double-click it and confirm in Konsole. Requires Qt 6, Qt SVG, Konsole, sudo and pacman.
 
-Alternatively, download the [pacman package](https://github.com/crowkie/fjader/releases/download/v1.5.1/fjader-1.5.1-1-any.pkg.tar.zst) and run `sudo pacman -U ./fjader-1.5.1-1-any.pkg.tar.zst` from the download folder.
+Alternatively, download the [pacman package](https://github.com/crowkie/fjader/releases/download/v1.6.0/fjader-1.6.0-1-any.pkg.tar.zst) and run `sudo pacman -U ./fjader-1.6.0-1-any.pkg.tar.zst` from the download folder.
 
-To build from the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1.zip), extract it and open a terminal in the project folder.
+To build from the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip), extract it and open a terminal in the project folder.
 
 1. Install a browser. Use an existing LibreWolf installation or run `sudo pacman -S --needed firefox`.
 2. Install build tools and build the local package. Run makepkg as your regular user.
@@ -79,13 +88,13 @@ To build from the [source ZIP](https://github.com/crowkie/fjader/releases/downlo
 
 3. Open **Fjäder** in the application menu or run `fjader`. When upgrading, close existing app windows first. If menu entries need updating, run `fjader --sync`.
 
-The PKGBUILD builds from files in this checkout. Keep it alongside the source. See [publishing instructions](PUBLISHING.md#standalone-arch-recipe) for the standalone recipe with a pinned source archive and SHA-256. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.5.1-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
+The PKGBUILD builds from files in this checkout. Keep it alongside the source. See [publishing instructions](PUBLISHING.md#standalone-arch-recipe) for the standalone recipe with a pinned source archive and SHA-256. If you have an older package file in this directory, use `makepkg -fsi` to rebuild. A local package can also be installed using `sudo pacman -U ./fjader-1.6.0-1-any.pkg.tar.zst` when you have obtained it from a trusted source.
 
 **Alternative per-user GTK installation** for systems with Python 3.11+, PyGObject, GTK 4, libadwaita 1.5+, Pillow, pycairo and librsvg already installed. Run `python3 Installera` or double-click the executable Installera file. This copies Fjäder into your user data directory. Do not mix it with the pacman or Qt installation.
 
 ### Bazzite
 
-**Unstable preview.** Early testing revealed reliability problems. Use only for testing. Extract the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1.zip) first. The CachyOS installer does not work on Bazzite.
+**Unstable preview.** Early testing revealed reliability problems. Use only for testing. Extract the [source ZIP](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip) first. The CachyOS installer does not work on Bazzite.
 
 1. Switch to Desktop Mode. Install **Firefox** or **LibreWolf** using Bazaar. Alternatively, if Flathub is configured, run one of these commands.
 
@@ -108,9 +117,11 @@ For Gaming Mode, add the app's generated desktop entry to Steam as a non-Steam s
 
 ### Windows 11
 
-Run the [Windows x64 installer](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-Setup-x64.exe) as your normal user. Python and Qt are included. Open Fjäder from Start. To switch from a script installation, close all apps and run the old Uninstall-Windows.cmd first.
+Run the [Windows x64 installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) as your normal user. Python and GTK are included and nothing is downloaded during installation. Open Fjäder from Start. To switch from a script installation, close all apps and run the old Uninstall-Windows.cmd first.
 
 #### Alternative ZIP installation
+
+**This installs the older Qt manager,** not the one in the pictures. Most people should use the installer above.
 
 1. Install the standard desktop edition of [Firefox](https://www.firefox.com/) or [LibreWolf](https://librewolf.net/installation/windows/). Microsoft Store, portable and custom browser paths are not tested.
 2. No manual Python installation is required. Setup uses 64-bit Python 3.13 if available through the Python launcher. Otherwise, it downloads [uv 0.13.15](https://github.com/astral-sh/uv/releases/tag/0.13.15), verifies its archive with SHA-256 and installs private Python 3.13 under `%LOCALAPPDATA%\fjader\runtime-x64`. Keep that folder while Fjäder is installed.
@@ -131,7 +142,7 @@ The ZIP uses a command script. Only run code from a source you trust. If setup f
 
 Managed profiles disable Resist Fingerprinting to allow dark site colors. This reduces fingerprinting protection. AniList gets a domain-specific dark stylesheet. Windows applies the app shortcut identity to the matching browser window at startup.
 
-The portable manager starts in dark mode. Managed browser profiles request dark site colors and suppress automatic translation offers and feature recommendations. Site-specific dialogs and browser permission prompts can still appear. After updating on Windows, unpin any stale Python shortcut and pin Fjäder from Start again if needed.
+The Qt manager starts in dark mode. The GTK manager follows the system. Managed browser profiles request dark site colors and suppress automatic translation offers and feature recommendations. Site-specific dialogs and browser permission prompts can still appear. After updating on Windows, unpin any stale Python shortcut and pin Fjäder from Start again if needed.
 
 - Edit the app to change its browser, dimensions, profile or compact title bar. Settings take effect on the next launch. Changing profile or browser keeps the old data on disk. Switching back to a formerly shared profile may require selecting the sharing partner again.
 - **Ctrl+L** shows the current address. Verify the origin before entering sensitive information. The fixed header is the app name and does not authenticate the page. Links can navigate outside the original site. To open a link externally, copy its address and use **Open link** in Fjäder.
@@ -149,6 +160,7 @@ The portable manager starts in dark mode. Managed browser profiles request dark 
 | Extensions page repeats | Enable uBlock Origin in this app's profile, then exit cleanly before relaunching. Installation can require a network connection. |
 | Missing Linux shortcut | Run `fjader --sync` for pacman or `~/.local/share/fjader/portable/fjader-app --sync` for Bazzite. Restart the launcher if its index remains stale. |
 | No Windows shortcuts | Rerun the installer as the same user. The Start menu requires Windows Script Host COM support. |
+| Windows Defender reports Fjäder | Compare the file with the SHA-256 checksums on the release page. Version 1.6.0 no longer contains `Fjader.exe`, the file reported in a test version. Do not turn off Defender. If it reports the new version, open an issue with the name of the threat and the file. |
 | Qt installation fails | Check Python version, Internet access and wheel availability. For Bazzite use uv and retry the script. |
 
 ## Upgrades and removal

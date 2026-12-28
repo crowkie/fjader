@@ -1,0 +1,4 @@
+# Wheels for the Windows installer. GTK, PyGObject and pycairo come from packaging/build.py.
+pillow==13.0.0 --hash=sha256:d4737f50d23ddd11d6685faacbb9252887dde0bc7997127757247983d74399d6
+psutil==7.2.2 --hash=sha256:eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988
+pywin32==312 --hash=sha256:c2f03a0f73f804a13c2735b99392b0cd426bb4f2c4d0178e5ac966a0f21618d5

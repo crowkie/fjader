@@ -4,6 +4,7 @@ from PySide6.QtGui import QIcon, QPixmap, QPainter, QColor, QPalette, QPen
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from .motion import Button
+from .palette import DARK, LIGHT
 
 PATHS = {
     "add": "M5 12h14M12 5v14",
@@ -31,11 +32,11 @@ def dark_theme(app):
     app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
     palette = app.palette()
     for role, color in (
-        (QPalette.Window, "#202020"), (QPalette.Base, "#171717"),
-        (QPalette.Button, "#303232"), (QPalette.Text, "#eeeeee"),
-        (QPalette.ButtonText, "#eeeeee"), (QPalette.WindowText, "#eeeeee"),
-        (QPalette.PlaceholderText, "#aaaead"), (QPalette.Highlight, "#b8d5d3"),
-        (QPalette.HighlightedText, "#142322")):
+        (QPalette.Window, DARK["page"]), (QPalette.Base, DARK["field"]),
+        (QPalette.Button, DARK["menu"]), (QPalette.Text, DARK["text"]),
+        (QPalette.ButtonText, DARK["text"]), (QPalette.WindowText, DARK["text"]),
+        (QPalette.PlaceholderText, "#a3b3d0"), (QPalette.Highlight, DARK["accent"]),
+        (QPalette.HighlightedText, DARK["on_accent"])):
         palette.setColor(role, QColor(color))
     app.setPalette(palette)
 
@@ -55,8 +56,8 @@ class Selector(QComboBox):
 def style(window):
     dark = window.palette().window().color().lightness() < 128
     bg, card, fg, muted, hover, edge, accent = (
-        ("#202020", "#171717", "#eeeeee", "#aaaead", "#303232", "#494c4c", "#b8d5d3")
-        if dark else ("#f3f4f4", "#ffffff", "#192222", "#556161", "#e7eded", "#c5cece", "#add8d3"))
+        (DARK["page"], DARK["card"], DARK["text"], "#a3b3d0", "#22396a", DARK["line"], DARK["accent"])
+        if dark else (LIGHT["page"], LIGHT["card"], LIGHT["text"], "#4d5f85", "#dce9fb", LIGHT["line"], LIGHT["accent"]))
     window.setStyleSheet(f"""
         QWidget {{color:{fg};font-size:13px}}
         #surface, #body, QScrollArea {{background:{bg};border:none}}
@@ -69,12 +70,13 @@ def style(window):
         QPushButton#tool, QPushButton#launch {{background:transparent;padding:3px}}
         QPushButton#launch {{text-align:left}}
         QPushButton:hover, QPushButton#tool:hover, QPushButton#launch:hover {{background:{edge}}}
-        QPushButton#primary {{background:{accent};color:#142322;font-weight:600}}
+        QPushButton#primary {{color:#0f3177;font-weight:600;
+            background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #7cf0d8,stop:1 #6fb4ff)}}
         QPushButton#danger {{background:#ffb4aa;color:#361410;font-weight:600}}
-        QPushButton:pressed, QPushButton#primary:hover, QPushButton#danger:hover {{border-color:#507f80}}
+        QPushButton:pressed, QPushButton#primary:hover, QPushButton#danger:hover {{border-color:{accent}}}
         QPushButton:disabled {{color:{muted}}}
         QLineEdit {{border:1px solid {edge};border-radius:7px;background:{card};padding:7px}}
-        QLineEdit:focus, QPushButton:focus, QPushButton#launch:focus, QPushButton#tool:focus {{border:1px solid #729f9e}}
+        QLineEdit:focus, QPushButton:focus, QPushButton#launch:focus, QPushButton#tool:focus {{border:1px solid {accent}}}
         QListWidget::item, QListWidget::item:selected {{background:transparent}}
         QComboBox {{padding-right:28px; min-width:106px}}
         QScrollBar:vertical {{background:transparent;width:9px;margin:2px}}
@@ -83,7 +85,7 @@ def style(window):
         QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{height:0px}}
         QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{background:transparent}}
         QComboBox:hover {{background:{edge}}}
-        QComboBox:focus {{border:1px solid #729f9e}}
+        QComboBox:focus {{border:1px solid {accent}}}
         QComboBox::drop-down {{width:0px;border:none;background:transparent}}
         QComboBox::down-arrow {{image:none;width:0px;height:0px}}
         QComboBox QAbstractItemView {{background:{card};color:{fg};outline:none;

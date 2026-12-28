@@ -7,12 +7,21 @@ Fjäder är gjort med hjälp av AI-assistenterna Codex och Claude. Se [Medverkan
 ## Kom igång
 
 1. Installera Firefox eller LibreWolf. På Arch och CachyOS går det också bra med Zen.
-2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
+2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
 3. Öppna **Fjäder**, klicka på **+**, ange namn och webbadress och välj **Spara**.
 
 **Bazzite är en instabil testversion.** De första testerna visade problem med tillförlitligheten. Vi rekommenderar den ännu inte för dagligt bruk. Se [testguiden](README.md#bazzite).
 
-![Fjäders Qt-gränssnitt på svenska med tre exempelappar, deras logotyper och knappar för tillägg och redigering](docs/manager-sv.png)
+![Fjäder på svenska med tre exempelappar, deras logotyper och knappar för tillägg och redigering](docs/manager-sv.png)
+
+## Nytt i 1.6.0
+
+- **Samma Fjäder på Windows och Linux.** Installationsfilen för Windows har nu GTK-versionen med samma utseende, menyer, tilläggsruta och animationer. Python, GTK och allt annat ingår, så inget laddas ner under installationen. Dina webbappar, genvägar och fästa ikoner blir kvar.
+- **Inget osignerat startprogram i Windows.** Windows Defender flaggade `Fjader.exe` i en testversion som en trojan. Fjäder startar nu med Pythons eget program, som är signerat av Python Software Foundation. I Aktivitetshanteraren kan Fjäder heta Python. Själva installationsfilen är fortfarande osignerad.
+- **Webbapparna i Windows** har samma rundade knappar som på Linux, och ett maximerat fönster går att stänga längst ut i hörnet. De gula rutorna vid knapparna är borta, och därmed även webbplatsernas egna hjälptexter.
+- **Ny logotyp och nya färger.** Fjädern är nu mörkblå på mint och himmelsblått. Fjäder och webbapparnas namnlist följer den, i ljust och mörkt läge. Med hög kontrast påslagen används systemets egna färger.
+- **Inga hjälprutor** som täcker knapparna i Fjäder.
+- **Bättre ikoner.** Hämtningen väljer webbplatsens egen logotyp framför den lilla kopian i webbläsaren.
 
 ## Nytt i 1.5.1
 
@@ -46,12 +55,14 @@ Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Va
 
 ## Windows 11 x64
 
-Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-Setup-x64.exe) som vanlig användare. Python och Qt ingår. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.5.1).
+Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) som vanlig användare. Python och GTK ingår, och inget laddas ner under installationen. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.6.0).
 
 ### Alternativ installation med ZIP
 
+**Det här installerar den äldre Qt-versionen,** inte den på bilderna. De flesta bör använda EXE-filen ovan.
+
 1. Stäng Fjäder och webbapparna. Installera Firefox eller LibreWolf om du saknar en webbläsare.
-2. Ladda ner [Fjäder 1.5.1](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
+2. Ladda ner [Fjäder 1.6.0](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip), packa upp hela arkivet och dubbelklicka på **Install-Windows.cmd**. Installationen kräver internet. Finns Python 3.13 för 64 bitar via py används den. Annars hämtar programmet uv 0.13.15 från GitHub, kontrollerar arkivets SHA-256 och installerar Python 3.13 i en egen mapp under `%LOCALAPPDATA%\fjader`.
 3. Öppna Fjäder från Start. För avinstallation, stäng apparna och kör **Uninstall-Windows.cmd**. Profiler och inställningar finns kvar.
 
 Om automatisk installation blockeras fungerar den tidigare metoden med Python 3.13 och `py -3.13 -X utf8 setup_portable.py` i PowerShell.
@@ -70,7 +81,7 @@ Använd **ett** av följande alternativ. Installera Firefox eller LibreWolf som 
 
 ### CachyOS KDE x86-64
 
-Ladda ner [det körbara programmet](https://github.com/crowkie/fjader/releases/download/v1.5.1/Fjader-1.5.1-CachyOS-x86_64), tillåt körning och dubbelklicka i Dolphin. Installationen använder Qt 6, Qt SVG, Konsole, sudo och pacman. Du kan också ladda ner [pacman-paketet](https://github.com/crowkie/fjader/releases/download/v1.5.1/fjader-1.5.1-1-any.pkg.tar.zst) separat.
+Ladda ner [det körbara programmet](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64), tillåt körning och dubbelklicka i Dolphin. Installationen använder Qt 6, Qt SVG, Konsole, sudo och pacman. Du kan också ladda ner [pacman-paketet](https://github.com/crowkie/fjader/releases/download/v1.6.0/fjader-1.6.0-1-any.pkg.tar.zst) separat.
 
 ### Alternativ installation per användare
 
@@ -83,7 +94,7 @@ Beroenden är python, python-gobject, gtk4, libadwaita 1.5 eller senare, python-
 Kör i katalogen med det färdigbyggda lokala paketet.
 
 ```sh
-sudo pacman -U ./fjader-1.5.1-1-any.pkg.tar.zst
+sudo pacman -U ./fjader-1.6.0-1-any.pkg.tar.zst
 ```
 
 Paketet är osignerat. För att istället bygga från den uppackade källkoden behöver du base-devel. Kör följande i mappen med PKGBUILD som vanlig användare. Alla källfiler ska ligga kvar bredvid PKGBUILD.
@@ -170,6 +181,10 @@ Teknisk bakgrund finns i [LibreWolfs funktioner](https://librewolf.net/docs/feat
 Stäng webbappens fönster innan du testar ett ändrat kortkommando. Den vanliga LibreWolf-profilen påverkas inte.
 
 Om sökningen saknar en app, kör `fjader --sync` i en terminal som vanlig användare. Genvägarna tas tillfälligt ur menyn och läggs tillbaka med samma id så att Quickshell kan läsa dem igen. Vänta ett par sekunder och sök igen. Om sökningen fortfarande visar gamla resultat, spara pågående arbete och kör `systemctl --user restart caelestia-shell.service` om du använder Caelestia KDE med den tjänsten. Det startar om hela skalet, inklusive paneler.
+
+### Om Windows Defender varnar
+
+Jämför filen med kontrollsummorna på releasesidan. Version 1.6.0 innehåller inte längre `Fjader.exe`, filen som flaggades i en testversion. Stäng inte av Defender. Om den varnar för den nya versionen, skapa ett ärende med hotets namn och filens namn.
 
 ### Mät starten i Windows
 

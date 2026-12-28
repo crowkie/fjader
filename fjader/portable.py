@@ -81,7 +81,7 @@ class Editor(QDialog):
         self.preview = QLabel()
         self.preview.setFixedSize(32, 32)
         self.preview.setAlignment(Qt.AlignCenter)
-        self.preview.setStyleSheet("background: #222222; border: 1px solid #383838; border-radius: 7px;")
+        self.preview.setStyleSheet("background: #1a2f59; border: 1px solid #2f4d80; border-radius: 7px;")
         if app and app.icon.is_file():
             self.preview.setPixmap(QIcon(str(app.icon)).pixmap(28, 28))
         self.fetch = button(tr("Fetch"), self.download)
@@ -381,7 +381,7 @@ class Manager(QWidget):
         top.addWidget(self.search)
         self.open_link = tool("link", tr("Open link in default browser"), self.link, self.fg)
         top.addWidget(self.open_link)
-        add = tool("add", tr("New app"), lambda: self.edit(None), "#172727")
+        add = tool("add", tr("New app"), lambda: self.edit(None), "#0f3177")
         add.setObjectName("primary")
         layout.addLayout(top)
         self.add = add
@@ -534,7 +534,7 @@ class Manager(QWidget):
             active = wolf.ublock(a) == wolf.ExtensionState.ACTIVE
             tip = tr("Extensions") + " · uBlock Origin" + (" ✓" if active else "")
             line.addWidget(tool("extensions", tip, lambda app=a: self.extensions(app),
-                                "#80cbb2" if active else self.fg))
+                                "#7cf0d8" if active else self.fg))
             line.addWidget(tool("edit", tr("Edit"), lambda app=a: self.edit(app), self.fg))
             self.rows.setItemWidget(item, widget)
             self.shown.add(a.id)

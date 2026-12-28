@@ -10,6 +10,8 @@ from . import core
 
 APP_ID = "se.fjader.Manager"
 MANAGER_ICON = core.ROOT.parent / "se.fjader.Manager.ico"
+INSTALLED = ["-B", "-m", "fjader_desktop"]
+OLD_PROGRAM = core.ROOT.parent / "Fjader.exe"
 
 
 def identify_manager():
@@ -17,12 +19,36 @@ def identify_manager():
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ctypes.c_wchar_p(APP_ID))
 
 
+def round_corners(hwnd):
+    """Ask Windows 11 for its rounded corners. Windows 10 has none and says no."""
+    import ctypes
+    CORNER_PREFERENCE, ROUND = 33, ctypes.c_int(2)
+    return ctypes.windll.dwmapi.DwmSetWindowAttribute(
+        ctypes.c_void_p(hwnd), CORNER_PREFERENCE, ctypes.byref(ROUND), ctypes.sizeof(ROUND)) == 0
+
+
+def mark_manager():
+    """GTK leaves its windows with the icon of the program that runs them."""
+    import win32api
+    import win32con
+    import win32gui
+
+    def mark(hwnd, _):
+        for kind, size in ((0, 16), (1, 32)):
+            handle = win32gui.LoadImage(0, str(MANAGER_ICON), win32con.IMAGE_ICON, size, size,
+                                        win32con.LR_LOADFROMFILE)
+            win32gui.SendMessage(hwnd, win32con.WM_SETICON, kind, handle)
+        return True
+    win32gui.EnumThreadWindows(win32api.GetCurrentThreadId(), mark, 0)
+
+
 def shortcut_identity(path, identity):
     from win32com.propsys import propsys, pscon
     import pythoncom
     try:
         store = propsys.SHGetPropertyStoreFromParsingName(
-            str(path), None, 2, propsys.IID_IPropertyStore)  # GPS_READWRITE
+            # Python from MSYS2 writes paths with forward slashes, which Windows rejects here.
+            str(path).replace("/", "\\"), None, 2, propsys.IID_IPropertyStore)  # GPS_READWRITE
         store.SetValue(pscon.PKEY_AppUserModel_ID,
                        propsys.PROPVARIANTType(identity, pythoncom.VT_LPWSTR))
         store.Commit()
@@ -33,9 +59,10 @@ def shortcut_identity(path, identity):
 
 
 def launch_args(args):
-    exe = core.ROOT.parent / "Fjader.exe"
-    if exe.is_file():
-        return [str(exe), *args]
+    # Python's own program is signed. One made for Fjäder would not be, and Windows Defender has
+    # taken such a program for a virus.
+    if (core.ROOT.parent / "fjader_desktop.py").is_file():
+        return [str(core.ROOT.parent / "pythonw.exe"), *INSTALLED, *args]
     return [str(Path(sys.executable).with_name("pythonw.exe")), str(core.LAUNCHER), *args]
 
 
@@ -71,10 +98,10 @@ def owns(path, app):
     from pywintypes import com_error
     try:
         link = Dispatch("WScript.Shell").CreateShortcut(str(path))
-        if Path(link.TargetPath) == core.ROOT.parent / "Fjader.exe":
+        if Path(link.TargetPath) == OLD_PROGRAM:
             return link.Arguments == subprocess.list2cmdline(["--run", app.id])
-        return any(link.Arguments == subprocess.list2cmdline([str(script), "--run", app.id])
-                   for script in (core.LAUNCHER, core.BASE / "portable" / "fjader-app"))
+        return any(link.Arguments == subprocess.list2cmdline([*start, "--run", app.id])
+                   for start in (INSTALLED, [str(core.LAUNCHER)], [str(core.BASE / "portable" / "fjader-app")]))
     except (com_error, OSError):
         return False
 
@@ -138,6 +165,28 @@ def current_link(app):
     return ico.is_file() and path.stat().st_mtime_ns >= ico.stat().st_mtime_ns >= app.icon.stat().st_mtime_ns
 
 
+def update_pins():
+    """Shortcuts that were pinned or copied while Fjäder had a program of its own still ask for it."""
+    from win32com.client import Dispatch
+    from pywintypes import com_error
+    shell = Dispatch("WScript.Shell")
+    pins = Path(shell.SpecialFolders("AppData"), "Microsoft/Internet Explorer/Quick Launch/User Pinned/TaskBar")
+    for path in [*pins.glob("*.lnk"), *Path(shell.SpecialFolders("Desktop")).glob("*.lnk")]:
+        try:
+            link = shell.CreateShortcut(str(path))
+            if Path(link.TargetPath) != OLD_PROGRAM:
+                continue
+            exe, *params = launch_args([])
+            link.TargetPath = exe
+            link.Arguments = f"{subprocess.list2cmdline(params)} {link.Arguments}".strip()
+            if link.IconLocation.startswith(",") or "fjader.exe" in link.IconLocation.lower():
+                link.IconLocation = f"{MANAGER_ICON},0"
+            link.Save()
+        except (com_error, OSError) as exc:
+            if sys.stderr:
+                print(f"Could not update {path.name}: {exc}", file=sys.stderr)
+
+
 def sync(remove, force=False):
     manager = core.MENU / "Fjäder.lnk"
     if remove:
@@ -145,6 +194,8 @@ def sync(remove, force=False):
     elif force or not manager.is_file():
         shortcut(manager, [], MANAGER_ICON)
         shortcut_identity(manager, APP_ID)
+    if force and not remove:
+        update_pins()
     for app in core.apps():
         if remove:
             remove_links(app)
@@ -242,6 +293,7 @@ def _apply_window(app, hwnd, icons):
     import win32con
     import win32gui
     from win32com.propsys import propsys, pscon
+    round_corners(hwnd)
     ico = app.icon.with_suffix(".ico")
     if not ico.is_file():
         ico = MANAGER_ICON
