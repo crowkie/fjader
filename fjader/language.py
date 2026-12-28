@@ -82,6 +82,7 @@ SV = {
     'Install Firefox, LibreWolf or Zen first.': 'Installera Firefox, LibreWolf eller Zen först.',
     'Fjäder – web apps with Firefox, LibreWolf or Zen': 'Fjäder – webbappar med Firefox, LibreWolf eller Zen',
     'Rebuild app shortcuts': 'Återskapa apparnas menyval',
+    'Could not start Fjäder.': 'Det gick inte att starta Fjäder.',
     'Remove app shortcuts': 'Ta bort apparnas menyval',
 
     'Block launch without confirmed protection': 'Blockera start utan bekräftat skydd',

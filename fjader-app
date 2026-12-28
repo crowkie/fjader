@@ -54,4 +54,11 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:
+        if core.WINDOWS and not sys.stderr and len(sys.argv) == 1:
+            # pythonw.exe says nothing when it fails.
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, tr("Could not start Fjäder."), "Fjäder", 0x10)
+        raise

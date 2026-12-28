@@ -17,7 +17,8 @@ VIAddVersionKey "LegalCopyright" "Fjäder contributors"
 VIAddVersionKey "FileVersion" "${VERSION}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Fjader.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\pythonw.exe"
+!define MUI_FINISHPAGE_RUN_PARAMETERS "-B -m fjader_desktop"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -37,21 +38,28 @@ Section
   Delete "$INSTDIR\python313.dll"
   Delete "$INSTDIR\python313.zip"
   Delete "$INSTDIR\python313._pth"
+  ; Unsigned programs from earlier versions. Fjäder starts with Python's signed one.
+  Delete "$INSTDIR\Fjader.exe"
+  Delete "$INSTDIR\gspawn-win64-helper.exe"
+  Delete "$INSTDIR\gspawn-win64-helper-console.exe"
+  Delete "$INSTDIR\pythonwin\Pythonwin.exe"
+  Delete "$INSTDIR\win32\pythonservice.exe"
+  Delete "$INSTDIR\bin\*.exe"
   SetOutPath "$INSTDIR"
   File /r "runtime\*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Fjäder"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Fjader.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\se.fjader.Manager.ico"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  ExecWait '"$INSTDIR\Fjader.exe" --sync' $0
+  ExecWait '"$INSTDIR\pythonw.exe" -B -m fjader_desktop --sync' $0
   StrCmp $0 0 done
   MessageBox MB_OK "Could not create shortcuts." /SD IDOK
   SetErrorLevel 1
   done:
 SectionEnd
 Section "Uninstall"
-  ExecWait '"$INSTDIR\Fjader.exe" --remove-shortcuts'
+  ExecWait '"$INSTDIR\pythonw.exe" -B -m fjader_desktop --remove-shortcuts'
   DeleteRegKey HKCU "${KEY}"
   !include "remove.nsh"
   Delete "$INSTDIR\Uninstall.exe"

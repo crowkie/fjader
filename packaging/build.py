@@ -22,8 +22,7 @@ GTK = ("https://github.com/wingtk/gvsbuild/releases/download/2026.12.0/GTK4_Gvsb
 # GTK loads these by name. The libraries that they need in turn are found below.
 LIBRARIES = ["gtk-4-1.dll", "adwaita-1-0.dll", "rsvg-2-2.dll", "girepository-2.0-0.dll", "cairo-2.dll",
              "cairo-gobject-2.dll", "pangocairo-1.0-0.dll", "gmodule-2.0-0.dll", "graphene-1.0-0.dll",
-             "gdk_pixbuf-2.0-0.dll", "harfbuzz-gobject.dll", "gthread-2.0-0.dll", "gspawn-win64-helper.exe",
-             "gspawn-win64-helper-console.exe"]
+             "gdk_pixbuf-2.0-0.dll", "harfbuzz-gobject.dll", "gthread-2.0-0.dll"]
 TYPELIBS = ["Adw-1", "cairo-1.0", "freetype2-2.0", "Gdk-4.0", "GdkPixbuf-2.0", "GdkWin32-4.0", "Gio-2.0",
             "GioWin32-2.0", "GLib-2.0", "GLibWin32-2.0", "GModule-2.0", "GObject-2.0", "Graphene-1.0", "Gsk-4.0",
             "Gtk-4.0", "HarfBuzz-0.0", "Pango-1.0", "PangoCairo-1.0", "Rsvg-2.0", "win32-1.0"]
@@ -106,10 +105,10 @@ for name in ["LICENSE", "se.fjader.Manager.ico", "se.fjader.Manager.svg", "packa
 shutil.copytree("fjader", out / "fjader", ignore=shutil.ignore_patterns("__pycache__"))
 shutil.copy("fjader-app", out / "fjader_desktop.py")
 (out / "Starttest-Windows.cmd").write_text('@echo off\n"%~dp0python.exe" -B -X utf8 -m fjader.starttest\npause\n')
-subprocess.run(["rc", "/fo", "icon.res", "packaging/icon.rc"], check=True)
-subprocess.run(["cl", "/utf-8", "/O2", "/MT", "packaging/main.c", "icon.res", "shell32.lib",
-                "user32.lib", str(Path(sys.base_prefix)/"libs/python315.lib"), "/link",
-                "/SUBSYSTEM:WINDOWS", "/OUT:runtime/Fjader.exe"], check=True)
+# Virus scanners distrust unsigned programs. Only keep the two that Python's makers have signed.
+for path in list(out.rglob("*.exe")):
+    if path.parent != out or path.name not in ("python.exe", "pythonw.exe"):
+        path.unlink()
 
 with open("remove.nsh", "w", encoding="utf-8-sig") as file:
     for path in sorted(out.rglob("*"), reverse=True):
