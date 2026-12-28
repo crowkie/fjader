@@ -2,6 +2,8 @@
 
 # Fjäder · webbappar för Firefox, LibreWolf och Zen
 
+Fjäder är gjort med hjälp av AI-assistenterna Codex och Claude. Se [Medverkande](#medverkande).
+
 ## Kom igång
 
 1. Installera Firefox eller LibreWolf. På Arch och CachyOS går det också bra med Zen.
@@ -167,3 +169,7 @@ Kör en gång med Enter för webbplatsen och en gång med J för en tom sida i s
 ### Ikoner i Windows
 
 För Gmail och andra Google-appar hämtar Fetch fasta ikoner från ssl.gstatic.com och www.gstatic.com. Resten av adressen skickas aldrig. Om vanlig hämtning misslyckas kan du välja Try DuckDuckGo och godkänna att värdnamnet skickas till icons.duckduckgo.com. Undvik detta för privata portaler. Utan godkännande används ingen sådan tjänst. Du kan även spara appen och låta Fjäder leta lokalt i appens ikoncache vid start.
+
+## Medverkande
+
+[crowkie](https://github.com/crowkie) driver projektet och bestämmer vad som ingår. AI-assistenterna [Claude](https://github.com/claude) från Anthropic och [Codex](https://github.com/codex) från OpenAI har skrivit en stor del av koden.

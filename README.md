@@ -3,6 +3,8 @@
 
 Turn a website into a desktop app using Firefox, LibreWolf or Zen. Give it a name, an icon, a window size and its own browser profile. Launch it from your application menu and use the real uBlock Origin extension.
 
+Fjäder is made with the help of the AI assistants Codex and Claude. See [Contributors](#contributors).
+
 ## Quick start
 
 1. Install Firefox or LibreWolf. On Arch and CachyOS you can also use Zen.
@@ -156,7 +158,11 @@ Uninstallers retain app settings and browser data. Linux uses `$XDG_DATA_HOME/fj
 
 Run `python3 -B -m unittest discover -s tests -v` in a Linux checkout with the GTK dependencies and desktop-file-utils. The graphical test requires a display or Xvfb. Run tests/test_portable.py via unittest discovery with the portable dependencies for Qt checks. Bazzite, live extension downloads and desktop integration need [manual verification](PUBLISHING.md#release-checklist) before labeling a release stable.
 
-[MIT license](LICENSE). Firefox, LibreWolf and uBlock Origin are separate projects. Fjäder is independent of them.
+### Contributors
+
+[crowkie](https://github.com/crowkie) runs the project and decides what goes in. The AI assistants [Claude](https://github.com/claude) by Anthropic and [Codex](https://github.com/codex) by OpenAI wrote much of the code.
+
+[MIT license](LICENSE). Firefox, LibreWolf, Zen and uBlock Origin are separate projects. Fjäder is independent of them.
 
 ### Icon lookup and diagnostics
 
