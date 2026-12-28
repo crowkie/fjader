@@ -42,7 +42,7 @@ def install(uv=False):
             raise SystemExit("Missing pythonw.exe. Install 64-bit Python 3.13 and retry.")
         run(PYTHON, "-c", "from PySide6 import QtWidgets, QtSvg; import PIL, psutil, win32gui, win32com.client")
     files = [SOURCE / "fjader-app", SOURCE / "se.fjader.Manager.svg", SOURCE / "LICENSE",
-             SOURCE / "fjader/window.css", *SOURCE.glob("fjader/*.py")]
+             *SOURCE.glob("fjader/*.css"), *SOURCE.glob("fjader/*.py")]
     if core.WINDOWS:
         files.append(SOURCE / "se.fjader.Manager.ico")
     for path in files:

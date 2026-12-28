@@ -19,10 +19,10 @@ def install():
     import PIL, cairo
     ui.gi.require_version("Rsvg", "2.0")
     if not any(browsers.installed(b) for b in browsers.options()):
-        raise RuntimeError(tr("Install Firefox or LibreWolf first."))
+        raise RuntimeError(tr("Install Firefox, LibreWolf or Zen first."))
     DEST.mkdir(parents=True, exist_ok=True)
     for path in [SOURCE/"fjader-app", SOURCE/"Installera", SOURCE/"README.md",
-                 *SOURCE.glob("fjader/*.py"), SOURCE/"fjader/window.css"]:
+                 *SOURCE.glob("fjader/*.py"), *SOURCE.glob("fjader/*.css")]:
         target = DEST / path.relative_to(SOURCE)
         if path != target:
             target.parent.mkdir(exist_ok=True)

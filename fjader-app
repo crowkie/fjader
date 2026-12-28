@@ -21,7 +21,7 @@ def interface():
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(description=tr("Fjäder – web apps with Firefox or LibreWolf"))
+    parser = argparse.ArgumentParser(description=tr("Fjäder – web apps with Firefox, LibreWolf or Zen"))
     modes = parser.add_mutually_exclusive_group()
     for flag in ("run", "addons", "browser"):
         modes.add_argument("--" + flag, metavar="ID")
