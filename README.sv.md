@@ -24,6 +24,7 @@ Funktionerna finns i källkoden men ingår ännu inte i filerna för 1.3.3.
 - **Synliga logotyper.** Mörka logotyper som GitHubs får en ljus platta så att de syns mot en mörk bakgrund. Kör `fjader --sync` för att uppdatera logotyper du redan har.
 - **Googles logotyper.** Kalender, Drive, Dokument, Kalkylark, Presentationer, Meet och andra Google-appar får nu sin egen logotyp utan inloggning.
 - **Läsbara menyer.** Valda alternativ behåller sin kontrast med KDE-teman som Darkly.
+- **Mjuk rullning** med mushjulet.
 - **Ctrl+N** lägger till en app och **Ctrl+F** söker i hanteraren.
 
 ## Språk

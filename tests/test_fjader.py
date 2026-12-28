@@ -314,6 +314,9 @@ class TestFjader(unittest.TestCase):
         manager.refresh()
         self.assertIsNot(manager.section, section)
         self.assertEqual(manager.shown, {core.apps()[0].id})
+        # A page that fits has nothing to scroll and leaves the wheel alone.
+        page = ui.Scroller(child=ui.Gtk.Label(label="Fjäder"))
+        self.assertFalse(page.glide(1))
         # Fetch reads the icon the browser already has before it uses the network.
         editor = ui.Editor(manager, core.apps()[0])
         with patch("fjader.icons.fetch", side_effect=ValueError) as fetch, patch.object(ui.threading, "Thread") as thread:

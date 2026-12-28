@@ -1,6 +1,6 @@
 """Material 3 inspired motion for the Qt manager. Style sheets cannot animate."""
 import sys
-from PySide6.QtCore import QEasingCurve, QPointF, QRectF, Qt, QTimer, QVariantAnimation
+from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPointF, QRectF, Qt, QTimer, QVariantAnimation
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QRadialGradient
 from PySide6.QtWidgets import QCheckBox, QGraphicsOpacityEffect, QPushButton
 
@@ -65,6 +65,40 @@ def enter(widget, index=0):
                 lambda: widget.setGraphicsEffect(None))
     # The widget is the timer's context, so nothing runs after it is deleted.
     QTimer.singleShot(min(index, 7) * STEP, widget, begin)
+
+
+class Glide(QObject):
+    """Move a list or page smoothly when a mouse wheel is turned."""
+    def __init__(self, area):
+        super().__init__(area)
+        self.bar, self.goal, self.running = area.verticalScrollBar(), 0, None
+        area.viewport().installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() != QEvent.Type.Wheel:
+            return False
+        steps = event.angleDelta().y() / 120
+        # A touchpad reports pixels and already moves smoothly.
+        if not event.pixelDelta().isNull() or not steps or event.modifiers() or not enabled():
+            self.stop()
+            return False
+        if self.bar.maximum() <= self.bar.minimum():
+            return False
+        start = self.goal if self.running else self.bar.value()
+        self.goal = min(self.bar.maximum(), max(self.bar.minimum(), start - steps * 90))
+        self.stop()
+        self.running = animate(self, lambda value: self.bar.setValue(round(value)), self.bar.value(),
+                               self.goal, 280, QEasingCurve.Type.OutCubic, self.finished)
+        return True
+
+    def stop(self):
+        running, self.running = self.running, None
+        if running:
+            running.finished.disconnect()
+            running.stop()
+
+    def finished(self):
+        self.running = None
 
 
 class Button(QPushButton):
