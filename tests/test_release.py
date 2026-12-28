@@ -1,8 +1,22 @@
+import hashlib
+import re
 import runpy
 import unittest
+from pathlib import Path
 
 
 class ReleaseLinks(unittest.TestCase):
+    def test_site_files_match_their_version(self):
+        # Browsers keep the site's files for a while. A changed file needs a new
+        # address, or returning visitors see the new page with the old styling.
+        page = Path("docs/index.html").read_text(encoding="utf-8")
+        for name in ("style.css", "manager-en.png"):
+            data = Path("docs", name).read_bytes()
+            if name.endswith(".css"):
+                data = data.replace(b"\r\n", b"\n")
+            version = hashlib.sha256(data).hexdigest()[:8]
+            self.assertEqual(re.findall(re.escape(name) + r"\?v=(\w+)", page), [version], name)
+
     def test_scoped_updates(self):
         release = runpy.run_path("packaging/release.py")
         update = release["release_text"]
