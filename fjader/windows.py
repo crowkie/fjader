@@ -17,6 +17,14 @@ def identify_manager():
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ctypes.c_wchar_p(APP_ID))
 
 
+def round_corners(hwnd):
+    """Ask Windows 11 for its rounded corners. Windows 10 has none and says no."""
+    import ctypes
+    CORNER_PREFERENCE, ROUND = 33, ctypes.c_int(2)
+    return ctypes.windll.dwmapi.DwmSetWindowAttribute(
+        ctypes.c_void_p(hwnd), CORNER_PREFERENCE, ctypes.byref(ROUND), ctypes.sizeof(ROUND)) == 0
+
+
 def mark_manager():
     """GTK leaves its windows with the icon of the program that runs them."""
     import win32api
@@ -258,6 +266,7 @@ def _apply_window(app, hwnd, icons):
     import win32con
     import win32gui
     from win32com.propsys import propsys, pscon
+    round_corners(hwnd)
     ico = app.icon.with_suffix(".ico")
     if not ico.is_file():
         ico = MANAGER_ICON

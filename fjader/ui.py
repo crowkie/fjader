@@ -12,9 +12,15 @@ from gi.repository import Adw, Gtk, GLib, Gdk, Gio, Graphene, Gsk
 from . import core, icons, wolf, browsers, extensions, transfer, updates
 
 
+def describe(item, label):
+    """Name a control for screen readers. A tooltip would cover what is below it."""
+    item.update_property([Gtk.AccessibleProperty.LABEL], [label])
+
+
 def button(label, callback, icon=None, style=None):
-    item = Gtk.Button(valign=Gtk.Align.CENTER, tooltip_text=label)
+    item = Gtk.Button(valign=Gtk.Align.CENTER)
     if icon:
+        describe(item, label)
         item.set_icon_name(icon)
         item.add_css_class("flat")
         item.add_css_class("glyph")
@@ -70,6 +76,11 @@ def draw_whole_frames(window):
     window gets its renderer. Restore the environment right after, to keep the
     option away from the browsers that Fjäder starts.
     """
+    if core.WINDOWS:
+        # GTK 4.24 always draws with the processor there, so leave out what stays the
+        # same. Its GDK_DEBUG=dcomp uses the graphics card, but frames menus in black.
+        window.realize()
+        return
     before = os.environ.get("GSK_DEBUG")
     os.environ["GSK_DEBUG"] = f"{before},full-redraw" if before else "full-redraw"
     try:
@@ -126,6 +137,19 @@ class Scroller(Gtk.ScrolledWindow):
         self.motion.set_initial_velocity(speed)
         self.motion.play()
         return True
+
+
+def animate_menus(widget):
+    """Let every menu inside a widget grow into place where the desktop does not."""
+    if not core.WINDOWS:
+        return
+    if isinstance(widget, Gtk.Popover):
+        widget.connect("show", lambda menu: menu.add_css_class("opening"))
+        widget.connect("closed", lambda menu: menu.remove_css_class("opening"))
+    child = widget.get_first_child()
+    while child:
+        animate_menus(child)
+        child = child.get_next_sibling()
 
 
 def padded():
@@ -227,6 +251,7 @@ class Editor(Adw.Dialog):
         if app:
             body.append(button(tr("Remove web app…"), self.confirm, style="destructive-action"))
         self.commit = button(tr("Save") if app else tr("Create"), self.save, style="suggested-action")
+        animate_menus(body)
         self.set_child(toolbar(body, self.get_title(), end=self.commit))
 
     def change_browser(self, *_):
@@ -527,6 +552,8 @@ class Manager(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title="Fjäder", default_width=690, default_height=610)
         self.add_css_class("motion")
+        if core.WINDOWS:
+            self.add_css_class("windows")
         self.shown, self.launching, self.state = set(), None, None
         for name, callback in (("new", lambda: Editor(self).present(self)), ("find", lambda: self.search.grab_focus()),
                                ("export", self.export), ("import", self.restore), ("updates", self.check_updates)):
@@ -557,7 +584,7 @@ class Manager(Adw.ApplicationWindow):
         tools = Gtk.Box(spacing=6)
         tools.append(link)
         self.languages = Gtk.DropDown.new_from_strings(language.labels())
-        self.languages.set_tooltip_text(tr("Language"))
+        describe(self.languages, tr("Language"))
         self.languages.set_valign(Gtk.Align.CENTER)
         self.languages.set_selected(language.OPTIONS.index(language.preference()))
         self.languages.connect("notify::selected", self.change_language)
@@ -572,8 +599,9 @@ class Manager(Adw.ApplicationWindow):
         menu.append_section(None, about)
         end = Gtk.Box(spacing=6)
         end.append(add)
-        self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, tooltip_text=tr("More"),
-                                   css_classes=["glyph"], valign=Gtk.Align.CENTER)
+        self.menu = Gtk.MenuButton(icon_name="fjader-menu-symbolic", menu_model=menu, css_classes=["glyph"],
+                                   valign=Gtk.Align.CENTER)
+        describe(self.menu, tr("More"))
         end.append(self.menu)
         view = toolbar(self.body, "Fjäder", tools, end)
         view.add_css_class("main")
@@ -586,6 +614,7 @@ class Manager(Adw.ApplicationWindow):
         self.stack.add_overlay(self.toast)
         self.stack.set_measure_overlay(self.toast, True)
         self.set_content(self.stack)
+        animate_menus(view)
         self.refresh()
 
     def change_language(self, combo, _):

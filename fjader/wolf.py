@@ -255,6 +255,9 @@ def prepare(app, addons=False):
         "fjader.show-address": app.show_address,
         "toolkit.legacyUserProfileCustomizations.stylesheets": not addons,
         "browser.tabs.inTitlebar": int(app.modern_header and not addons),
+        # On Windows the tips of the window buttons cover the page, and no style
+        # sheet reaches them. This also turns off the tips of the websites.
+        "browser.chrome.toolbar_tips": addons or not core.WINDOWS,
         "sidebar.verticalTabs": False,
         "browser.shell.checkDefaultBrowser": False,
         "browser.aboutwelcome.enabled": False,

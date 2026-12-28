@@ -16,6 +16,9 @@
   background: var(--fjader-bar) !important;
   -moz-window-dragging: drag !important;
 }
+@media (-moz-platform: windows) {
+  :root[customtitlebar]:not([customizing]) #nav-bar { padding-inline-end: 0 !important; }
+}
 
 :root[customtitlebar]:not([customizing], [inFullscreen]) #zen-appcontent-navbar-wrapper,
 :root[customtitlebar]:not([customizing], [inFullscreen]) #zen-appcontent-navbar-container {
