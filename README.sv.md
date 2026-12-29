@@ -41,7 +41,7 @@ Fjäder är gjort med hjälp av AI-assistenterna Codex och Claude. Se [Medverkan
 - **Zen Browser.** Välj **Zen** eller **Zen (Flatpak)** i redigeraren. Fjäder hoppar över Zens välkomstguide, döljer sidopanelen och visar appens namn i Zens övre list. Testat med Zen 1.28b på CachyOS. Flatpak och Windows är otestade. Zen innehåller inte uBlock Origin. Installera det på samma sätt som i Firefox.
 - **Visa alltid adressen.** Slå på reglaget i redigeraren för att hålla adressfältet synligt. Det passar bra för bank, e-post och andra appar där du loggar in, eftersom länkar kan leda till andra webbplatser.
 - **Exportera och importera appar.** Spara appinställningar och ikoner i en fil via menyn och läs in dem på en annan dator. Filen innehåller aldrig inloggningar, cookies eller profiler. Appnamn och adresser sparas i klartext.
-- **Sök efter uppdateringar.** Fråga GitHub efter senaste versionen via menyn. Fjäder söker aldrig på egen hand.
+- **Sök efter uppdateringar.** Fråga GitHub efter senaste versionen via menyn. Datorversionen söker aldrig på egen hand. Androidversionen söker en gång om dagen, vilket går att stänga av.
 - **Rörelser.** Knappar, reglage, ikoner och applistan rör sig i en stil inspirerad av Material 3. Stäng av animationer i systemets inställningar för att stänga av dem även här. I Qt-versionen på Linux är de alltid på.
 - **Synliga logotyper.** Mörka logotyper som GitHubs får en ljus platta så att de syns mot en mörk bakgrund. Kör `fjader --sync` för att uppdatera logotyper du redan har.
 - **Googles logotyper.** Kalender, Drive, Dokument, Kalkylark, Presentationer, Meet och andra Google-appar får nu sin egen logotyp utan inloggning.

@@ -44,7 +44,7 @@ Fjäder stores settings locally. The manager can close while apps run. There is 
 - **Zen Browser.** Choose **Zen** or **Zen (Flatpak)** in the editor. Fjäder skips Zen's welcome tour, hides its sidebar and shows the app name in Zen's top bar. Its shortcuts for new windows, split view and the sidebar are cleared in app profiles. Tested with Zen 1.28b on CachyOS. The Flatpak and Windows versions are untested. Zen does not include uBlock Origin, so install it the same way as in Firefox.
 - **Always show the address.** Turn this on in the editor to keep the address bar visible. It is a good choice for banking, email and other apps where you sign in, because links can lead to other sites.
 - **Export and import apps.** Use the menu to save your app settings and icons to one file and load them on another computer. The file never contains logins, cookies or profiles. It does contain app names and addresses in plain text.
-- **Check for updates.** Use the menu to ask GitHub for the latest version. Fjäder never checks on its own.
+- **Check for updates.** Use the menu to ask GitHub for the latest version. The desktop version never checks on its own. The Android version checks once a day, which you can turn off.
 - **Motion.** Buttons, switches, icons and the app list move in a Material 3 inspired style. Turn off animations in your system settings to turn them off here too. On Linux with the Qt version they are always on.
 - **Visible logos.** Dark logos such as GitHub's get a light tile so they stand out against a dark background. Run `fjader --sync` to update logos you already have.
 - **Google logos.** Calendar, Drive, Docs, Sheets, Slides, Meet and other Google apps now get their own logo without signing in.
