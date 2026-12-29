@@ -11,6 +11,8 @@ Fjäder is made with the help of the AI assistants Codex and Claude. See [Contri
 2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.6.0/fjader-1.6.0-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip)
 3. Open **Fjäder**, click **+**, enter a name and a website address, then choose **Save**.
 
+**On Android:** download [Fjäder for Android 0.1.0](https://github.com/crowkie/fjader/releases/download/android-0.1.0/Fjader-Android-0.1.0.apk) on your phone and open it. It needs Android 12 or later, and no other browser. This is an early version, see its [release notes](https://github.com/crowkie/fjader/releases/tag/android-0.1.0).
+
 ![The Fjäder manager in English with three example web apps, their logos and their extension and edit buttons](docs/manager-en.png)
 
 Fjäder stores settings locally. The manager can close while apps run. There is no Fjäder background service, browser fork or telemetry collector.
