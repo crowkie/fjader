@@ -48,6 +48,8 @@ def source_zip(destination):
     destination.mkdir(parents=True, exist_ok=True)
     with ZipFile(destination / (prefix + ".zip"), "w", ZIP_DEFLATED) as archive:
         for name in filter(None, files):
+            if name.startswith("android/"):
+                continue  # The Android app has its own releases
             path = ROOT / name
             target = prefix + "/" + name
             if name.endswith(".cmd"):
