@@ -10,6 +10,9 @@ val signing = Properties().apply {
     if (f.isFile) f.inputStream().use(::load)
 }
 
+val geckoviewVersion = "162.0.20261218144139"
+val engine = providers.gradleProperty("engine").getOrElse(geckoviewVersion)
+val abi = providers.gradleProperty("abi").getOrElse("arm64-v8a")
 val appVersion = providers.gradleProperty("fjaderVersion").getOrElse("0.2.0")
 
 android {
@@ -21,7 +24,7 @@ android {
         targetSdk = 37
         versionName = appVersion
         versionCode = appVersion.split(".").fold(0) { n, p -> n * 100 + p.toInt() }
-        ndk { abiFilters += "arm64-v8a" }
+        ndk { abiFilters += abi }
     }
     signingConfigs {
         if (signing.isNotEmpty()) create("fjader") {
@@ -51,5 +54,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.20.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("com.caverock:androidsvg-aar:1.4")
-    implementation("org.mozilla.geckoview:geckoview-arm64-v8a:162.0.20261218144139")
+    implementation("org.mozilla.geckoview:geckoview-$abi:$engine")
 }
