@@ -112,6 +112,11 @@ class Engine(context: Context, private val fj: Fjader) {
     fun start() {
         log("IPv4 only at start: $v4")
         watchNetwork()
+        // Pages follow when the phone switches between light and dark.
+        app.registerComponentCallbacks(object : android.content.ComponentCallbacks {
+            override fun onConfigurationChanged(c: android.content.res.Configuration) = runtime.configurationChanged(c)
+            @Deprecated("Deprecated in Java") override fun onLowMemory() {}
+        })
         // Asks the engine itself, so the log shows what really applies.
         QUIET.keys.forEach { k -> GeckoPreferenceController.getGeckoPref(k).accept({ p -> if (p?.value != QUIET[k]) log("not quiet: $k = ${p?.value}") }, { log("pref $k: $it") }) }
         val c = runtime.webExtensionController
