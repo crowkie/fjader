@@ -1,0 +1,7 @@
+<resources>
+    <color name="page">#EDF4FF</color>
+    <style name="Fjader" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:windowSplashScreenBackground">@color/page</item>
+    </style>
+</resources>

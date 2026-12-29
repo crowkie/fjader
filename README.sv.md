@@ -53,6 +53,10 @@ Fjäder är gjort med hjälp av AI-assistenterna Codex och Claude. Se [Medverkan
 
 Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Valet sparas lokalt i `language.txt`. Systemstandard följer svenska eller engelska och väljer engelska för andra språk. Systemets filväljare och menyer kan ha systemets eget språk. Valet påverkar inte webbläsaren eller webbplatserna.
 
+## Android
+
+En tidig version finns som en egen app för Android 12 eller senare: [Android 0.1.0](https://github.com/crowkie/fjader/releases/tag/android-0.1.0). Den har Firefox-motorn och uBlock Origin inbyggda och läser samma säkerhetskopior som datorversionen. Koden ligger i [android](android/README.md).
+
 ## Windows 11 x64
 
 Kör [EXE-filen](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) som vanlig användare. Python och GTK ingår, och inget laddas ner under installationen. Öppna Fjäder från Start. Avinstallera via Inställningar → Appar → Installerade appar. Om du tidigare installerat via ZIP, kör först den gamla Uninstall-Windows.cmd. Installationsfilerna är osignerade. [Kontrollsummor](https://github.com/crowkie/fjader/releases/tag/v1.6.0).
