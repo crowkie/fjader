@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fjäder — Desktop web apps with Firefox and LibreWolf</title>
-<meta name="description" content="Give websites their own desktop windows, profiles and extensions. Download Fjäder for Windows 11, CachyOS or Arch Linux.">
+<meta name="description" content="Give websites their own desktop windows, profiles and extensions. Download Fjäder for Windows 11, CachyOS, Arch Linux or Android.">
 <meta name="theme-color" content="#081124">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Fjäder — Your sites. As apps.">
@@ -13,13 +13,13 @@
 <meta property="og:image" content="https://crowkie.github.io/fjader/manager-en.png">
 <link rel="canonical" href="https://crowkie.github.io/fjader/">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=3e8ed635">
+<link rel="stylesheet" href="style.css?v=9fe63156">
 </head>
 <body>
 <a class="skip" href="#install">Skip to downloads</a>
 <header>
   <a class="brand" href="./"><img src="icon.svg" width="38" height="38" alt="">Fjäder</a>
-  <nav><a href="#install">Install</a><a href="#first">Guide</a><a class="repo" href="https://github.com/crowkie/fjader">GitHub ↗</a></nav>
+  <nav><a href="#install">Install</a><a href="#first">Guide</a><a href="#android">Android</a><a class="repo" href="https://github.com/crowkie/fjader">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="hero">
@@ -114,15 +114,72 @@
     </div>
     <img src="manager-en.png?v=f3d720a6" width="690" height="380" loading="lazy" alt="The Fjäder manager with a search field and three example web apps with their own logos, each with extension and edit buttons">
   </section>
+  <section class="look" id="android" aria-labelledby="phone">
+    <div>
+      <p class="eyebrow">Android · Early version</p>
+      <h2 id="phone">Now on your phone too</h2>
+      <p>Fjäder for Android gives each site its own window, home screen icon and sign-ins, with the same look and motion as on your computer.</p>
+      <ul>
+        <li>Firefox’s engine and uBlock Origin are built in</li>
+        <li>Bring your apps over with a backup file. Sign-ins are never included</li>
+        <li>For Android 12 or later on 64-bit ARM, which covers most phones</li>
+      </ul>
+      <div class="actions"><a class="primary" href="https://github.com/crowkie/fjader/releases/download/android-0.1.0/Fjader-Android-0.1.0.apk">Download for Android <span>↓</span></a><a href="https://github.com/crowkie/fjader/releases/tag/android-0.1.0">Release notes ↗</a></div>
+    </div>
+    <svg class="phones" viewBox="0 0 600 440" role="img" aria-label="Illustration of two phones. One shows web apps as icons on the home screen, the other shows a map open as its own app">
+      <defs>
+        <clipPath id="p-screen"><rect width="176" height="372" rx="24"/></clipPath>
+        <clipPath id="p-wall"><rect width="600" height="440" rx="26"/></clipPath>
+        <g id="p-atlas"><rect width="36" height="36" rx="11" fill="#d9f2e4"/><path d="M0 24 14 13l22 13v-1a11 11 0 0 1-11 11H11A11 11 0 0 1 0 25z" fill="#8fd0ea"/><path d="M18 7a7.5 7.5 0 0 1 7.5 7.5C25.5 20 18 27 18 27s-7.5-7-7.5-12.5A7.5 7.5 0 0 1 18 7z" fill="#f2604f"/><circle cx="18" cy="14.5" r="2.8" fill="#fff"/></g>
+        <g id="p-music"><rect width="36" height="36" rx="11" fill="url(#d-music)"/><path d="M14.5 24V12.5l10-2V22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="24" r="3" fill="#fff"/><circle cx="22" cy="22" r="3" fill="#fff"/></g>
+        <g id="p-mail"><rect width="36" height="36" rx="11" fill="#5b8dff"/><rect x="8.5" y="11" width="19" height="14" rx="3.5" fill="#fff"/><path d="m10.5 14 7.5 5.5 7.5-5.5" fill="none" stroke="#5b8dff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="p-notes"><rect width="36" height="36" rx="11" fill="#ffd978"/><path d="M11 12.5h14M11 18h14M11 23.5h8" stroke="#5b4310" stroke-width="2.6" stroke-linecap="round"/></g>
+        <g id="p-fjader"><image href="icon.svg" x="-2.5" y="-2" width="41" height="41"/></g>
+      </defs>
+      <g font-family="system-ui,sans-serif">
+        <g clip-path="url(#p-wall)"><path fill="url(#d-wall)" d="M0 0h600v440H0z"/><path fill="url(#d-w2)" d="M600 130c-110 0-170 110-290 140S110 300 0 400v40h600z"/></g>
+        <g transform="translate(96 26)"><g class="phone" filter="url(#d-shadow)">
+          <rect width="192" height="388" rx="32" fill="#050c1b"/>
+          <g transform="translate(8 8)" clip-path="url(#p-screen)">
+            <path fill="url(#d-w3)" d="M0 0h176v372H0z"/><path fill="#7cf0d8" opacity=".16" d="M176 150q-90 10-110 90T0 330v42h176z"/>
+            <text x="88" y="78" text-anchor="middle" font-size="38" font-weight="300" fill="#fff">10:24</text><text x="88" y="98" text-anchor="middle" font-size="11" font-weight="500" fill="#cfe0ff">Tuesday</text>
+            <g transform="translate(16 170)"><use href="#p-atlas"/><text x="18" y="50" text-anchor="middle" font-size="9.5" font-weight="500" fill="#edf4ff">Atlas</text></g><g transform="translate(70 170)"><use href="#p-music"/><text x="18" y="50" text-anchor="middle" font-size="9.5" font-weight="500" fill="#edf4ff">Music</text></g><g transform="translate(124 170)"><use href="#p-mail"/><text x="18" y="50" text-anchor="middle" font-size="9.5" font-weight="500" fill="#edf4ff">Mail</text></g>
+            <g transform="translate(16 242)"><use href="#p-notes"/><text x="18" y="50" text-anchor="middle" font-size="9.5" font-weight="500" fill="#edf4ff">Notes</text></g><g transform="translate(70 242)"><use href="#p-fjader"/><text x="18" y="50" text-anchor="middle" font-size="9.5" font-weight="500" fill="#edf4ff">Fjäder</text></g>
+            <path d="M62 360h52" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+        </g></g>
+        <g transform="translate(316 26)"><g class="phone phone-front" filter="url(#d-shadow)">
+          <rect width="192" height="388" rx="32" fill="#050c1b"/>
+          <g transform="translate(8 8)" clip-path="url(#p-screen)">
+            <path fill="#eaf2e4" d="M0 0h176v372H0z"/>
+            <path fill="#c5e6b6" d="M-10 120q50-24 84 8t10 66-94 12zM110 60h80v78q-50 14-78-14t-2-64z"/>
+            <path fill="#a4d8ee" d="M176 228q-62 6-84 56t10 96h80z"/><path d="M176 228q-62 6-84 56t10 96" fill="none" stroke="#c9ebf7" stroke-width="7"/>
+            <g fill="none" stroke-linecap="round"><path d="M-6 98q80 22 190-14M36 50q-6 90 18 150t-10 180M-6 262q50-6 96-50t96-20M128 50q-18 60-6 140" stroke="#fff" stroke-width="7"/><path d="M-6 172q70-30 110 0t82 4" stroke="#ffd98c" stroke-width="9"/></g>
+            <path class="phone-route" d="M42 312q22-60 10-108 40 6 72-20 6-40 4-72" pathLength="100" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="phone-route" d="M42 312q22-60 10-108 40 6 72-20 6-40 4-72" pathLength="100" fill="none" stroke="#1f74e8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="42" cy="312" r="7" fill="#1f74e8" stroke="#fff" stroke-width="3"/>
+            <path transform="translate(128 114)" d="M0 0s-15-14-15-25a15 15 0 0 1 30 0C15-14 0 0 0 0zm0-19.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z" fill="#f2604f" fill-rule="evenodd"/>
+            <path fill="#12264d" d="M0 0h176v56a14 14 0 0 1-14 14H14A14 14 0 0 1 0 56z"/>
+            <g transform="translate(12 30) scale(.78)"><use href="#p-atlas"/></g><text x="48" y="42" font-size="12" font-weight="700" fill="#fff">Atlas</text><text x="48" y="55" font-size="9.5" font-weight="500" fill="#b0c0dc">atlas.example</text>
+            <rect x="136" y="30" width="28" height="28" rx="9" fill="#2a4272"/><path d="M155.5 44a5.5 5.5 0 1 1-1.7-4l1.7 1.6m0-3.6v3.6H152" fill="none" stroke="#edf4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="12" y="302" width="152" height="44" rx="14" fill="#fff"/><text x="26" y="321" font-size="13" font-weight="700" fill="#12264d">12 min</text><text x="26" y="336" font-size="10" font-weight="500" fill="#5b6f76">1.1 km walk</text>
+            <path d="M62 360h52" stroke="#12264d" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+        </g></g>
+      </g>
+      <rect x=".75" y=".75" width="598.5" height="438.5" rx="25.25" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>
+    </svg>
+  </section>
   <section id="install">
     <p class="eyebrow">Install · v1.6.0</p>
-    <h2>Choose your desktop</h2>
-    <p id="source">Install Firefox or LibreWolf first. Choose one installer below. Both downloads are unsigned. You can compare the SHA-256 checksums on the <a href="https://github.com/crowkie/fjader/releases/tag/v1.6.0">release page</a>.</p>
+    <h2>Choose your system</h2>
+    <p id="source">On a computer, install Firefox or LibreWolf first, then choose one installer below. The Android app needs no other browser. The Windows and CachyOS installers are unsigned. You can compare the SHA-256 checksums on the <a href="https://github.com/crowkie/fjader/releases/tag/v1.6.0">release page</a>.</p>
     <div class="downloads">
       <a class="main" href="https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe"><strong>Windows 11</strong><span>Installer for 64-bit PCs</span><i aria-hidden="true">↓</i></a>
       <a class="main" href="https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64"><strong>CachyOS KDE</strong><span>Double-click installer</span><i aria-hidden="true">↓</i></a>
       <a href="https://github.com/crowkie/fjader/releases/download/v1.6.0/fjader-1.6.0-1-any.pkg.tar.zst"><strong>Arch package</strong><span>Install with pacman</span><i aria-hidden="true">↓</i></a>
       <a href="https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip"><strong>Source ZIP</strong><span>Build it yourself</span><i aria-hidden="true">↓</i></a>
+      <a class="main wide" href="https://github.com/crowkie/fjader/releases/download/android-0.1.0/Fjader-Android-0.1.0.apk"><strong>Android</strong><span>APK for Android 12 or later, about 102 MB</span><i aria-hidden="true">↓</i></a>
     </div>
     <details open id="windows"><summary>Windows 11 <small>64-bit</small></summary>
       <div class="fold">
@@ -160,6 +217,17 @@ sudo pacman -R fjader</code></pre>
         <li>Open Fjäder from the app menu. Choose <strong>Firefox (Flatpak)</strong> or <strong>LibreWolf (Flatpak)</strong> to match your installation.</li>
       </ol>
       <p>To uninstall, close all apps and run <code>sh install-bazzite.sh --remove</code> from the extracted folder.</p>
+      </div>
+    </details>
+    <details id="android-guide"><summary>Android <small>Early version</small></summary>
+      <div class="fold">
+      <ol>
+        <li>Open this page on your phone and download the <a href="https://github.com/crowkie/fjader/releases/download/android-0.1.0/Fjader-Android-0.1.0.apk">Android app</a>.</li>
+        <li>Open the file. Android asks you to allow installs from your browser, and may warn that the app is not from the Play Store.</li>
+        <li>Open Fjäder and tap <strong>+</strong>, enter a web address and create the app. Hold the app in the list and choose <strong>Add to home screen</strong>.</li>
+      </ol>
+      <p>To bring apps from your computer, choose <strong>Export apps…</strong> in Fjäder’s menu there and move the file to your phone. Then choose <strong>Import apps…</strong> in the menu on Android. You sign in again in each app.</p>
+      <p>This version has been tested on one phone, a Pixel 10 Pro with Android 17. Media pauses when the app is not on screen, and websites cannot send notifications. The checksum is on the <a href="https://github.com/crowkie/fjader/releases/tag/android-0.1.0">release page</a>.</p>
       </div>
     </details>
     <h3 id="first">Choose your language</h3>
