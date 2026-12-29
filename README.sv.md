@@ -10,7 +10,7 @@ Fjäder är gjort med hjälp av AI-assistenterna Codex och Claude. Se [Medverkan
 2. Kör [installationsfilen för Windows 11](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) eller [CachyOS KDE](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64). På CachyOS, tillåt körning under Egenskaper → Behörigheter och bekräfta i Konsole.
 3. Öppna **Fjäder**, klicka på **+**, ange namn och webbadress och välj **Spara**.
 
-**På Android:** ladda ner [Fjäder för Android 0.1.0](https://github.com/crowkie/fjader/releases/download/android-0.1.0/Fjader-Android-0.1.0.apk) på mobilen och öppna filen. Du behöver Android 12 eller senare, men ingen annan webbläsare. Det är en tidig version, se [versionsnoterna](https://github.com/crowkie/fjader/releases/tag/android-0.1.0).
+**På Android:** ladda ner [Fjäder för Android 0.2.0](https://github.com/crowkie/fjader/releases/download/android-0.2.0/Fjader-Android-0.2.0.apk) på mobilen och öppna filen. Du behöver Android 12 eller senare, men ingen annan webbläsare. Det är en tidig version, se [versionsnoterna](https://github.com/crowkie/fjader/releases/tag/android-0.2.0).
 
 **Bazzite är en instabil testversion.** De första testerna visade problem med tillförlitligheten. Vi rekommenderar den ännu inte för dagligt bruk. Se [testguiden](README.md#bazzite).
 
@@ -57,7 +57,7 @@ Välj **Systemstandard**, **Svenska** eller **English** högst upp i Fjäder. Va
 
 ## Android
 
-En tidig version finns som en egen app för Android 12 eller senare: [Android 0.1.0](https://github.com/crowkie/fjader/releases/tag/android-0.1.0). Den har Firefox-motorn och uBlock Origin inbyggda och läser samma säkerhetskopior som datorversionen. Koden ligger i [android](android/README.md).
+En tidig version finns som en egen app för Android 12 eller senare: [Android 0.2.0](https://github.com/crowkie/fjader/releases/tag/android-0.2.0). Den har Firefox-motorn och uBlock Origin inbyggda och läser samma säkerhetskopior som datorversionen. Koden ligger i [android](android/README.md).
 
 ## Windows 11 x64
 

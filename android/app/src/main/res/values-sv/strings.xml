@@ -143,4 +143,17 @@ uBlock Origin %3$s
 
 Fjäder släpps under MIT-licensen, GeckoView under MPL 2.0 och uBlock Origin under GPLv3.</string>
     <string name="website">Webbplats</string>
+    <string name="update_found">Fjäder %1$s finns nu</string>
+    <string name="update_hint">Fjäder stängs när uppdateringen installeras. Dina appar och inloggningar blir kvar.</string>
+    <string name="update_now">Uppdatera</string>
+    <string name="update_loading">Laddar ner… %1$d %%</string>
+    <string name="update_installing">Installerar…</string>
+    <string name="update_check">Sök efter uppdateringar</string>
+    <string name="update_auto">Sök automatiskt</string>
+    <string name="update_latest">Du har den senaste versionen.</string>
+    <string name="update_offline">Det gick inte att söka efter uppdateringar. Försök igen senare.</string>
+    <string name="update_failed">Uppdateringen kunde inte installeras. Försök igen senare.</string>
+    <string name="update_allow">Låta Fjäder installera sina uppdateringar?</string>
+    <string name="update_allow_text">Android frågar om det här en gång. Slå på ”Tillåt från den här källan” för Fjäder, gå tillbaka och välj Uppdatera.</string>
+    <string name="update_settings">Öppna inställningar</string>
 </resources>

@@ -10,6 +10,8 @@ val signing = Properties().apply {
     if (f.isFile) f.inputStream().use(::load)
 }
 
+val appVersion = providers.gradleProperty("fjaderVersion").getOrElse("0.2.0")
+
 android {
     namespace = "se.fjader.android"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -17,8 +19,8 @@ android {
         applicationId = "se.fjader.android"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionName = appVersion
+        versionCode = appVersion.split(".").fold(0) { n, p -> n * 100 + p.toInt() }
         ndk { abiFilters += "arm64-v8a" }
     }
     signingConfigs {

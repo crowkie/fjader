@@ -11,7 +11,7 @@ Fjäder is made with the help of the AI assistants Codex and Claude. See [Contri
 2. Run the [Windows 11 installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-Setup-x64.exe) or [CachyOS KDE installer](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0-CachyOS-x86_64). On CachyOS, allow execution in file properties and confirm the pacman prompt. [Arch package](https://github.com/crowkie/fjader/releases/download/v1.6.0/fjader-1.6.0-1-any.pkg.tar.zst) · [Source ZIP](https://github.com/crowkie/fjader/releases/download/v1.6.0/Fjader-1.6.0.zip)
 3. Open **Fjäder**, click **+**, enter a name and a website address, then choose **Save**.
 
-**On Android:** download [Fjäder for Android 0.1.0](https://github.com/crowkie/fjader/releases/download/android-0.1.0/Fjader-Android-0.1.0.apk) on your phone and open it. It needs Android 12 or later, and no other browser. This is an early version, see its [release notes](https://github.com/crowkie/fjader/releases/tag/android-0.1.0).
+**On Android:** download [Fjäder for Android 0.2.0](https://github.com/crowkie/fjader/releases/download/android-0.2.0/Fjader-Android-0.2.0.apk) on your phone and open it. It needs Android 12 or later, and no other browser. This is an early version, see its [release notes](https://github.com/crowkie/fjader/releases/tag/android-0.2.0).
 
 ![The Fjäder manager in English with three example web apps, their logos and their extension and edit buttons](docs/manager-en.png)
 
@@ -65,7 +65,7 @@ Choose **System default**, **Svenska** or **English** at the top of the manager.
 | CachyOS / Arch Linux | GTK 4 and libadwaita, Swedish / English | Native Firefox, LibreWolf and Zen, optional Flatpaks | Native browser startup tested headlessly on CachyOS |
 | Bazzite desktop mode | Qt 6, Swedish / English | Firefox and LibreWolf Flatpaks or native packages. Zen is untested | Unstable in early testing. Not recommended for daily use |
 | Windows 11 x64 | GTK 4 and libadwaita, Swedish / English | Standard Firefox, LibreWolf or Zen desktop installations | Supported · EXE includes Python and GTK. The ZIP installation still uses Qt 6 |
-| Android 12 or later, arm64 | Its own app, Swedish / English | Built-in Firefox engine (GeckoView) with uBlock Origin | Early version · [Android 0.1.0](https://github.com/crowkie/fjader/releases/tag/android-0.1.0), source in [android](android/README.md) |
+| Android 12 or later, arm64 | Its own app, Swedish / English | Built-in Firefox engine (GeckoView) with uBlock Origin | Early version · [Android 0.2.0](https://github.com/crowkie/fjader/releases/tag/android-0.2.0), source in [android](android/README.md) |
 
 Existing 1.0.x apps keep their native LibreWolf profiles. Switch browsers in the editor to get separate data. Fjäder never copies your everyday browser profile. It only reads the list of installed extensions there and copies those you choose. Firefox and LibreWolf 162 were used for Linux testing. Older releases, ESR and future versions may differ in shortcut and title bar behavior.
 

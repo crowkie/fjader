@@ -127,6 +127,7 @@ class Fjader private constructor(private val app: Context) {
 
     val engine by lazy { Engine(app, this).also { it.start() } }
     val finder by lazy { IconFinder(engine) }
+    val updater = Updater(app, "crowkie/fjader", "android-").also { it.onFail = { say(R.string.update_failed) } }
 
     private fun png(id: String) = File(dir, "$id.png")
     private fun sort() = apps.sortBy { it.name.lowercase() }
@@ -222,6 +223,14 @@ class Fjader private constructor(private val app: Context) {
             runCatching { save(if (x.second == null) x.first.copy(autoIcon = true) else x.first, x.second) }.onSuccess { added++ }.onFailure { bad++ }
         }
         note = Note(listOfNotNull(s(R.string.imported, added), if (old > 0) s(R.string.already, old) else null, if (bad > 0) s(R.string.invalid, bad) else null, if (added > 0) s(R.string.sign_in_again) else null).joinToString(" "))
+    }
+
+    // --- Updates ---
+    fun lookForUpdate() = updater.check { if (it != true) say(if (it == null) R.string.update_offline else R.string.update_latest) }
+
+    fun update() {
+        if (updater.allowed) return updater.install()
+        ask(Ask.Confirm(s(R.string.update_allow), s(R.string.update_allow_text), s(R.string.update_settings), s(R.string.cancel), { runCatching { host?.startActivity(updater.permission()) } }, {}))
     }
 
     // --- Other apps and downloads ---

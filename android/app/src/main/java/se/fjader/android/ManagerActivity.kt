@@ -10,6 +10,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -63,6 +66,7 @@ class ManagerActivity : HostActivity() {
         setContent { FjaderTheme { Manager(fj, this) } }
         // Warm the engine up once the list is on screen, so that the first app opens quickly.
         fj.later(700) { fj.engine }
+        fj.updater.start()
         if (savedInstanceState == null) shared(intent)
     }
 
@@ -115,10 +119,13 @@ private fun AppList(fj: Fjader, act: ManagerActivity) {
                         @Composable fun item(t: Int, i: androidx.compose.ui.graphics.vector.ImageVector, go: () -> Unit) = DropdownMenuItem({ Text(stringResource(t)) }, { menu = false; go() }, leadingIcon = { Glyph(i, null) })
                         item(R.string.import_apps, Paths.fetch) { act.import() }; item(R.string.export_apps, Paths.up) { act.export() }
                         if (Build.VERSION.SDK_INT >= 33) item(R.string.language, Paths.globe) { act.language() }
+                        item(R.string.update_check, Paths.reload) { fj.lookForUpdate() }
+                        DropdownMenuItem({ Text(stringResource(R.string.update_auto)) }, { fj.updater.updateAuto(!fj.updater.auto) }, leadingIcon = { if (fj.updater.auto) Glyph(Paths.check, null, c.primary) })
                         item(R.string.about, Paths.info) { act.about() }
                     }
                 }
             }
+            UpdateCard(fj)
             if (fj.apps.isEmpty()) Empty(act) else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 4.dp, 16.dp, 120.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
                 item("find") {
                     TextField(find, { find = it }, Modifier.fillMaxWidth().then(if (fresh) Modifier.enter(0) else Modifier), placeholder = { Text(stringResource(R.string.search)) }, leadingIcon = { Glyph(Paths.search, null, c.onSurfaceVariant) }, singleLine = true, shape = RoundedCornerShape(20.dp),
@@ -137,6 +144,27 @@ private fun AppList(fj: Fjader, act: ManagerActivity) {
         Morph({ act.create() }, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp).size(68.dp).shadow(10.dp, RoundedCornerShape(22.dp), ambientColor = Sky, spotColor = Sky), stringResource(R.string.create_app), 22.dp, 14.dp, .9f, logo = true) { p ->
             val r by animateFloatAsState(if (p) 90f else 0f, tween(500, easing = Spring), label = "plus")
             Glyph(Paths.add, stringResource(R.string.create_app), Feather, 32.dp, Modifier.graphicsLayer { rotationZ = r })
+        }
+    }
+}
+
+/** Shown while a newer version is waiting. */
+@Composable
+private fun UpdateCard(fj: Fjader) {
+    val c = MaterialTheme.colorScheme; val u = fj.updater
+    var last by remember { mutableStateOf(u.release) }
+    LaunchedEffect(u.release) { u.release?.let { last = it } }
+    AnimatedVisibility(u.step != Updater.Step.Idle, enter = fadeIn(tween(300, easing = Ease)) + expandVertically(tween(450, easing = Enter)), exit = fadeOut(tween(180)) + shrinkVertically(tween(260, easing = Ease))) {
+        val p by animateFloatAsState(if (u.step == Updater.Step.Installing) 1f else if (u.step == Updater.Step.Loading) u.progress else 0f, tween(200), label = "update")
+        Column(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(c.surfaceContainerHighest)) {
+            Row(Modifier.padding(18.dp, 14.dp, 14.dp, 14.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.update_found, last?.version.orEmpty()), color = c.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(when (u.step) { Updater.Step.Loading -> stringResource(R.string.update_loading, (u.progress * 100).toInt()); Updater.Step.Installing -> stringResource(R.string.update_installing); else -> stringResource(R.string.update_hint) }, color = c.onSurfaceVariant, fontSize = 13.sp, lineHeight = 18.sp)
+                }
+                if (u.step == Updater.Step.Found) MainButton(stringResource(R.string.update_now)) { fj.update() }
+            }
+            Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).height(4.dp).background(Logo))
         }
     }
 }
